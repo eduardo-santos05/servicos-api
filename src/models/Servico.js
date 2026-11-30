@@ -57,8 +57,28 @@ let servicoSchema = new mongoose.Schema({
         required: [true, "O ID do prestador é obrigatório"] 
     },
 
-    tags: [{ type: Array }],
+    contratanteId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Contratante',
+        required: [true, "O ID do contratante é obrigatório"]
+    },
+
+    tags: [{ type: String, trim: true }],
  
+    feedback: {
+        nota: {
+            type: Number,
+            min: [1, "A nota mínima é 1"],
+            max: [5, "A nota máxima é 5"]
+        },
+        comentario: {
+            texto: {
+                type: String,
+                required: [true, "O comentário precisa ser um texto"]
+            }
+        }
+    },
+
     avaliacao: {
         type: Number,
         required: [true, 'A nota é obrigatória'],
@@ -83,7 +103,7 @@ let servicoSchema = new mongoose.Schema({
 
     status: {
         type: String,
-        enum: ['rascunho', 'ativo', 'pausado', 'arquivado'],
+        enum: ['rascunho', 'ativo', 'pausado', 'arquivado', 'Solicitado', 'Aceito', 'Concluído', 'Cancelado'],
         default: 'rascunho'
     }
 },

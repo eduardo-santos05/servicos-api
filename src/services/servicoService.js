@@ -41,11 +41,35 @@ export async function buscarServicosPorStatus(status) {
 }
 
 export async function criarServico(dados) {
-    return await salvar(dados)
+    if (!dados.prestadorId) {
+        return { statusCode: 400, mensagem: { erro: "Prestador não encontrado" } }
+    }
+
+    if (dados.contratante && !dados.contratante.ativo) {
+        return { statusCode: 400, mensagem: { erro: "Contratante inativo não pode contratar" } }
+    }
+
+    dados.status = "Solicitado"
+
+    return { statusCode: 201, dados: await salvar(dados) }
 }
 
 export async function atualizarServico(id, dados) {
-    return await atualizarPorId(id, dados)
+    const servicoAtual = await buscarPorId(id)
+
+    if (!servicoAtual) {
+        return { statusCode: 404, mensagem: { erro: "Serviço não encontrado" } }
+    }
+
+    if (servicoAtual.status === 'Concluído') {
+        return { statusCode: 400, mensagem: { erro: "Serviço encerrado não pode mudar de status" } }
+    }
+
+    if (servicoAtual.status === 'Cancelado') {
+        return { statusCode: 400, mensagem: { erro: "Serviço cancelado não pode mudar de status" } }
+    }
+
+    return { statusCode: 200, dados: await atualizarPorId(id, dados) }
 }
 
 export async function removerServico(id) {

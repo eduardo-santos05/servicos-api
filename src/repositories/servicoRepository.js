@@ -19,7 +19,7 @@ export async function buscarPorCategoriaNome(nome) {
 }
 
 export async function buscarPorTags(tags) {
-    return await Servico.find({ tags: [tags] })
+    return await Servico.find({ tags: { $in: tags } })
 }
 
 export async function buscarPorTipo(tipo) {
