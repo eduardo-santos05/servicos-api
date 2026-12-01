@@ -76,6 +76,10 @@ let servicoSchema = new mongoose.Schema({
                 type: String,
                 required: [true, "O comentário precisa ser um texto"]
             }
+        },
+        criadoEm: {
+            type: Date,
+            default: Date.now
         }
     },
 
@@ -101,11 +105,18 @@ let servicoSchema = new mongoose.Schema({
         }
     ],
 
-    status: {
+    statusPublicacao: {
         type: String,
-        enum: ['rascunho', 'ativo', 'pausado', 'arquivado', 'Solicitado', 'Aceito', 'Concluído', 'Cancelado'],
+        enum: ['rascunho', 'ativo', 'pausado', 'arquivado'],
         default: 'rascunho'
+    },
+
+    statusAtendimento: {
+        type: String,
+        enum: ['Solicitado', 'Aceito', 'Concluído', 'Cancelado'],
+        default: 'Solicitado'
     }
+
 },
 {
     timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' }

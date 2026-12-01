@@ -5,9 +5,11 @@ import {
     buscarPorCategoriaNome,
     buscarPorTags,
     buscarPorModalidadeAtendimento,
-    buscarPorStatus,
+    buscarPorStatusAtendimento,
+    buscarPorStatusPublicacao,
     criar,
     atualizar,
+    adicionarFeedback,
     remover
 } from "../controllers/servicoController.js";
 
@@ -19,8 +21,10 @@ export function servicoRoutes(router) {
     router.post("/servicos/filtrar-por-nome-da-categoria", buscarPorCategoriaNome);
     router.post("/servicos/filtrar-por-tags", buscarPorTags);
     router.post("/servicos/filtrar-por-modalidade-de-atendimento", buscarPorModalidadeAtendimento);
-    router.post("/servicos/filtrar-por-status", buscarPorStatus);
+    router.post("/servicos/filtrar-por-status-atendimento", buscarPorStatusAtendimento);
+    router.post("/servicos/filtrar-por-status-publicacao", buscarPorStatusPublicacao);
     router.post("/servicos", criar);
+    router.post("/servicos/:id/feedback", adicionarFeedback);
     router.put("/servicos/:id", atualizar);
     router.delete("/servicos/:id", remover);
 }

@@ -113,17 +113,6 @@ let prestadorSchema = new mongoose.Schema({
         default: true
     },
 
-    avaliacao: {
-        type: Number,
-        required: [true, 'A nota é obrigatória'],
-        min: [1, 'A nota mínima é 1'],
-        max: [5, 'A nota máxima é 5'],
-        validar: {
-            validator: Number.isInteger,
-            message: 'A nota deve ser um número inteiro'
-        }
-    },
-
     comentarios: [
         {
             texto: {

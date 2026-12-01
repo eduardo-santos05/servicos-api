@@ -30,12 +30,28 @@ export async function buscarPorModalidadeAtendimento(modalidade) {
     return await Servico.find({ modalidadeAtendimento: modalidade })
 }
 
-export async function buscarPorStatus(status) {
-    return await Servico.find({ status: status })
+export async function buscarPorPrestadorId(prestadorId) {
+    return await Servico.find({ prestadorId: prestadorId })
+}
+
+export async function buscarPorContratanteId(contratanteId) {
+    return await Servico.find({ contratanteId: contratanteId })
+}
+
+export async function buscarPorStatusAtendimento(status) {
+    return await Servico.find({ statusAtendimento: status })
+}
+
+export async function buscarPorStatusPublicacao(status) {
+    return await Servico.find({ statusPublicacao: status })
 }
 
 export async function salvar(dados) {
     return await Servico.create(dados);
+}
+
+export async function adicionarFeedbackPorId(id, feedback) {
+    return await Servico.findByIdAndUpdate(id, { $push: { feedback: feedback } });
 }
 
 export async function atualizarPorId(id, dados) {

@@ -6,8 +6,10 @@ import {
     buscarPorTags,
     buscarPorTipo,
     buscarPorModalidadeAtendimento,
-    buscarPorStatus,
+    buscarPorStatusAtendimento,
+    buscarPorStatusPublicacao,
     salvar,
+    adicionarFeedbackPorId,
     atualizarPorId,
     removerPorId
 } from "../repositories/servicoRepository.js"
@@ -36,40 +38,84 @@ export async function buscarServicosPorModalidadeAtendimento(modalidade) {
     return await buscarPorModalidadeAtendimento(modalidade)
 }
 
-export async function buscarServicosPorStatus(status) {
-    return await buscarPorStatus(status)
+export async function buscarServicosPorStatusAtendimento(status) {
+    return await buscarPorStatusAtendimento(status)
+}
+
+export async function buscarServicosPorStatusPublicacao(status) {
+    return await buscarPorStatusPublicacao(status)
 }
 
 export async function criarServico(dados) {
-    if (!dados.prestadorId) {
-        return { statusCode: 400, mensagem: { erro: "Prestador não encontrado" } }
+    const prestador = await buscarPorId(dados.prestadorId)
+
+    if (!prestador) {
+        throw new Error("Prestador não encontrado")
     }
 
-    if (dados.contratante && !dados.contratante.ativo) {
-        return { statusCode: 400, mensagem: { erro: "Contratante inativo não pode contratar" } }
+    if (!prestador.ativo) {
+        throw new Error("Prestador inativo não pode oferecer serviços")
     }
 
-    dados.status = "Solicitado"
+    const contratante = await buscarPorId(dados.contratanteId)
 
-    return { statusCode: 201, dados: await salvar(dados) }
+    if (!contratante) {
+        throw new Error("Contratante não encontrado")
+    }
+
+    if (contratante && !contratante.ativo) {
+        throw new Error("Contratante inativo não pode contratar")
+    }
+
+    if (dados.avaliacao !== null) {
+        throw new Error("Não é possível criar um serviço com avaliação")
+    }
+
+    dados.statusAtendimento = "Solicitado"
+
+    return await salvar(dados)
 }
 
 export async function atualizarServico(id, dados) {
     const servicoAtual = await buscarPorId(id)
 
     if (!servicoAtual) {
-        return { statusCode: 404, mensagem: { erro: "Serviço não encontrado" } }
+        throw new Error("Serviço não encontrado")
     }
 
-    if (servicoAtual.status === 'Concluído') {
-        return { statusCode: 400, mensagem: { erro: "Serviço encerrado não pode mudar de status" } }
+    if (servicoAtual.statusAtendimento === 'Concluído') {
+        throw new Error("Serviço encerrado não pode mudar de status")
     }
 
-    if (servicoAtual.status === 'Cancelado') {
-        return { statusCode: 400, mensagem: { erro: "Serviço cancelado não pode mudar de status" } }
+    if (servicoAtual.statusAtendimento === 'Cancelado') {
+        throw new Error("Serviço cancelado não pode mudar de status")
     }
 
-    return { statusCode: 200, dados: await atualizarPorId(id, dados) }
+    if (dados.avaliacao !== null) {
+        throw new Error("Não é possível atualizar um serviço com avaliação")
+    }
+
+    return await atualizarPorId(id, dados)
+}
+
+export async function adicionarFeedbackServico(id, feedback) {
+    const servicoAtual = await buscarPorId(id)
+
+    if (!servicoAtual) {
+        throw new Error("Serviço não encontrado")
+    }
+
+    if (servicoAtual.statusAtendimento !== 'Concluído') {
+        throw new Error("Só é possível avaliar um serviço concluído")
+    }
+
+    if (servicoAtual.feedback && servicoAtual.feedback.nota) {
+        throw new Error("Este serviço já recebeu feedback")
+    }
+
+    servicoAtual.feedback = feedback
+
+    return await adicionarFeedbackPorId(id, feedback)
 }
 
 export async function removerServico(id) {

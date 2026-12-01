@@ -5,8 +5,10 @@ import {
     buscarServicosPorCategoriaNome,
     buscarServicosPorTags,
     buscarServicosPorModalidadeAtendimento,
-    buscarServicosPorStatus,
+    buscarServicosPorStatusAtendimento,
+    buscarServicosPorStatusPublicacao,
     criarServico,
+    adicionarFeedbackServico,
     atualizarServico,
     removerServico
 } from "../services/servicoService.js";
@@ -92,9 +94,23 @@ export async function buscarPorModalidadeAtendimento(req, res) {
     }
 }
 
-export async function buscarPorStatus(req, res) {
+export async function buscarPorStatusAtendimento(req, res) {
     try {
-        let servicos = await buscarServicosPorStatus(req.body.status);
+        let servicos = await buscarServicosPorStatusAtendimento(req.body.statusAtendimento);
+
+        if (servicos.length === 0) {
+            return res.status(404).send({ erro: "Não há serviços cadastrados para o filtro informado" });
+        }
+
+        res.send(servicos);
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+export async function buscarPorStatusPublicacao(req, res) {
+    try {
+        let servicos = await buscarServicosPorStatusPublicacao(req.body.statusPublicacao);
 
         if (servicos.length === 0) {
             return res.status(404).send({ erro: "Não há serviços cadastrados para o filtro informado" });
@@ -113,6 +129,20 @@ export async function criar(req, res) {
         res.status(201).send(servico);
     } catch (erro) {
         // Erro de validação do Schema (ou de uma regra do service)
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+export async function adicionarFeedback(req, res) {
+    try {
+        let servico = await adicionarFeedbackServico(req.params.id, req.body);
+        
+        if (servico === null) {
+            return res.status(404).send({ erro: "Serviço não encontrado" });
+        }
+
+        res.send({ mensagem: "Feedback adicionado" });
+    } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }
 }
