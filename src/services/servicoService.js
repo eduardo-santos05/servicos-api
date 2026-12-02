@@ -13,6 +13,8 @@ import {
     atualizarPorId,
     removerPorId
 } from "../repositories/servicoRepository.js"
+import { buscarPorId as buscarPrestadorPorId } from "../repositories/prestadorRepository.js"
+import { buscarPorId as buscarContratantePorId } from "../repositories/contratanteRepository.js"
 
 export async function listarServicos() {
     return await buscarTodos()
@@ -47,7 +49,7 @@ export async function buscarServicosPorStatusPublicacao(status) {
 }
 
 export async function criarServico(dados) {
-    const prestador = await buscarPorId(dados.prestadorId)
+    const prestador = await buscarPrestadorPorId(dados.prestadorId)
 
     if (!prestador) {
         throw new Error("Prestador não encontrado")
@@ -57,7 +59,7 @@ export async function criarServico(dados) {
         throw new Error("Prestador inativo não pode oferecer serviços")
     }
 
-    const contratante = await buscarPorId(dados.contratanteId)
+    const contratante = await buscarContratantePorId(dados.contratanteId)
 
     if (!contratante) {
         throw new Error("Contratante não encontrado")
@@ -67,8 +69,8 @@ export async function criarServico(dados) {
         throw new Error("Contratante inativo não pode contratar")
     }
 
-    if (dados.avaliacao !== null) {
-        throw new Error("Não é possível criar um serviço com avaliação")
+    if (dados.avaliacao != null || dados.feedback != null) {
+        throw new Error("Não é possível criar um serviço com avaliação ou feedback")
     }
 
     dados.statusAtendimento = "Solicitado"
@@ -91,8 +93,8 @@ export async function atualizarServico(id, dados) {
         throw new Error("Serviço cancelado não pode mudar de status")
     }
 
-    if (dados.avaliacao !== null) {
-        throw new Error("Não é possível atualizar um serviço com avaliação")
+    if (dados.avaliacao != null || dados.feedback != null) {
+        throw new Error("Não é possível atualizar um serviço com avaliação ou feedback")
     }
 
     return await atualizarPorId(id, dados)

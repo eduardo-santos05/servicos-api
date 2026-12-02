@@ -1,5 +1,23 @@
 import mongoose from 'mongoose'
 
+let feedbackSchema = new mongoose.Schema({
+    nota: {
+        type: Number,
+        min: [1, "A nota mínima é 1"],
+        max: [5, "A nota máxima é 5"]
+    },
+    comentario: {
+        texto: {
+            type: String,
+            required: [true, "O comentário precisa ser um texto"]
+        }
+    },
+    criadoEm: {
+        type: Date,
+        default: Date.now
+    }
+}, { _id: false })
+
 let servicoSchema = new mongoose.Schema({
     titulo: {
         type: String,
@@ -17,8 +35,7 @@ let servicoSchema = new mongoose.Schema({
     categoria: {
         id: { 
             type: mongoose.Schema.Types.ObjectId, 
-            ref: 'Categoria', 
-            required: true 
+            ref: 'Categoria'
         },
         nome: { 
             type: String, 
@@ -66,34 +83,22 @@ let servicoSchema = new mongoose.Schema({
     tags: [{ type: String, trim: true }],
  
     feedback: {
-        nota: {
-            type: Number,
-            min: [1, "A nota mínima é 1"],
-            max: [5, "A nota máxima é 5"]
-        },
-        comentario: {
-            texto: {
-                type: String,
-                required: [true, "O comentário precisa ser um texto"]
-            }
-        },
-        criadoEm: {
-            type: Date,
-            default: Date.now
-        }
+        type: feedbackSchema,
+        default: undefined
     },
 
     avaliacao: {
-        type: Number,
-        required: [true, 'A nota é obrigatória'],
-        min: [1, 'A nota mínima é 1'],
-        max: [5, 'A nota máxima é 5'],
-        validate: {
-            validator: Number.isInteger,
-            message: 'A nota deve ser um número inteiro'
+        media: {
+            type: Number,
+            default: 0,
+            min: 0,
+            max: 5
         },
-        media: { type: Number, default: 0, min: 0, max: 5 },
-        total: { type: Number, default: 0 }
+
+        total: {
+            type: Number,
+            default: 0
+        }
     },
 
     comentarios: [

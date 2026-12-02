@@ -8,10 +8,12 @@ import {
     buscarPorStatusAtendimento,
     buscarPorStatusPublicacao,
     criar,
-    atualizar,
     adicionarFeedback,
+    atualizar,
     remover
 } from "../controllers/servicoController.js";
+import validarServico from "../middlewares/validarServico.js";
+import validarFeedback from "../middlewares/validarFeedback.js";
 
 // Recebe o router do app.js e cadastra as rotas de itens
 export function servicoRoutes(router) {
@@ -23,8 +25,8 @@ export function servicoRoutes(router) {
     router.post("/servicos/filtrar-por-modalidade-de-atendimento", buscarPorModalidadeAtendimento);
     router.post("/servicos/filtrar-por-status-atendimento", buscarPorStatusAtendimento);
     router.post("/servicos/filtrar-por-status-publicacao", buscarPorStatusPublicacao);
-    router.post("/servicos", criar);
-    router.post("/servicos/:id/feedback", adicionarFeedback);
+    router.post("/servicos", validarServico, criar);
+    router.put("/servicos/:id/feedback", validarFeedback, adicionarFeedback);
     router.put("/servicos/:id", atualizar);
     router.delete("/servicos/:id", remover);
 }

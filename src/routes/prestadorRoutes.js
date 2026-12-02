@@ -9,6 +9,7 @@ import {
     atualizar,
     remover
 } from "../controllers/prestadorController.js";
+import validarDocumento from "../middlewares/validarDocumento.js";
 
 // Recebe o router do app.js e cadastra as rotas de itens
 export function prestadorRoutes(router) {
@@ -18,7 +19,7 @@ export function prestadorRoutes(router) {
     router.post("/prestadores/filtrar-por-tipo-pessoa", buscarPorTipoPessoa);
     router.post("/prestadores/filtrar-por-id-da-categoria", buscarPorCategoriaId);
     router.post("/prestadores/filtrar-por-nome-da-categoria", buscarPorCategoriaNome);
-    router.post("/prestadores", criar);
-    router.put("/prestadores/:id", atualizar);
+    router.post("/prestadores", validarDocumento, criar);
+    router.put("/prestadores/:id", validarDocumento, atualizar);
     router.delete("/prestadores/:id", remover);
 }
