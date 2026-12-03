@@ -31,7 +31,7 @@ export async function salvar(dados) {
 }
 
 export async function atualizarPorId(id, dados) {
-    return await Prestador.findByIdAndUpdate(id, dados);
+    return await Prestador.findByIdAndUpdate(id, dados, { new: true, runValidators: true });
 }
 
 export async function removerPorId(id) {

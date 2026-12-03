@@ -51,7 +51,25 @@ export async function salvar(dados) {
 }
 
 export async function adicionarFeedbackPorId(id, feedback) {
-    return await Servico.findByIdAndUpdate(id, { $set: { feedback: feedback } }, { new: true, runValidators: true });
+    return await Servico.findByIdAndUpdate(
+        id,
+        {
+            $set: {
+                feedback: feedback,
+                "avaliacao.media": feedback.nota,
+                "avaliacao.total": 1
+            },
+            $push: {
+                comentarios: {
+                    texto: feedback.comentario.texto
+                }
+            }
+        },
+        {
+            new: true,
+            runValidators: true
+        }
+    );
 }
 
 export async function atualizarPorId(id, dados) {

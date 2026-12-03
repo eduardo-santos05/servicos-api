@@ -44,7 +44,13 @@ const usuarioSchema = new mongoose.Schema({
         default: true
     }
 }, {
-    timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' }
+    timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' },
+    toJSON: {
+        transform: (doc, ret) => {
+            delete ret.senhaHash;
+            return ret;
+        }
+    }
 })
 
 const Usuario = mongoose.model("Usuario", usuarioSchema)

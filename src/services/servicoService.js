@@ -6,6 +6,7 @@ import {
     buscarPorTags,
     buscarPorTipo,
     buscarPorModalidadeAtendimento,
+    buscarPorPrestadorId,
     buscarPorStatusAtendimento,
     buscarPorStatusPublicacao,
     salvar,
@@ -13,7 +14,11 @@ import {
     atualizarPorId,
     removerPorId
 } from "../repositories/servicoRepository.js"
-import { buscarPorId as buscarPrestadorPorId } from "../repositories/prestadorRepository.js"
+import {
+    buscarPorId as buscarPrestadorPorId,
+    atualizarPorId as atualizarPrestadorPorId
+} from "../repositories/prestadorRepository.js"
+import { calcularMediaAvaliacaoPrestador } from "./prestadorService.js";
 import { buscarPorId as buscarContratantePorId } from "../repositories/contratanteRepository.js"
 
 export async function listarServicos() {
@@ -101,23 +106,37 @@ export async function atualizarServico(id, dados) {
 }
 
 export async function adicionarFeedbackServico(id, feedback) {
-    const servicoAtual = await buscarPorId(id)
+    const servicoAtual = await buscarPorId(id);
 
     if (!servicoAtual) {
-        throw new Error("Serviço não encontrado")
+        throw new Error("Serviço não encontrado");
     }
 
-    if (servicoAtual.statusAtendimento !== 'Concluído') {
-        throw new Error("Só é possível avaliar um serviço concluído")
+    if (servicoAtual.statusAtendimento !== "Concluído") {
+        throw new Error("Só é possível avaliar um serviço concluído");
     }
 
-    if (servicoAtual.feedback && servicoAtual.feedback.nota) {
-        throw new Error("Este serviço já recebeu feedback")
+    if (servicoAtual.feedback?.nota != null) {
+        throw new Error("Este serviço já recebeu feedback");
     }
 
-    servicoAtual.feedback = feedback
+    const feedbackFormatado = {
+        nota: feedback.nota,
+        comentario: {
+            texto: feedback.comentario.texto.trim()
+        },
+        criadoEm: new Date()
+    };
 
-    return await adicionarFeedbackPorId(id, feedback)
+    const servicoAtualizado = await adicionarFeedbackPorId(id, feedbackFormatado);
+
+    if (!servicoAtualizado) {
+        throw new Error("Não foi possível salvar o feedback");
+    }
+
+    await calcularMediaAvaliacaoPrestador(servicoAtual.prestadorId);
+
+    return servicoAtualizado;
 }
 
 export async function removerServico(id) {

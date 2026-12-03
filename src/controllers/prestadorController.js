@@ -94,6 +94,7 @@ export async function buscarPorCategoriaNome(req, res) {
 // POST: 201 ou 400
 export async function criar(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         let prestador = await criarPrestador(req.body);
         res.status(201).send(prestador);
     } catch (erro) {
@@ -105,6 +106,8 @@ export async function criar(req, res) {
 // PUT: 200, 404 ou 400
 export async function atualizar(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
+
         let prestador = await atualizarPrestador(req.params.id, req.body);
 
         if (prestador === null) {
@@ -120,6 +123,8 @@ export async function atualizar(req, res) {
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
+        
         let prestador = await removerPrestador(req.params.id);
 
         if (prestador === null) {

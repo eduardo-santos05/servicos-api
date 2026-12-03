@@ -4,6 +4,7 @@ import { usuarioRoutes } from "./routes/usuarioRoutes.js";
 import { servicoRoutes } from "./routes/servicoRoutes.js";
 import { prestadorRoutes } from "./routes/prestadorRoutes.js";
 import { contratanteRoutes } from "./routes/contratanteRoutes.js"
+import { authRoutes } from "./routes/authRoutes.js";
 
 let router = express();
 
@@ -17,5 +18,6 @@ usuarioRoutes(router);
 servicoRoutes(router);
 prestadorRoutes(router);
 contratanteRoutes(router);
+authRoutes(router);
 
 export default router;

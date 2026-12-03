@@ -1,7 +1,7 @@
 
 export default function validarFeedback(req, res, next) {
     let nota = req.body.nota
-    let comentario = req.body.comentario.texto
+    let comentario = req.body.comentario?.texto
 
     if (nota === undefined || nota === null) {
         return res.status(400).json({ error: "Nota não fornecida" })

@@ -18,6 +18,14 @@ export async function buscarPorPerfil(perfil) {
     return await Usuario.find({ perfis: perfil })
 }
 
+export async function buscarPorEmail(email) {
+    return await Usuario.find({ email: email });
+}
+
+export async function buscarPorEmailComSenha(email) {
+    return await Usuario.find({ email: email }).select("+senhaHash");
+}
+
 export async function salvar(dados) {
     return await Usuario.create(dados);
 }

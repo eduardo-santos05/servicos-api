@@ -125,6 +125,7 @@ export async function buscarPorStatusPublicacao(req, res) {
 // POST: 201 ou 400
 export async function criar(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         let servico = await criarServico(req.body);
         res.status(201).send(servico);
     } catch (erro) {
@@ -135,6 +136,8 @@ export async function criar(req, res) {
 
 export async function adicionarFeedback(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
+
         let servico = await adicionarFeedbackServico(req.params.id, req.body);
         
         if (servico === null) {
@@ -150,6 +153,8 @@ export async function adicionarFeedback(req, res) {
 // PUT: 200, 404 ou 400
 export async function atualizar(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
+
         let servico = await atualizarServico(req.params.id, req.body);
 
         if (servico === null) {
@@ -165,6 +170,8 @@ export async function atualizar(req, res) {
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
+
         let servico = await removerServico(req.params.id);
 
         if (servico === null) {

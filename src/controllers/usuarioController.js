@@ -77,6 +77,8 @@ export async function criar(req, res) {
 // PUT: 200, 404 ou 400
 export async function atualizar(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
+
         let usuario = await atualizarUsuario(req.params.id, req.body);
 
         if (usuario === null) {
@@ -92,6 +94,8 @@ export async function atualizar(req, res) {
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
+        
         let usuario = await removerUsuario(req.params.id);
 
         if (usuario === null) {

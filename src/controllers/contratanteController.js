@@ -13,6 +13,7 @@ import {
 // GET: lista todos (200)
 // async: necessário para usar o await dentro da função
 export async function listar(req, res) {
+    req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
     let contratante = await listarContratantes();
     res.send(contratante);
 }
@@ -20,6 +21,7 @@ export async function listar(req, res) {
 // GET por id: 200, 404 ou 400
 export async function buscarPorId(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         let contratante = await buscarContratantePorId(req.params.id);
 
         if (contratante === null) {
@@ -35,6 +37,7 @@ export async function buscarPorId(req, res) {
 
 export async function buscarAtivos(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         let contratantes = await buscarContratantesAtivos();
 
         if (contratantes.length === 0) {
@@ -49,6 +52,7 @@ export async function buscarAtivos(req, res) {
 
 export async function buscarPorTipoPessoa(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         let contratantes = await buscarContratantesPorTipoPessoa(req.body.tipoPessoa);
 
         if (contratantes.length === 0) {
@@ -64,6 +68,7 @@ export async function buscarPorTipoPessoa(req, res) {
 // POST: 201 ou 400
 export async function criar(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         let contratante = await criarContratante(req.body);
         res.status(201).send(contratante);
     } catch (erro) {
@@ -75,6 +80,7 @@ export async function criar(req, res) {
 // PUT: 200, 404 ou 400
 export async function atualizar(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         let contratante = await atualizarContratante(req.params.id, req.body);
 
         if (contratante === null) {
@@ -90,6 +96,7 @@ export async function atualizar(req, res) {
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
+        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         let contratante = await removerContratante(req.params.id);
 
         if (contratante === null) {
