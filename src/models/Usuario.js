@@ -22,9 +22,17 @@ const usuarioSchema = new mongoose.Schema({
     },
 
     perfis: {
-        type: [String],
-        enum: ['contratante', 'prestador', 'admin'],
-        default: ['contratante']
+        type: [{
+            type: String,
+            enum: ['contratante', 'prestador', 'admin']
+        }],
+        default: [],
+        validate: {
+            validator: function (perfis) {
+                return new Set(perfis).size === perfis.length
+            },
+            message: 'Não é permitido cadastrar perfis duplicados.'
+        }
     },
 
     contratanteId: {

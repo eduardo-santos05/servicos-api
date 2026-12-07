@@ -1,5 +1,58 @@
 import mongoose from 'mongoose'
 
+import mongoose from 'mongoose'
+
+const enderecoSchema = new mongoose.Schema({
+    apelido: {
+        type: String,
+        default: 'Principal'
+    },
+
+    principal: {
+        type: Boolean,
+        default: false
+    },
+
+    cep: {
+        type: String,
+        required: true
+    },
+
+    logradouro: {
+        type: String,
+        required: true
+    },
+
+    numero: {
+        type: String,
+        required: true
+    },
+
+    complemento: {
+        type: String
+    },
+
+    bairro: {
+        type: String,
+        required: true
+    },
+
+    cidade: {
+        type: String,
+        required: true
+    },
+
+    estado: {
+        type: String,
+        required: true,
+        maxlength: 2
+    },
+
+    pontoReferencia: {
+        type: String
+    }
+})
+
 let contratanteSchema = new mongoose.Schema({
     usuarioId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -48,18 +101,19 @@ let contratanteSchema = new mongoose.Schema({
     },
 
     // Endereços para atendimento
-    enderecos: [{
-        apelido: { type: String, default: 'Principal' }, // Ex: "Casa", "Escritório"
-        principal: { type: Boolean, default: false },
-        cep: { type: String, required: true },
-        logradouro: { type: String, required: true },
-        numero: { type: String, required: true },
-        complemento: { type: String },
-        bairro: { type: String, required: true },
-        cidade: { type: String, required: true },
-        estado: { type: String, required: true, maxlength: 2 },
-        pontoReferencia: { type: String },
-    }],
+    enderecos: {
+        type: [enderecoSchema],
+        validate: {
+            validator: function (enderecos) {
+                if (!enderecos || enderecos.length === 0) {
+                    return true
+                }
+                const principais = enderecos.filter(endereco => endereco.principal === true)
+                return principais.length === 1
+            },
+            message: 'Deve existir exatamente um endereço principal.'
+        }
+    },
 
     dadosPagamento: {
         idClienteGateway: { type: String },

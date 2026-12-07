@@ -22,8 +22,8 @@ export async function salvar(dados) {
     return await Contratante.create(dados);
 }
 
-export async function atualizarPorId(id, dados) {
-    return await Contratante.findByIdAndUpdate(id, dados);
+export async function atualizarPorId(id, usuarioId, dados) {
+    return await Contratante.findByIdAndUpdate({ _id: id, usuarioId: usuarioId }, dados, { new: true, runValidators: true })
 }
 
 export async function removerPorId(id) {

@@ -40,7 +40,7 @@ export async function fazerLogin(email, senha) {
         return null;
     }
     let token = jwt.sign(
-        { id: usuario._id, nome: usuario.nome, email: usuario.email, tipo: usuario.tipo },
+        { id: usuario._id, nome: usuario.nome, email: usuario.email, perfis: usuario.perfis },
         process.env.JWT_SECRET,
         { expiresIn: process.env.JWT_EXPIRES_IN }
     );

@@ -42,7 +42,7 @@ export default function validarDocumento(req, res, next) {
     }
 
     function validarCNPJ(cnpj) {
-        if (cnpj.length !== 14 || /^(\d)\1{14}$/.test(cnpj)) { // Verifica se o CNPJ tem 14 dígitos e não é uma sequência de números iguais
+        if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) { // Verifica se o CNPJ tem 14 dígitos e não é uma sequência de números iguais
             return false
         }
 

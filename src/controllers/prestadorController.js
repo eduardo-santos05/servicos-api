@@ -95,7 +95,8 @@ export async function buscarPorCategoriaNome(req, res) {
 export async function criar(req, res) {
     try {
         req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
-        let prestador = await criarPrestador(req.body);
+        const dados = { ...req.body, usuarioId: req.usuario.id };
+        let prestador = await criarPrestador(dados);
         res.status(201).send(prestador);
     } catch (erro) {
         // Erro de validação do Schema (ou de uma regra do service)

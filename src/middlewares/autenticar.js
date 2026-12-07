@@ -14,6 +14,6 @@ export function autenticar(req, res, next) {
     } catch (erro) {
         return res.status(401).send({ erro: "Token inválido ou expirado" });
     }
-    req.usuario = { id: dados.id, nome: dados.nome, email: dados.email, tipo: dados.tipo };
+    req.usuario = { id: dados.id, nome: dados.nome, email: dados.email, perfis: dados.perfis };
     next();
 }
