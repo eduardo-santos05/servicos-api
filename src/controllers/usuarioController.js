@@ -79,6 +79,9 @@ export async function atualizar(req, res) {
     try {
         req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
 
+        if (req.params.id !== req.usuario.id && !req.usuario.perfis?.includes("admin")) {
+            return res.status(403).send({ erro: "Você não pode alterar outra conta" });
+        }
         let usuario = await atualizarUsuario(req.params.id, req.body);
 
         if (usuario === null) {

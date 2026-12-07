@@ -1,19 +1,44 @@
 import jwt from "jsonwebtoken";
-export function autenticar(req, res, next) {
-    let header = req.headers.authorization;
+import Usuario from "../models/Usuario.js";
+
+export async function autenticar(req, res, next) {
+    const header = req.headers.authorization;
+
     if (!header) {
         return res.status(401).send({ erro: "Token não informado" });
     }
-    let partes = header.split(" ");
-    if (partes[0] !== "Bearer" || !partes[1]) {
+
+    const [tipo, token, ...extra] = header.split(" ");
+
+    if (tipo !== "Bearer" || !token || extra.length) {
         return res.status(401).send({ erro: "Formato inválido. Use: Bearer <token>" });
     }
-    let dados;
-    try {
-        dados = jwt.verify(partes[1], process.env.JWT_SECRET);
-    } catch (erro) {
-        return res.status(401).send({ erro: "Token inválido ou expirado" });
+
+    if (!process.env.JWT_SECRET) {
+        return res.status(500).send({ erro: "JWT_SECRET não está configurado" });
     }
-    req.usuario = { id: dados.id, nome: dados.nome, email: dados.email, perfis: dados.perfis };
-    next();
+
+    try {
+        const dados = jwt.verify(token, process.env.JWT_SECRET);
+        const usuario = await Usuario.findById(dados.id).select("nome email perfis ativo");
+
+        if (!usuario || !usuario.ativo) {
+            return res.status(401).send({ erro: "Usuário inexistente ou inativo" });
+        }
+
+        req.usuario = {
+            id: usuario._id.toString(),
+            nome: usuario.nome,
+            email: usuario.email,
+            perfis: usuario.perfis ?? []
+        };
+
+        next();
+    } catch (erro) {
+        if (erro.name === "JsonWebTokenError" || erro.name === "TokenExpiredError") {
+            return res.status(401).send({ erro: "Token inválido ou expirado" });
+        }
+
+        return res.status(500).send({ erro: "Não foi possível validar a sessão" });
+    }
 }

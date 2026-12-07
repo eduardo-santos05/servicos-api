@@ -1,112 +1,133 @@
 import {
     buscarTodos,
     buscarPorId,
+    buscarPorUsuarioId,
     buscarAtivos,
     buscarPorTipoPessoa,
     buscarPorCategoriaId,
     buscarPorCategoriaNome,
     salvar,
     atualizarPorId,
+    atualizarPorUsuarioId,
     removerPorId
-} from "../repositories/prestadorRepository.js"
+} from "../repositories/prestadorRepository.js";
+
 import { buscarPorPrestadorId } from "../repositories/servicoRepository.js";
+import { atualizarPorId as atualizarUsuarioPorId } from "../repositories/usuarioRepository.js";
 
 export async function listarPrestadores() {
-    return await buscarTodos()
+    return await buscarTodos();
 }
 
 export async function buscarPrestadorPorId(id) {
-    return await buscarPorId(id)
+    const prestador = await buscarPorId(id);
+
+    if (!prestador || !prestador.ativo || prestador.statusVerificacao !== "verificado") {
+        return null;
+    }
+
+    return prestador;
+}
+
+export async function buscarPrestadorDoUsuario(usuarioId) {
+    return await buscarPorUsuarioId(usuarioId);
 }
 
 export async function buscarPrestadoresAtivos() {
-    return await buscarAtivos()
+    return await buscarAtivos();
 }
 
-export async function buscarPrestadoresPorTipoPessoa(tipoPessoa) {
-    return await buscarPorTipoPessoa(tipoPessoa)
+export async function buscarPrestadoresPorTipoPessoa(tipo) {
+    return await buscarPorTipoPessoa(tipo);
 }
 
 export async function buscarPrestadoresPorCategoriaId(id) {
-    return await buscarPorCategoriaId(id)
+    return await buscarPorCategoriaId(id);
 }
 
 export async function buscarPrestadoresPorCategoriaNome(nome) {
-    return await buscarPorCategoriaNome(nome)
+    return await buscarPorCategoriaNome(nome);
 }
 
-function validarBloqueioMetricas(dados) {
-    const enviouMetricasAninhadas =
-        dados.metricas &&
-        (dados.metricas.mediaAvaliacoes !== undefined ||
-         dados.metricas.totalAvaliacoes !== undefined ||
-         dados.metricas.servicosConcluidos !== undefined);
-
-    const enviouMetricasDotNotation =
-        dados["metricas.mediaAvaliacoes"] !== undefined ||
-        dados["metricas.totalAvaliacoes"] !== undefined ||
-        dados["metricas.servicosConcluidos"] !== undefined;
-
-    if (
-        enviouMetricasAninhadas ||
-        enviouMetricasDotNotation ||
-        dados.avaliacao !== undefined ||
-        dados.mediaAvaliacao !== undefined
-    ) {
-        throw new Error("Não é permitido definir ou alterar métricas manualmente. Elas são calculadas automaticamente pelo sistema.");
+function validarBloqueioMetricas(d) {
+    if ((d.metricas && (d.metricas.mediaAvaliacoes !== undefined || d.metricas.totalAvaliacoes !== undefined || d.metricas.servicosConcluidos !== undefined)) || d["metricas.mediaAvaliacoes"] !== undefined || d["metricas.totalAvaliacoes"] !== undefined || d["metricas.servicosConcluidos"] !== undefined || d.avaliacao !== undefined || d.mediaAvaliacao !== undefined) {
+        throw new Error("Não é permitido alterar métricas manualmente.");
     }
 }
 
+const camposPermitidos = ["tipoPessoa", "nomeExibicao", "razaoSocialOuNomeCompleto", "documento", "biografia", "fotoPerfilUrl", "contato", "endereco", "categorias", "especialidades", "certificacoes", "portfolio", "disponibilidade"];
+
 export async function criarPrestador(dados) {
     validarBloqueioMetricas(dados);
-    return await salvar(dados);
+
+    const usuarioId = dados.usuarioId;
+
+    if (!usuarioId) {
+        throw new Error("Usuário não identificado para criação do perfil");
+    }
+
+    if (await buscarPorUsuarioId(usuarioId)) {
+        throw new Error("Este usuário já possui um perfil de prestador");
+    }
+
+    const novo = { usuarioId };
+
+    camposPermitidos.forEach(c => {
+        if (dados[c] !== undefined) {
+            novo[c] = dados[c];
+        }
+    });
+
+    const p = await salvar(novo);
+
+    await atualizarUsuarioPorId(usuarioId, {
+        $addToSet: { perfis: "prestador" },
+        $set: { prestadorId: p._id }
+    });
+
+    return p;
 }
 
-export async function atualizarPrestador(id, dados) {
+export async function atualizarPrestador(id, usuarioId, dados) {
     validarBloqueioMetricas(dados);
-    return await atualizarPorId(id, dados);
+
+    const atualizacao = {};
+
+    camposPermitidos.forEach(c => {
+        if (dados[c] !== undefined) {
+            atualizacao[c] = dados[c];
+        }
+    });
+
+    return await atualizarPorUsuarioId(id, usuarioId, { $set: atualizacao });
 }
 
-export async function calcularMediaAvaliacaoPrestador(prestadorId) {
-    const prestador = await buscarPrestadorPorId(prestadorId);
+export async function calcularMediaAvaliacaoPrestador(prestadorId, session = null) {
+    const prestador = await buscarPorId(prestadorId, session);
 
     if (!prestador) {
         throw new Error("Prestador não encontrado");
     }
 
-    const servicos = await buscarPorPrestadorId(prestadorId);
+    const servicos = await buscarPorPrestadorId(prestadorId, session);
+    const avaliados = servicos.filter(s => s.feedback && typeof s.feedback.nota === "number");
+    const total = avaliados.length;
+    const media = total ? Number((avaliados.reduce((s, x) => s + x.feedback.nota, 0) / total).toFixed(2)) : 0;
 
-    const servicosComFeedback = servicos.filter(
-        (servico) =>
-            servico.feedback &&
-            typeof servico.feedback.nota === "number"
-    );
-
-    const totalAvaliacoes = servicosComFeedback.length;
-
-    const somaNotas = servicosComFeedback.reduce(
-        (acumulador, servico) => acumulador + servico.feedback.nota,
-        0
-    );
-
-    const mediaAvaliacoes = totalAvaliacoes > 0
-        ? Number((somaNotas / totalAvaliacoes).toFixed(2))
-        : 0;
-
-    const prestadorAtualizado = await atualizarPorId(prestadorId, {
+    const atualizado = await atualizarPorId(prestadorId, {
         $set: {
-            "metricas.mediaAvaliacoes": mediaAvaliacoes,
-            "metricas.totalAvaliacoes": totalAvaliacoes
+            "metricas.mediaAvaliacoes": media,
+            "metricas.totalAvaliacoes": total
         }
-    });
+    }, session);
 
-    if (!prestadorAtualizado) {
+    if (!atualizado) {
         throw new Error("Não foi possível atualizar as métricas do prestador");
     }
 
-    return prestadorAtualizado;
+    return atualizado;
 }
 
-export async function removerPrestador(id) {
-    return await removerPorId(id)
+export async function removerPrestador(id, usuarioId) {
+    return await removerPorId(id, usuarioId);
 }

@@ -109,7 +109,7 @@ export async function atualizar(req, res) {
     try {
         req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
 
-        let prestador = await atualizarPrestador(req.params.id, req.body);
+        let prestador = await atualizarPrestador(req.params.id, req.usuario.id, req.body);
 
         if (prestador === null) {
             return res.status(404).send({ erro: "Prestador não encontrado" });
@@ -126,7 +126,7 @@ export async function remover(req, res) {
     try {
         req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         
-        let prestador = await removerPrestador(req.params.id);
+        let prestador = await removerPrestador(req.params.id, req.usuario.id);
 
         if (prestador === null) {
             return res.status(404).send({ erro: "Prestador não encontrado" });

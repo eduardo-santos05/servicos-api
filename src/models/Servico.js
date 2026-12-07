@@ -110,6 +110,16 @@ let servicoSchema = new mongoose.Schema({
         }
     ],
 
+    ativo: {
+        type: Boolean,
+        default: true
+    },
+
+    inativadoEm: {
+        type: Date,
+        default: null
+    },
+
     statusPublicacao: {
         type: String,
         enum: ['rascunho', 'ativo', 'pausado', 'arquivado'],
@@ -127,8 +137,9 @@ let servicoSchema = new mongoose.Schema({
     timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' }
 })
 
-servicoSchema.index({ 'categoria.id': 1, status: 1 });
-servicoSchema.index({ prestadorId: 1 });
+servicoSchema.index({ 'categoria.id': 1, status: 1, ativo: 1 });
+servicoSchema.index({ prestadorId: 1, ativo: 1 });
+servicoSchema.index({ contratanteId: 1, ativo: 1 });
 
 let Servico = mongoose.model("Servico", servicoSchema)
 

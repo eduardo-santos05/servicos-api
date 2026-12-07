@@ -69,7 +69,7 @@ export async function buscarPorTipoPessoa(req, res) {
 export async function criar(req, res) {
     try {
         req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
-        let contratante = await criarContratante(req.body);
+        let contratante = await criarContratante(req.body, req.usuario.id);
         res.status(201).send(contratante);
     } catch (erro) {
         // Erro de validação do Schema (ou de uma regra do service)
@@ -81,7 +81,7 @@ export async function criar(req, res) {
 export async function atualizar(req, res) {
     try {
         req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
-        let contratante = await atualizarContratante(req.params.id, req.body);
+        let contratante = await atualizarContratante(req.params.id, req.usuario.id, req.body);
 
         if (contratante === null) {
             return res.status(404).send({ erro: "Contratante não encontrado" });

@@ -1,134 +1,154 @@
 import {
     buscarTodos,
     buscarPorId,
+    buscarPorUsuarioId,
     buscarAtivos,
     buscarPorTipoPessoa,
     salvar,
     atualizarPorId,
-    removerPorId,
-} from "../repositories/contratanteRepository.js"
+    removerPorId
+} from "../repositories/contratanteRepository.js";
+import { atualizarPorId as atualizarUsuarioPorId } from "../repositories/usuarioRepository.js";
 
 function validarEnderecos(enderecos) {
     if (!Array.isArray(enderecos)) {
-        throw new Error("A lista de endereços deve ser um array")
+        throw new Error("A lista de endereços deve ser um array");
     }
 
-    if (enderecos.length === 0) {
-        return enderecos
+    if (!enderecos.length) {
+        return enderecos;
     }
 
-    const principais = enderecos.filter(endereco => endereco.principal === true)
+    const principais = enderecos.filter(e => e.principal === true);
 
     if (principais.length > 1) {
-        throw new Error("O contratante pode possuir somente um endereço principal")
+        throw new Error("O contratante pode possuir somente um endereço principal");
     }
 
-    if (principais.length === 0) {
-        enderecos[0].principal = true
+    if (!principais.length) {
+        enderecos[0].principal = true;
     }
 
     return enderecos;
 }
 
 function definirPrincipal(enderecos, enderecoId) {
+    const encontrado = enderecos.find(e => e._id.toString() === enderecoId.toString());
 
-    const enderecoEncontrado = enderecos.find(endereco => endereco._id.toString() === enderecoId.toString())
-
-    if (!enderecoEncontrado) {
-        throw new Error("Endereço não encontrado")
+    if (!encontrado) {
+        throw new Error("Endereço não encontrado");
     }
 
-    enderecos.forEach(endereco => {
-        endereco.principal = endereco._id.toString() === enderecoId.toString()
-    })
-
-    return enderecos
+    enderecos.forEach(e => {
+        e.principal = e._id.toString() === enderecoId.toString();
+    });
 }
 
 export async function listarContratantes() {
-    return await buscarTodos()
+    return await buscarTodos();
 }
 
 export async function buscarContratantePorId(id) {
-    return await buscarPorId(id)
+    return await buscarPorId(id);
+}
+
+export async function buscarContratanteDoUsuario(usuarioId) {
+    return await buscarPorUsuarioId(usuarioId);
 }
 
 export async function buscarContratantesAtivos() {
-    return await buscarAtivos()
+    return await buscarAtivos();
 }
 
 export async function buscarContratantesPorTipoPessoa(tipoPessoa) {
-    return await buscarPorTipoPessoa(tipoPessoa)
+    return await buscarPorTipoPessoa(tipoPessoa);
 }
 
-export async function criarContratante(dados) {
-    const dadosContratante = { ...dados }
-
-    if (dadosContratante.enderecos !== undefined) {
-        dadosContratante.enderecos = validarEnderecos(dadosContratante.enderecos)
-    } else {
-        dadosContratante.enderecos = []
+export async function criarContratante(dados, usuarioId) {
+    if (await buscarPorUsuarioId(usuarioId)) {
+        throw new Error("Este usuário já possui um perfil de contratante");
     }
 
-    return await salvar(dadosContratante);
+    const novo = { ...dados, usuarioId, enderecos: validarEnderecos(dados.enderecos ?? []) };
+
+    const contratante = await salvar(novo);
+
+    await atualizarUsuarioPorId(usuarioId, { $addToSet: { perfis: "contratante" }, $set: { contratanteId: contratante._id } });
+
+    return contratante;
 }
 
-export async function atualizarContratante(id, dados) {
-    const dadosContratante = { ...dados }
+export async function atualizarContratante(id, usuarioId, dados) {
+    const campos = [
+        "tipoPessoa",
+        "nomeExibicao",
+        "razaoSocialOuNomeCompleto",
+        "documento",
+        "inscricaoEstadualOuMunicipal",
+        "fotoPerfilUrl",
+        "contato",
+        "enderecos"
+    ];
 
-    if (dadosContratante.enderecos !== undefined) {
-        dadosContratante.enderecos = validarEnderecos(dadosContratante.enderecos)
+    const atualizacao = {};
+
+    campos.forEach(c => {
+        if (dados[c] !== undefined) {
+            atualizacao[c] = dados[c];
+        }
+    });
+
+    if (atualizacao.enderecos !== undefined) {
+        atualizacao.enderecos = validarEnderecos(atualizacao.enderecos);
     }
 
-    return await atualizarPorId(id, dadosContratante)
+    return await atualizarPorId(id, usuarioId, atualizacao);
+}
+
+export async function removerContratante(id) {
+    return await removerPorId(id);
 }
 
 export async function adicionarEndereco(id, dadosEndereco) {
-    const contratante = await buscarPorId(id)
+    const c = await buscarPorId(id);
 
-    if (!contratante) {
-        throw new Error("Contratante não encontrado")
+    if (!c) {
+        throw new Error("Contratante não encontrado");
     }
 
-    const enderecos = contratante.enderecos
-    const novoEndereco = { ...dadosEndereco }
+    const novo = { ...dadosEndereco };
 
-    if (enderecos.length === 0) {
-        novoEndereco.principal = true
-    } else if (novoEndereco.principal === true) {
-        enderecos.forEach(endereco => { endereco.principal = false })
+    if (!c.enderecos.length || novo.principal === true) {
+        c.enderecos.forEach(e => {
+            e.principal = false;
+        });
 
+        novo.principal = true;
     } else {
-        const possuiPrincipal = enderecos.some(endereco => endereco.principal === true)
-
-        if (!possuiPrincipal) {
-            novoEndereco.principal = true
-        } else {
-            novoEndereco.principal = false
-        }
+        novo.principal = false;
     }
 
-    enderecos.push(novoEndereco)
+    c.enderecos.push(novo);
 
-    await contratante.save()
+    await c.save();
 
-    return contratante
+    return c;
 }
 
 export async function atualizarEndereco(id, enderecoId, dadosEndereco) {
-    const contratante = await buscarPorId(id)
+    const c = await buscarPorId(id);
 
-    if (!contratante) {
-        throw new Error("Contratante não encontrado")
+    if (!c) {
+        throw new Error("Contratante não encontrado");
     }
 
-    const endereco = contratante.enderecos.id(enderecoId)
+    const e = c.enderecos.id(enderecoId);
 
-    if (!endereco) {
-        throw new Error("Endereço não encontrado")
+    if (!e) {
+        throw new Error("Endereço não encontrado");
     }
 
-    const camposPermitidos = [
+    [
         "apelido",
         "cep",
         "logradouro",
@@ -138,72 +158,67 @@ export async function atualizarEndereco(id, enderecoId, dadosEndereco) {
         "cidade",
         "estado",
         "pontoReferencia"
-    ]
-
-    camposPermitidos.forEach(campo => {
-        if (dadosEndereco[campo] !== undefined) {
-            endereco[campo] = dadosEndereco[campo]
+    ].forEach(k => {
+        if (dadosEndereco[k] !== undefined) {
+            e[k] = dadosEndereco[k];
         }
-    })
+    });
 
     if (dadosEndereco.principal === true) {
-        definirPrincipal(contratante.enderecos, enderecoId)
-    } else if (dadosEndereco.principal === false) {
-        const outroPrincipal = contratante.enderecos.some(outro => outro._id.toString() !== enderecoId.toString() && outro.principal === true)
-
-        if (!outroPrincipal) {
-            throw new Error("Defina outro endereço como principal antes de retirar esta condição")
-        }
-
-        endereco.principal = false
+        definirPrincipal(c.enderecos, enderecoId);
     }
 
-    await contratante.save()
+    if (dadosEndereco.principal === false && e.principal) {
+        const outro = c.enderecos.find(x => x._id.toString() !== enderecoId.toString());
 
-    return contratante
+        if (!outro) {
+            throw new Error("O único endereço deve permanecer como principal");
+        }
+
+        definirPrincipal(c.enderecos, outro._id);
+    }
+
+    await c.save();
+
+    return c;
 }
 
 export async function removerEndereco(id, enderecoId) {
-    const contratante = await buscarPorId(id)
+    const c = await buscarPorId(id);
 
-    if (!contratante) {
-        throw new Error("Contratante não encontrado")
+    if (!c) {
+        throw new Error("Contratante não encontrado");
     }
 
-    const endereco = contratante.enderecos.id(enderecoId)
+    const e = c.enderecos.id(enderecoId);
 
-    if (!endereco) {
-        throw new Error("Endereço não encontrado")
+    if (!e) {
+        throw new Error("Endereço não encontrado");
     }
 
-    const eraPrincipal = endereco.principal
+    const principal = e.principal;
 
-    endereco.deleteOne()
+    e.deleteOne();
 
-    if (eraPrincipal && contratante.enderecos.length > 0) {
-        contratante.enderecos[0].principal = true
+    if (principal && c.enderecos.length) {
+        c.enderecos[0].principal = true;
     }
 
-    await contratante.save()
+    await c.save();
 
-    return contratante
+    return c;
 }
 
-export async function definirEnderecoPrincipal(id,enderecoId) {
-    const contratante = await buscarPorId(id)
+export async function definirEnderecoPrincipal(id, enderecoId) {
+    const c = await buscarPorId(id);
 
-    if (!contratante) {
-        throw new Error("Contratante não encontrado")
+    if (!c) {
+        throw new Error("Contratante não encontrado");
     }
 
-    definirPrincipal(contratante.enderecos, enderecoId)
+    definirPrincipal(c.enderecos, enderecoId);
 
-    await contratante.save()
+    await c.save();
 
-    return contratante
-}
-
-
-export async function removerContratante(id) {
-    return await removerPorId(id)
+    return c;
 }

@@ -10,7 +10,6 @@ let router = express();
 
 router.use(express.json());
 
-// router.use aplica o middleware em TODAS as rotas
 router.use(registrarLog);
 
 // Rotas: cada recurso cadastra as suas

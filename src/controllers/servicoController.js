@@ -10,6 +10,8 @@ import {
     criarServico,
     adicionarFeedbackServico,
     atualizarServico,
+    atualizarStatusServico,
+    atualizarPublicacaoServico,
     removerServico
 } from "../services/servicoService.js";
 
@@ -27,7 +29,7 @@ export async function buscarPorId(req, res) {
     try {
         let servico = await buscarServicoPorId(req.params.id);
 
-        if (servico === null) {
+        if (servico === null || !servico.ativo || servico.statusPublicacao !== "ativo") {
             return res.status(404).send({ erro: "Serviço não encontrado" });
         }
 
@@ -125,28 +127,31 @@ export async function buscarPorStatusPublicacao(req, res) {
 // POST: 201 ou 400
 export async function criar(req, res) {
     try {
-        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
-        let servico = await criarServico(req.body);
-        res.status(201).send(servico);
+        const dados = { ...req.body }
+
+        delete dados.contratanteId
+
+        const servico = await criarServico(dados, req.usuario.id)
+
+        res.status(201).send(servico)
     } catch (erro) {
-        // Erro de validação do Schema (ou de uma regra do service)
-        res.status(400).send({ erro: erro.message });
+        res.status(400).send({ erro: erro.message })
     }
 }
 
 export async function adicionarFeedback(req, res) {
     try {
-        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
+        const servico = await adicionarFeedbackServico(req.params.id, req.body)
 
-        let servico = await adicionarFeedbackServico(req.params.id, req.body);
-        
-        if (servico === null) {
-            return res.status(404).send({ erro: "Serviço não encontrado" });
+        if (!servico) {
+            return res.status(404).send({ erro: "Serviço não encontrado" })
         }
 
-        res.send({ mensagem: "Feedback adicionado" });
+        res.status(200).send(servico);
     } catch (erro) {
-        res.status(400).send({ erro: erro.message });
+        res.status(400).send({
+            erro: erro.message
+        });
     }
 }
 
@@ -170,16 +175,34 @@ export async function atualizar(req, res) {
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
-        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
+        const resultado = await removerServico(req.params.id)
 
-        let servico = await removerServico(req.params.id);
-
-        if (servico === null) {
-            return res.status(404).send({ erro: "Serviço não encontrado" });
+        if (resultado.inativado) {
+            return res.status(200).send({ mensagem: "Serviço inativado com sucesso", servico: resultado.servico })
         }
 
-        res.send({ mensagem: "Serviço removido" });
+        res.status(200).send({ mensagem: "Serviço removido permanentemente" })
     } catch (erro) {
-        res.status(400).send({ erro: erro.message });
+        const status = erro.message === "Serviço não encontrado" ? 404 : 400
+        res.status(status).send({ erro: erro.message })
+    }
+}
+export async function atualizarStatus(req, res) {
+    try {
+        const servico = await atualizarStatusServico(req.params.id, req.body.statusAtendimento);
+        res.status(200).send(servico);
+    } catch (erro) {
+        const status = erro.message === "Serviço não encontrado" ? 404 : 400;
+        res.status(status).send({ erro: erro.message });
+    }
+}
+
+export async function atualizarPublicacao(req, res) {
+    try {
+        const servico = await atualizarPublicacaoServico(req.params.id, req.body.statusPublicacao);
+        res.status(200).send(servico);
+    } catch (erro) {
+        const status = erro.message === "Serviço não encontrado" ? 404 : 400;
+        res.status(status).send({ erro: erro.message });
     }
 }

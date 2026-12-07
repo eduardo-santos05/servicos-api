@@ -1,7 +1,5 @@
 import mongoose from 'mongoose'
 
-import mongoose from 'mongoose'
-
 const enderecoSchema = new mongoose.Schema({
     apelido: {
         type: String,

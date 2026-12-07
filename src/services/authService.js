@@ -1,48 +1,56 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import {
-    buscarPorEmail,
-    buscarPorEmailComSenha,
-    salvar,
-} from "../repositories/usuarioRepository.js";
+import { buscarPorEmail, buscarPorEmailComSenha, salvar } from "../repositories/usuarioRepository.js";
 
 export async function cadastrarUsuario(dados) {
-    if (!dados.senha || dados.senha.length < 8) {
+
+    if (typeof dados.nome !== "string" || !dados.nome.trim()) {
+        throw new Error("O nome é obrigatório");
+    }
+        
+    if (typeof dados.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email.trim())) {
+        throw new Error("Informe um e-mail válido");
+    }
+        
+    if (typeof dados.senha !== "string" || dados.senha.length < 8) {
         throw new Error("A senha precisa ter pelo menos 8 caracteres");
     }
-    if (dados.email) {
-        let email = dados.email.trim().toLowerCase();
-        let existentes = await buscarPorEmail(email);
-        if (existentes.length > 0) {
-            throw new Error("E-mail já cadastrado");
-        }
+        
+    const email = dados.email.trim().toLowerCase();
+
+    if (await buscarPorEmail(email)) {
+        throw new Error("E-mail já cadastrado");
     }
-    let senhaHash = await bcrypt.hash(dados.senha, 10);
-    // Só os campos escolhidos: o tipo nunca vem do body
-    return await salvar({
-        nome: dados.nome,
-        email: dados.email,
-        senhaHash: senhaHash,
-    });
+        
+    const senhaHash = await bcrypt.hash(dados.senha, 10);
+
+    return await salvar({ nome: dados.nome.trim(), email, senhaHash });
 }
 
 export async function fazerLogin(email, senha) {
-    if (!email || !senha) {
+    if (typeof email !== "string" || typeof senha !== "string") {
         return null;
     }
-    let encontrados = await buscarPorEmailComSenha(email.trim().toLowerCase());
-    if (encontrados.length === 0) {
+
+    if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET não está configurado");
+    }
+
+    const usuario = await buscarPorEmailComSenha(email);
+
+    if (!usuario || !usuario.ativo) {
         return null;
     }
-    let usuario = encontrados[0];
-    let confere = await bcrypt.compare(senha, usuario.senhaHash);
-    if (!confere) {
+
+    if (!await bcrypt.compare(senha, usuario.senhaHash)) {
         return null;
     }
-    let token = jwt.sign(
-        { id: usuario._id, nome: usuario.nome, email: usuario.email, perfis: usuario.perfis },
+
+    const token = jwt.sign(
+        { id: usuario._id.toString(), nome: usuario.nome, email: usuario.email, perfis: usuario.perfis ?? [] },
         process.env.JWT_SECRET,
-        { expiresIn: process.env.JWT_EXPIRES_IN }
+        { expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
     );
-    return { usuario: usuario, token: token };
+    
+    return { usuario: usuario.toJSON(), token };
 }

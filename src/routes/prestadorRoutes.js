@@ -1,19 +1,8 @@
-import {
-    listar,
-    buscarPorId,
-    buscarAtivos,
-    buscarPorTipoPessoa,
-    buscarPorCategoriaId,
-    buscarPorCategoriaNome,
-    criar,
-    atualizar,
-    remover
-} from "../controllers/prestadorController.js";
+import { listar, buscarPorId, buscarAtivos, buscarPorTipoPessoa, buscarPorCategoriaId, buscarPorCategoriaNome, criar, atualizar, remover } from "../controllers/prestadorController.js";
 import validarDocumento from "../middlewares/validarDocumento.js";
 import { autenticar } from "../middlewares/autenticar.js";
 import { somenteAdmin } from "../middlewares/somenteAdmin.js";
 
-// Recebe o router do app.js e cadastra as rotas de itens
 export function prestadorRoutes(router) {
     router.get("/prestadores", listar);
     router.get("/prestadores/:id", buscarPorId);

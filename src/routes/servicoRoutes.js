@@ -10,11 +10,14 @@ import {
     criar,
     adicionarFeedback,
     atualizar,
-    remover
+    remover,
+    atualizarStatus,
+    atualizarPublicacao
 } from "../controllers/servicoController.js";
 import validarServico from "../middlewares/validarServico.js";
 import validarFeedback from "../middlewares/validarFeedback.js";
 import { autenticar } from "../middlewares/autenticar.js";
+import { autorizarContratanteDoServico, autorizarPrestadorDoServico } from "../middlewares/autorizarServico.js";
 import { somenteAdmin } from "../middlewares/somenteAdmin.js";
 
 // Recebe o router do app.js e cadastra as rotas de itens
@@ -28,7 +31,9 @@ export function servicoRoutes(router) {
     router.post("/servicos/filtrar-por-status-atendimento", buscarPorStatusAtendimento);
     router.post("/servicos/filtrar-por-status-publicacao", buscarPorStatusPublicacao);
     router.post("/servicos", autenticar, validarServico, criar);
-    router.put("/servicos/:id/feedback", autenticar, validarFeedback, adicionarFeedback);
-    router.put("/servicos/:id", autenticar, atualizar);
+    router.put("/servicos/:id/feedback", autenticar, autorizarContratanteDoServico, validarFeedback, adicionarFeedback);
+    router.put("/servicos/:id", autenticar, autorizarContratanteDoServico, atualizar);
+    router.put("/servicos/:id/status", autenticar, autorizarPrestadorDoServico, atualizarStatus);
+    router.put("/servicos/:id/publicacao", autenticar, autorizarPrestadorDoServico, atualizarPublicacao);
     router.delete("/servicos/:id", autenticar, somenteAdmin, remover);
 }

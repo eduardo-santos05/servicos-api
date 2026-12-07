@@ -1,15 +1,35 @@
+import mongoose from "mongoose";
+
 export default function validarServico(req, res, next) {
-    let idPrestador = req.body.prestadorId
-    let idContratante = req.body.contratanteId
-    let descricao = req.body.descricao
+    const { prestadorId, descricao, titulo, categoria, modalidadeAtendimento, precificacao } = req.body;
 
-    if (!idPrestador || idPrestador.trim() === "" || !idContratante || idContratante.trim() === "") {
-        return res.status(400).send({ erro: "Informe o prestador e o contratante" })
+    if (!mongoose.isValidObjectId(prestadorId)) {
+        return res.status(400).send({ erro: "Informe um prestador válido" });
     }
 
-    if (!descricao || descricao.trim() === "") {
-        return res.status(400).send({ erro: "Descreva o serviço" })
+    if (typeof titulo !== "string" || !titulo.trim()) {
+        return res.status(400).send({ erro: "Informe o título do serviço" });
     }
 
-    next()
+    if (typeof descricao !== "string" || !descricao.trim()) {
+        return res.status(400).send({ erro: "Descreva o serviço" });
+    }
+
+    if (!categoria || typeof categoria.nome !== "string" || !categoria.nome.trim()) {
+        return res.status(400).send({ erro: "Informe a categoria do serviço" });
+    }
+
+    if (!modalidadeAtendimento) {
+        return res.status(400).send({ erro: "Informe a modalidade de atendimento" });
+    }
+
+    if (!precificacao || !precificacao.modelo) {
+        return res.status(400).send({ erro: "Informe o modelo de precificação" });
+    }
+
+    if (req.body.feedback !== undefined || req.body.avaliacao !== undefined || req.body.comentarios !== undefined) {
+        return res.status(400).send({ erro: "Não é permitido enviar avaliações na criação do serviço" });
+    }
+
+    next();
 }

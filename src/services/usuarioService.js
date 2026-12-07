@@ -1,3 +1,4 @@
+import { cadastrarUsuario } from "./authService.js";
 import {
     buscarTodos,
     buscarPorId,
@@ -25,11 +26,23 @@ export async function buscarUsuariosPorPerfil(perfil) {
 }
 
 export async function criarUsuario(dados) {
-    return await salvar(dados)
+    return await cadastrarUsuario(dados);
 }
 
 export async function atualizarUsuario(id, dados) {
-    return await atualizarPorId(id, dados)
+    const campos = {};
+
+    ["nome", "email"].forEach(campo => { 
+        if (dados[campo] !== undefined) {
+            campos[campo] = dados[campo]; 
+        }
+    });
+
+    if (campos.email !== undefined) {
+        campos.email = String(campos.email).trim().toLowerCase();
+    }
+    
+    return await atualizarPorId(id, { $set: campos });
 }
 
 export async function removerUsuario(id) {
