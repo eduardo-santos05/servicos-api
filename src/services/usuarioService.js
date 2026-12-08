@@ -5,21 +5,20 @@ import {
     buscarAtivos,
     buscarPorPerfil,
     buscarPorEmail,
-    salvar,
     atualizarPorId,
     removerPorId
-} from "../repositories/usuarioRepository.js"
+} from "../repositories/usuarioRepository.js";
 
 export async function listarUsuarios() {
-    return await buscarTodos()
+    return await buscarTodos();
 }
 
 export async function buscarUsuarioPorId(id) {
-    return await buscarPorId(id)
+    return await buscarPorId(id);
 }
 
 export async function buscarUsuariosAtivos() {
-    return await buscarAtivos()
+    return await buscarAtivos();
 }
 
 export async function buscarUsuariosPorPerfil(perfil) {
@@ -27,14 +26,21 @@ export async function buscarUsuariosPorPerfil(perfil) {
         throw new Error("Perfil inválido");
     }
 
-    return await buscarPorPerfil(perfil)
+    return await buscarPorPerfil(perfil);
 }
 
 export async function criarUsuario(dados) {
     return await cadastrarUsuario(dados);
 }
 
-export async function atualizarUsuario(id, dados) {
+export async function atualizarUsuario(id, dados, solicitante) {
+    const ehAdmin = solicitante.perfis?.includes("admin");
+    const ehProprioUsuario = String(id) === String(solicitante.id);
+
+    if (!ehAdmin && !ehProprioUsuario) {
+        throw new Error("Você não tem permissão para atualizar esta conta");
+    }
+
     const campos = {};
 
     if (dados.nome !== undefined) {
@@ -54,16 +60,24 @@ export async function atualizarUsuario(id, dados) {
 
         const existente = await buscarPorEmail(campos.email);
 
-        if (existente && existente._id.toString() !== String(id)) {
+        if (existente && String(existente._id) !== String(id)) {
             throw new Error("E-mail já cadastrado");
         }
+    }
+
+    if (Object.keys(campos).length === 0) {
+        throw new Error("Informe ao menos um campo para atualizar");
     }
 
     return await atualizarPorId(id, { $set: campos });
 }
 
-export async function removerUsuario(id, solicitanteId) {
-    if (String(id) === String(solicitanteId)) {
+export async function removerUsuario(id, solicitante) {
+    if (!solicitante.perfis?.includes("admin")) {
+        throw new Error("Somente administradores podem remover usuários");
+    }
+
+    if (String(id) === String(solicitante.id)) {
         throw new Error("Você não pode remover a sua própria conta");
     }
 
@@ -73,7 +87,7 @@ export async function removerUsuario(id, solicitanteId) {
         return null;
     }
 
-    if (usuario.perfis.includes("contratante") || usuario.perfis.includes("prestador")) {
+    if (usuario.perfis?.includes("contratante") || usuario.perfis?.includes("prestador")) {
         throw new Error("O usuário possui perfil de contratante ou prestador. Remova esses perfis antes");
     }
 

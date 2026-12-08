@@ -7,17 +7,36 @@ import {
     atualizarUsuario,
     removerUsuario,
 } from "../services/usuarioService.js";
+import { formatarUsuarioPublico } from "../utils/formatarRespostas.js";
 
 // Controller: recebe req e res, chama o service e responde
 
 // GET: lista todos (200)
 // async: necessário para usar o await dentro da função
 export async function listar(req, res) {
-    let usuarios = await listarUsuarios();
-    res.send(usuarios);
+    try {
+        let usuarios = await listarUsuarios();
+        res.send(usuarios.map(formatarUsuarioPublico));
+    } catch (erro) {
+        res.status(500).send({ erro: erro.message });
+    }
 }
 
 // GET por id: 200, 404 ou 400
+export async function buscarMeuPerfil(req, res) {
+    try {
+        let usuario = await buscarUsuarioPorId(req.usuario.id);
+
+        if (!usuario) {
+            return res.status(404).send({ erro: "Usuário não encontrado" });
+        }
+
+        res.send(usuario);
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
 export async function buscarPorId(req, res) {
     try {
         if (req.params.id !== req.usuario.id && !req.usuario.perfis?.includes("admin")) {
@@ -26,11 +45,11 @@ export async function buscarPorId(req, res) {
 
         let usuario = await buscarUsuarioPorId(req.params.id);
 
-        if (usuario === null) {
+        if (!usuario) {
             return res.status(404).send({ erro: "Usuário não encontrado" });
         }
 
-        res.send(usuario);
+        res.send(formatarUsuarioPublico(usuario));
     } catch (erro) {
         // _id com formato errado
         res.status(400).send({ erro: erro.message });
@@ -45,7 +64,7 @@ export async function buscarAtivos(req, res) {
             return res.status(404).send({ erro: "Não há usuários cadastrados para o filtro informado" });
         }
 
-        res.send(usuarios);
+        res.send(usuarios.map(formatarUsuarioPublico));
     } catch (erro) {
         // _id com formato errado
         res.status(400).send({ erro: erro.message });
@@ -60,7 +79,7 @@ export async function buscarPorPerfil(req, res) {
             return res.status(404).send({ erro: "Não há usuários cadastrados para o filtro informado" });
         }
 
-        res.send(usuarios);
+        res.send(usuarios.map(formatarUsuarioPublico));
     } catch (erro) {
         // _id com formato errado
         res.status(400).send({ erro: erro.message });
@@ -85,9 +104,9 @@ export async function atualizar(req, res) {
             return res.status(403).send({ erro: "Você não pode alterar outra conta" });
         }
 
-        let usuario = await atualizarUsuario(req.params.id, req.body);
+        let usuario = await atualizarUsuario(req.params.id, req.body, req.usuario);
 
-        if (usuario === null) {
+        if (!usuario) {
             return res.status(404).send({ erro: "Usuário não encontrado" });
         }
 
@@ -101,9 +120,9 @@ export async function atualizar(req, res) {
 export async function remover(req, res) {
     try {
         
-        let usuario = await removerUsuario(req.params.id, req.usuario.id);
+        let usuario = await removerUsuario(req.params.id, req.usuario);
 
-        if (usuario === null) {
+        if (!usuario) {
             return res.status(404).send({ erro: "Usuário não encontrado" });
         }
 

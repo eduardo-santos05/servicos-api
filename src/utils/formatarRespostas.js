@@ -42,3 +42,13 @@ export function formatarContratantePublico(contratante) {
         }
     };
 }
+
+export function formatarUsuarioPublico(usuario) {
+    const u = usuario.toObject ? usuario.toObject() : usuario;
+
+    return {
+        _id: u._id,
+        nome: u.nome,
+        fotoPerfilUrl: u.fotoPerfilUrl
+    };
+}
