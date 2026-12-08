@@ -4,6 +4,7 @@ import {
     buscarPorId,
     buscarAtivos,
     buscarPorPerfil,
+    buscarPorEmail,
     salvar,
     atualizarPorId,
     removerPorId
@@ -22,6 +23,10 @@ export async function buscarUsuariosAtivos() {
 }
 
 export async function buscarUsuariosPorPerfil(perfil) {
+    if (typeof perfil !== "string" || !["contratante", "prestador", "admin"].includes(perfil)) {
+        throw new Error("Perfil inválido");
+    }
+
     return await buscarPorPerfil(perfil)
 }
 
@@ -32,19 +37,45 @@ export async function criarUsuario(dados) {
 export async function atualizarUsuario(id, dados) {
     const campos = {};
 
-    ["nome", "email"].forEach(campo => { 
-        if (dados[campo] !== undefined) {
-            campos[campo] = dados[campo]; 
+    if (dados.nome !== undefined) {
+        if (typeof dados.nome !== "string" || !dados.nome.trim()) {
+            throw new Error("O nome é obrigatório");
         }
-    });
 
-    if (campos.email !== undefined) {
-        campos.email = String(campos.email).trim().toLowerCase();
+        campos.nome = dados.nome.trim();
     }
-    
+
+    if (dados.email !== undefined) {
+        if (typeof dados.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email.trim())) {
+            throw new Error("Informe um e-mail válido");
+        }
+
+        campos.email = dados.email.trim().toLowerCase();
+
+        const existente = await buscarPorEmail(campos.email);
+
+        if (existente && existente._id.toString() !== String(id)) {
+            throw new Error("E-mail já cadastrado");
+        }
+    }
+
     return await atualizarPorId(id, { $set: campos });
 }
 
-export async function removerUsuario(id) {
-    return await removerPorId(id)
+export async function removerUsuario(id, solicitanteId) {
+    if (String(id) === String(solicitanteId)) {
+        throw new Error("Você não pode remover a sua própria conta");
+    }
+
+    const usuario = await buscarPorId(id);
+
+    if (!usuario) {
+        return null;
+    }
+
+    if (usuario.perfis.includes("contratante") || usuario.perfis.includes("prestador")) {
+        throw new Error("O usuário possui perfil de contratante ou prestador. Remova esses perfis antes");
+    }
+
+    return await removerPorId(id);
 }

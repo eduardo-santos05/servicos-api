@@ -20,6 +20,10 @@ export async function listar(req, res) {
 // GET por id: 200, 404 ou 400
 export async function buscarPorId(req, res) {
     try {
+        if (req.params.id !== req.usuario.id && !req.usuario.perfis?.includes("admin")) {
+            return res.status(403).send({ erro: "Você não pode acessar outra conta" });
+        }
+
         let usuario = await buscarUsuarioPorId(req.params.id);
 
         if (usuario === null) {
@@ -77,11 +81,10 @@ export async function criar(req, res) {
 // PUT: 200, 404 ou 400
 export async function atualizar(req, res) {
     try {
-        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
-
         if (req.params.id !== req.usuario.id && !req.usuario.perfis?.includes("admin")) {
             return res.status(403).send({ erro: "Você não pode alterar outra conta" });
         }
+
         let usuario = await atualizarUsuario(req.params.id, req.body);
 
         if (usuario === null) {
@@ -97,9 +100,8 @@ export async function atualizar(req, res) {
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
-        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         
-        let usuario = await removerUsuario(req.params.id);
+        let usuario = await removerUsuario(req.params.id, req.usuario.id);
 
         if (usuario === null) {
             return res.status(404).send({ erro: "Usuário não encontrado" });

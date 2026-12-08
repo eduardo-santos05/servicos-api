@@ -86,7 +86,7 @@ export async function buscarPorModalidadeAtendimento(req, res) {
     try {
         let servicos = await buscarServicosPorModalidadeAtendimento(req.body.modalidade);
 
-        if (servicos === null) {
+        if (servicos.length === 0) {
             return res.status(404).send({ erro: "Não há serviços cadastrados para o filtro informado" });
         }
 
@@ -158,8 +158,6 @@ export async function adicionarFeedback(req, res) {
 // PUT: 200, 404 ou 400
 export async function atualizar(req, res) {
     try {
-        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
-
         let servico = await atualizarServico(req.params.id, req.body);
 
         if (servico === null) {
@@ -189,10 +187,17 @@ export async function remover(req, res) {
 }
 export async function atualizarStatus(req, res) {
     try {
-        const servico = await atualizarStatusServico(req.params.id, req.body.statusAtendimento);
+        const servico = await atualizarStatusServico(req.params.id, req.body.statusAtendimento, req.usuario.id);
         res.status(200).send(servico);
     } catch (erro) {
-        const status = erro.message === "Serviço não encontrado" ? 404 : 400;
+        let status = 400;
+
+        if (erro.message === "Serviço não encontrado") {
+            status = 404;
+        } else if (erro.message === "Você não participa deste serviço") {
+            status = 403;
+        }
+
         res.status(status).send({ erro: erro.message });
     }
 }

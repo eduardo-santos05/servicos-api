@@ -54,6 +54,14 @@ export async function buscarPorPrestadorId(prestadorId, session = null) {
     return await consulta;
 }
 
+export async function existePorPrestadorId(prestadorId) {
+    return await Servico.exists({ prestadorId });
+}
+
+export async function existePorContratanteId(contratanteId) {
+    return await Servico.exists({ contratanteId });
+}
+
 export async function buscarPorContratanteId(contratanteId) {
     return await Servico.find({ contratanteId: contratanteId, ativo: true })
 }

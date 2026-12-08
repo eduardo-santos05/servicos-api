@@ -88,11 +88,11 @@ let prestadorSchema = new mongoose.Schema({
     },
 
     dadosRecebimento: {
-        chavePix: String,
-        codigoBanco: String,
-        agencia: String,
-        conta: String,
-        idSubcontaGateway: String
+        chavePix: { type: String, select: false },
+        codigoBanco: { type: String, select: false },
+        agencia: { type: String, select: false },
+        conta: { type: String, select: false },
+        idSubcontaGateway: { type: String, select: false }
     },
 
     statusVerificacao: {

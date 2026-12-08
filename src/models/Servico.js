@@ -137,7 +137,7 @@ let servicoSchema = new mongoose.Schema({
     timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' }
 })
 
-servicoSchema.index({ 'categoria.id': 1, status: 1, ativo: 1 });
+servicoSchema.index({ 'categoria.id': 1, statusPublicacao: 1, ativo: 1 });
 servicoSchema.index({ prestadorId: 1, ativo: 1 });
 servicoSchema.index({ contratanteId: 1, ativo: 1 });
 

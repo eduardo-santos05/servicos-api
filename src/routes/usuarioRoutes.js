@@ -4,7 +4,7 @@ import { somenteAdmin } from "../middlewares/somenteAdmin.js";
 
 export function usuarioRoutes(router) {
     router.get("/usuarios", autenticar, somenteAdmin, listar);
-    router.get("/usuarios/:id", autenticar, somenteAdmin, buscarPorId);
+    router.get("/usuarios/:id", autenticar, buscarPorId);
     router.post("/usuarios/ativos", autenticar, somenteAdmin, buscarAtivos);
     router.post("/usuarios/buscar-por-perfil", autenticar, somenteAdmin, buscarPorPerfil);
     router.post("/usuarios", autenticar, somenteAdmin, criar);

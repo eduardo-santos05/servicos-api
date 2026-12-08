@@ -1,4 +1,4 @@
-import { listar, buscarPorId, buscarAtivos, buscarPorTipoPessoa, buscarPorCategoriaId, buscarPorCategoriaNome, criar, atualizar, remover } from "../controllers/prestadorController.js";
+import { listar, buscarPorId, buscarAtivos, buscarPorTipoPessoa, buscarPorCategoriaId, buscarPorCategoriaNome, criar, atualizar, atualizarVerificacao, remover } from "../controllers/prestadorController.js";
 import validarDocumento from "../middlewares/validarDocumento.js";
 import { autenticar } from "../middlewares/autenticar.js";
 import { somenteAdmin } from "../middlewares/somenteAdmin.js";
@@ -12,5 +12,6 @@ export function prestadorRoutes(router) {
     router.post("/prestadores/filtrar-por-nome-da-categoria", buscarPorCategoriaNome);
     router.post("/prestadores", autenticar, validarDocumento, criar);
     router.put("/prestadores/:id", autenticar, validarDocumento, atualizar);
+    router.put("/prestadores/:id/verificacao", autenticar, somenteAdmin, atualizarVerificacao);
     router.delete("/prestadores/:id", autenticar, somenteAdmin, remover);
 }

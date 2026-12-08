@@ -49,7 +49,7 @@ export async function fazerLogin(email, senha) {
     const token = jwt.sign(
         { id: usuario._id.toString(), nome: usuario.nome, email: usuario.email, perfis: usuario.perfis ?? [] },
         process.env.JWT_SECRET,
-        { expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
+        { algorithm: "HS256", expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
     );
     
     return { usuario: usuario.toJSON(), token };

@@ -7,6 +7,7 @@ import {
     buscarPrestadoresPorCategoriaNome,
     criarPrestador,
     atualizarPrestador,
+    atualizarVerificacaoPrestador,
     removerPrestador
 } from "../services/prestadorService.js";
 
@@ -94,7 +95,6 @@ export async function buscarPorCategoriaNome(req, res) {
 // POST: 201 ou 400
 export async function criar(req, res) {
     try {
-        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         const dados = { ...req.body, usuarioId: req.usuario.id };
         let prestador = await criarPrestador(dados);
         res.status(201).send(prestador);
@@ -107,8 +107,6 @@ export async function criar(req, res) {
 // PUT: 200, 404 ou 400
 export async function atualizar(req, res) {
     try {
-        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
-
         let prestador = await atualizarPrestador(req.params.id, req.usuario.id, req.body);
 
         if (prestador === null) {
@@ -121,12 +119,25 @@ export async function atualizar(req, res) {
     }
 }
 
+export async function atualizarVerificacao(req, res) {
+    try {
+        let prestador = await atualizarVerificacaoPrestador(req.params.id, req.body.statusVerificacao);
+
+        if (prestador === null) {
+            return res.status(404).send({ erro: "Prestador não encontrado" });
+        }
+
+        res.send({ mensagem: "Verificação atualizada", statusVerificacao: prestador.statusVerificacao });
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
-        req.body.dono = { nome: req.usuario.nome, email: req.usuario.email };
         
-        let prestador = await removerPrestador(req.params.id, req.usuario.id);
+        let prestador = await removerPrestador(req.params.id);
 
         if (prestador === null) {
             return res.status(404).send({ erro: "Prestador não encontrado" });

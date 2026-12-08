@@ -1,6 +1,8 @@
+import mongoose from "mongoose";
 import {
     buscarTodos,
     buscarPorId,
+    buscarPublicoPorId,
     buscarPorUsuarioId,
     buscarAtivos,
     buscarPorTipoPessoa,
@@ -12,7 +14,7 @@ import {
     removerPorId
 } from "../repositories/prestadorRepository.js";
 
-import { buscarPorPrestadorId } from "../repositories/servicoRepository.js";
+import { buscarPorPrestadorId, existePorPrestadorId } from "../repositories/servicoRepository.js";
 import { atualizarPorId as atualizarUsuarioPorId } from "../repositories/usuarioRepository.js";
 
 export async function listarPrestadores() {
@@ -20,13 +22,7 @@ export async function listarPrestadores() {
 }
 
 export async function buscarPrestadorPorId(id) {
-    const prestador = await buscarPorId(id);
-
-    if (!prestador || !prestador.ativo || prestador.statusVerificacao !== "verificado") {
-        return null;
-    }
-
-    return prestador;
+    return await buscarPublicoPorId(id);
 }
 
 export async function buscarPrestadorDoUsuario(usuarioId) {
@@ -38,14 +34,26 @@ export async function buscarPrestadoresAtivos() {
 }
 
 export async function buscarPrestadoresPorTipoPessoa(tipo) {
+    if (typeof tipo !== "string" || !["PF", "PJ"].includes(tipo)) {
+        throw new Error("Tipo de pessoa inválido");
+    }
+
     return await buscarPorTipoPessoa(tipo);
 }
 
 export async function buscarPrestadoresPorCategoriaId(id) {
+    if (typeof id !== "string" || !mongoose.isObjectIdOrHexString(id)) {
+        throw new Error("Informe um id de categoria válido");
+    }
+
     return await buscarPorCategoriaId(id);
 }
 
 export async function buscarPrestadoresPorCategoriaNome(nome) {
+    if (typeof nome !== "string" || !nome.trim()) {
+        throw new Error("Informe o nome da categoria");
+    }
+
     return await buscarPorCategoriaNome(nome);
 }
 
@@ -55,10 +63,21 @@ function validarBloqueioMetricas(d) {
     }
 }
 
+function validarTipoEDocumento(dados) {
+    if (dados.tipoPessoa === "PF" && dados.documento !== undefined && dados.documento.length !== 11) {
+        throw new Error("Pessoa física (PF) deve informar um CPF");
+    }
+
+    if (dados.tipoPessoa === "PJ" && dados.documento !== undefined && dados.documento.length !== 14) {
+        throw new Error("Pessoa jurídica (PJ) deve informar um CNPJ");
+    }
+}
+
 const camposPermitidos = ["tipoPessoa", "nomeExibicao", "razaoSocialOuNomeCompleto", "documento", "biografia", "fotoPerfilUrl", "contato", "endereco", "categorias", "especialidades", "certificacoes", "portfolio", "disponibilidade"];
 
 export async function criarPrestador(dados) {
     validarBloqueioMetricas(dados);
+    validarTipoEDocumento(dados);
 
     const usuarioId = dados.usuarioId;
 
@@ -90,6 +109,7 @@ export async function criarPrestador(dados) {
 
 export async function atualizarPrestador(id, usuarioId, dados) {
     validarBloqueioMetricas(dados);
+    validarTipoEDocumento(dados);
 
     const atualizacao = {};
 
@@ -128,6 +148,33 @@ export async function calcularMediaAvaliacaoPrestador(prestadorId, session = nul
     return atualizado;
 }
 
-export async function removerPrestador(id, usuarioId) {
-    return await removerPorId(id, usuarioId);
+const STATUS_VERIFICACAO = ["pendente", "em_analise", "verificado", "rejeitado"];
+
+export async function atualizarVerificacaoPrestador(id, statusVerificacao) {
+    if (!STATUS_VERIFICACAO.includes(statusVerificacao)) {
+        throw new Error(`Status de verificação inválido. Use: ${STATUS_VERIFICACAO.join(", ")}`);
+    }
+
+    return await atualizarPorId(id, { $set: { statusVerificacao } });
+}
+
+export async function removerPrestador(id) {
+    const prestador = await buscarPorId(id);
+
+    if (!prestador) {
+        return null;
+    }
+
+    if (await existePorPrestadorId(id)) {
+        throw new Error("Este prestador possui serviços vinculados e não pode ser removido");
+    }
+
+    await removerPorId(id);
+
+    await atualizarUsuarioPorId(prestador.usuarioId, {
+        $pull: { perfis: "prestador" },
+        $set: { prestadorId: null }
+    });
+
+    return prestador;
 }

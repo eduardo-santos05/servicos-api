@@ -8,7 +8,43 @@ import {
     atualizarPorId,
     removerPorId
 } from "../repositories/contratanteRepository.js";
+import { existePorContratanteId } from "../repositories/servicoRepository.js";
 import { atualizarPorId as atualizarUsuarioPorId } from "../repositories/usuarioRepository.js";
+
+function validarTipoEDocumento(dados) {
+    if (dados.tipoPessoa === "PF" && dados.documento !== undefined && dados.documento.length !== 11) {
+        throw new Error("Pessoa física (PF) deve informar um CPF");
+    }
+
+    if (dados.tipoPessoa === "PJ" && dados.documento !== undefined && dados.documento.length !== 14) {
+        throw new Error("Pessoa jurídica (PJ) deve informar um CNPJ");
+    }
+}
+
+const CAMPOS_PERMITIDOS = [
+    "tipoPessoa",
+    "nomeExibicao",
+    "razaoSocialOuNomeCompleto",
+    "documento",
+    "inscricaoEstadualOuMunicipal",
+    "fotoPerfilUrl",
+    "contato",
+    "enderecos"
+];
+
+function filtrarCampos(dados) {
+    validarTipoEDocumento(dados);
+
+    const filtrado = {};
+
+    CAMPOS_PERMITIDOS.forEach(campo => {
+        if (dados[campo] !== undefined) {
+            filtrado[campo] = dados[campo];
+        }
+    });
+
+    return filtrado;
+}
 
 function validarEnderecos(enderecos) {
     if (!Array.isArray(enderecos)) {
@@ -61,6 +97,10 @@ export async function buscarContratantesAtivos() {
 }
 
 export async function buscarContratantesPorTipoPessoa(tipoPessoa) {
+    if (typeof tipoPessoa !== "string" || !["PF", "PJ"].includes(tipoPessoa)) {
+        throw new Error("Tipo de pessoa inválido");
+    }
+
     return await buscarPorTipoPessoa(tipoPessoa);
 }
 
@@ -69,7 +109,9 @@ export async function criarContratante(dados, usuarioId) {
         throw new Error("Este usuário já possui um perfil de contratante");
     }
 
-    const novo = { ...dados, usuarioId, enderecos: validarEnderecos(dados.enderecos ?? []) };
+    const novo = { ...filtrarCampos(dados), usuarioId };
+
+    novo.enderecos = validarEnderecos(novo.enderecos ?? []);
 
     const contratante = await salvar(novo);
 
@@ -79,24 +121,7 @@ export async function criarContratante(dados, usuarioId) {
 }
 
 export async function atualizarContratante(id, usuarioId, dados) {
-    const campos = [
-        "tipoPessoa",
-        "nomeExibicao",
-        "razaoSocialOuNomeCompleto",
-        "documento",
-        "inscricaoEstadualOuMunicipal",
-        "fotoPerfilUrl",
-        "contato",
-        "enderecos"
-    ];
-
-    const atualizacao = {};
-
-    campos.forEach(c => {
-        if (dados[c] !== undefined) {
-            atualizacao[c] = dados[c];
-        }
-    });
+    const atualizacao = filtrarCampos(dados);
 
     if (atualizacao.enderecos !== undefined) {
         atualizacao.enderecos = validarEnderecos(atualizacao.enderecos);
@@ -106,7 +131,24 @@ export async function atualizarContratante(id, usuarioId, dados) {
 }
 
 export async function removerContratante(id) {
-    return await removerPorId(id);
+    const contratante = await buscarPorId(id);
+
+    if (!contratante) {
+        return null;
+    }
+
+    if (await existePorContratanteId(id)) {
+        throw new Error("Este contratante possui serviços vinculados e não pode ser removido");
+    }
+
+    await removerPorId(id);
+
+    await atualizarUsuarioPorId(contratante.usuarioId, {
+        $pull: { perfis: "contratante" },
+        $set: { contratanteId: null }
+    });
+
+    return contratante;
 }
 
 export async function adicionarEndereco(id, dadosEndereco) {

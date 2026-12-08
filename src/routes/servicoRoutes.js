@@ -29,11 +29,11 @@ export function servicoRoutes(router) {
     router.post("/servicos/filtrar-por-tags", buscarPorTags);
     router.post("/servicos/filtrar-por-modalidade-de-atendimento", buscarPorModalidadeAtendimento);
     router.post("/servicos/filtrar-por-status-atendimento", buscarPorStatusAtendimento);
-    router.post("/servicos/filtrar-por-status-publicacao", buscarPorStatusPublicacao);
+    router.post("/servicos/filtrar-por-status-publicacao", autenticar, somenteAdmin, buscarPorStatusPublicacao);
     router.post("/servicos", autenticar, validarServico, criar);
     router.put("/servicos/:id/feedback", autenticar, autorizarContratanteDoServico, validarFeedback, adicionarFeedback);
     router.put("/servicos/:id", autenticar, autorizarContratanteDoServico, atualizar);
-    router.put("/servicos/:id/status", autenticar, autorizarPrestadorDoServico, atualizarStatus);
+    router.put("/servicos/:id/status", autenticar, atualizarStatus);
     router.put("/servicos/:id/publicacao", autenticar, autorizarPrestadorDoServico, atualizarPublicacao);
     router.delete("/servicos/:id", autenticar, somenteAdmin, remover);
 }
