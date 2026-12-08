@@ -1,0 +1,44 @@
+export function formatarPrestadorPublico(prestador) {
+    const p = prestador.toObject ? prestador.toObject() : prestador;
+
+    return {
+        _id: p._id,
+        tipoPessoa: p.tipoPessoa,
+        nomeExibicao: p.nomeExibicao,
+        fotoPerfilUrl: p.fotoPerfilUrl,
+        biografia: p.biografia,
+        categorias: p.categorias,
+        especialidades: p.especialidades,
+        certificacoes: p.certificacoes?.map(c => ({
+            nome: c.nome,
+            verificado: c.verificado
+        })),
+        portfolio: p.portfolio,
+        disponibilidade: p.disponibilidade,
+        metricas: {
+            mediaAvaliacoes: p.metricas?.mediaAvaliacoes,
+            totalAvaliacoes: p.metricas?.totalAvaliacoes,
+            servicosConcluidos: p.metricas?.servicosConcluidos
+        },
+        endereco: p.endereco ? {
+            cidade: p.endereco.cidade,
+            estado: p.endereco.estado
+        } : undefined
+    };
+}
+
+export function formatarContratantePublico(contratante) {
+    const c = contratante.toObject ? contratante.toObject() : contratante;
+
+    return {
+        _id: c._id,
+        tipoPessoa: c.tipoPessoa,
+        nomeExibicao: c.nomeExibicao,
+        fotoPerfilUrl: c.fotoPerfilUrl,
+        metricas: {
+            avaliacaoMediaRecebida: c.metricas?.avaliacaoMediaRecebida,
+            totalAvaliacoes: c.metricas?.totalAvaliacoes,
+            contratacoesConcluidas: c.metricas?.contratacoesConcluidas
+        }
+    };
+}

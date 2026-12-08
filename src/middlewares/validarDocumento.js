@@ -1,6 +1,10 @@
 export default function validarDocumento(req, res, next) {
     let documento = req.body.documento
 
+    if (req.method === "PUT" && documento === undefined) {
+        return next();
+    }
+
     if (documento === undefined || documento === null || String(documento).trim() === "") {
         return res.status(400).json({ error: "Documento não fornecido" })
     }

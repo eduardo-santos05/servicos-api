@@ -1,6 +1,7 @@
 import {
     listarPrestadores,
     buscarPrestadorPorId,
+    buscarPrestadorDoUsuario,
     buscarPrestadoresAtivos,
     buscarPrestadoresPorTipoPessoa,
     buscarPrestadoresPorCategoriaId,
@@ -10,14 +11,19 @@ import {
     atualizarVerificacaoPrestador,
     removerPrestador
 } from "../services/prestadorService.js";
+import { formatarPrestadorPublico } from "../utils/formatarRespostas.js";
 
 // Controller: recebe req e res, chama o service e responde
 
 // GET: lista todos (200)
 // async: necessário para usar o await dentro da função
-export async function listar(req, res) {
-    let prestadores = await listarPrestadores();
-    res.send(prestadores);
+export async function listar(req, res) { 
+    try {
+        let prestadores = await listarPrestadores();
+        res.send(prestadores.map(formatarPrestadorPublico));
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
 }
 
 // GET por id: 200, 404 ou 400
@@ -25,13 +31,27 @@ export async function buscarPorId(req, res) {
     try {
         let prestador = await buscarPrestadorPorId(req.params.id);
 
-        if (prestador === null) {
+        if (!prestador) {
             return res.status(404).send({ erro: "Prestador não encontrado" });
+        }
+
+        res.send(formatarPrestadorPublico(prestador));
+    } catch (erro) {
+        // _id com formato errado
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+export async function buscarMeuPerfil(req, res) {
+    try {
+        let prestador = await buscarPrestadorDoUsuario(req.usuario.id);
+
+        if (!prestador) {
+            return res.status(404).send({ erro: "Perfil de prestador não encontrado" });
         }
 
         res.send(prestador);
     } catch (erro) {
-        // _id com formato errado
         res.status(400).send({ erro: erro.message });
     }
 }
@@ -44,7 +64,7 @@ export async function buscarAtivos(req, res) {
             return res.status(404).send({ erro: "Não há prestadores cadastrados para o filtro informado" });
         }
 
-        res.send(prestadores);
+        res.send(prestadores.map(formatarPrestadorPublico));
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }
@@ -58,7 +78,7 @@ export async function buscarPorTipoPessoa(req, res) {
             return res.status(404).send({ erro: "Não há prestadores cadastrados para o filtro informado" });
         }
 
-        res.send(prestadores);
+        res.send(prestadores.map(formatarPrestadorPublico));
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }
@@ -72,7 +92,7 @@ export async function buscarPorCategoriaId(req, res) {
             return res.status(404).send({ erro: "Não há prestadores cadastrados para o filtro informado" });
         }
 
-        res.send(prestadores);
+        res.send(prestadores.map(formatarPrestadorPublico));
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }
@@ -86,7 +106,7 @@ export async function buscarPorCategoriaNome(req, res) {
             return res.status(404).send({ erro: "Não há prestadores cadastrados para o filtro informado" });
         }
 
-        res.send(prestadores);
+        res.send(prestadores.map(formatarPrestadorPublico));
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }
@@ -109,7 +129,7 @@ export async function atualizar(req, res) {
     try {
         let prestador = await atualizarPrestador(req.params.id, req.usuario.id, req.body);
 
-        if (prestador === null) {
+        if (!prestador) {
             return res.status(404).send({ erro: "Prestador não encontrado" });
         }
 
@@ -123,7 +143,7 @@ export async function atualizarVerificacao(req, res) {
     try {
         let prestador = await atualizarVerificacaoPrestador(req.params.id, req.body.statusVerificacao);
 
-        if (prestador === null) {
+        if (!prestador) {
             return res.status(404).send({ erro: "Prestador não encontrado" });
         }
 
@@ -139,7 +159,7 @@ export async function remover(req, res) {
         
         let prestador = await removerPrestador(req.params.id);
 
-        if (prestador === null) {
+        if (!prestador) {
             return res.status(404).send({ erro: "Prestador não encontrado" });
         }
 

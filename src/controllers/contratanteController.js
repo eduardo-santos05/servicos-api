@@ -1,20 +1,26 @@
 import {
     listarContratantes,
     buscarContratantePorId,
+    buscarContratanteDoUsuario,
     buscarContratantesAtivos,
     buscarContratantesPorTipoPessoa,
     criarContratante,
     atualizarContratante,
     removerContratante
 } from "../services/contratanteService.js";
+import { formatarContratantePublico } from "../utils/formatarRespostas.js";
 
 // Controller: recebe req e res, chama o service e responde
 
 // GET: lista todos (200)
 // async: necessário para usar o await dentro da função
 export async function listar(req, res) {
-    let contratante = await listarContratantes();
-    res.send(contratante);
+    try {
+        let contratantes = await listarContratantes();
+        res.send(contratantes.map(formatarContratantePublico));
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
 }
 
 // GET por id: 200, 404 ou 400
@@ -22,13 +28,27 @@ export async function buscarPorId(req, res) {
     try {
         let contratante = await buscarContratantePorId(req.params.id);
 
-        if (contratante === null) {
+        if (!contratante) {
             return res.status(404).send({ erro: "Contratante não encontrado" });
+        }
+
+        res.send(formatarContratantePublico(contratante));
+    } catch (erro) {
+        // _id com formato errado
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+export async function buscarMeuPerfil(req, res) {
+    try {
+        const contratante = await buscarContratanteDoUsuario(req.usuario.id);
+
+        if (!contratante) {
+            return res.status(404).send({ erro: "Perfil de contratante não encontrado" });
         }
 
         res.send(contratante);
     } catch (erro) {
-        // _id com formato errado
         res.status(400).send({ erro: erro.message });
     }
 }
@@ -41,7 +61,7 @@ export async function buscarAtivos(req, res) {
             return res.status(404).send({ erro: "Não há contratantes cadastrados para o filtro informado" });
         }
 
-        res.send(contratantes);
+        res.send(contratantes.map(formatarContratantePublico));
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }
@@ -55,7 +75,7 @@ export async function buscarPorTipoPessoa(req, res) {
             return res.status(404).send({ erro: "Não há contratantes cadastrados para o filtro informado" });
         }
 
-        res.send(contratantes);
+        res.send(contratantes.map(formatarContratantePublico));
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }
@@ -77,7 +97,7 @@ export async function atualizar(req, res) {
     try {
         let contratante = await atualizarContratante(req.params.id, req.usuario.id, req.body);
 
-        if (contratante === null) {
+        if (!contratante) {
             return res.status(404).send({ erro: "Contratante não encontrado" });
         }
 
@@ -92,7 +112,7 @@ export async function remover(req, res) {
     try {
         let contratante = await removerContratante(req.params.id);
 
-        if (contratante === null) {
+        if (!contratante) {
             return res.status(404).send({ erro: "Contratante não encontrado" });
         }
 

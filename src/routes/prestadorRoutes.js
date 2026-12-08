@@ -1,9 +1,23 @@
-import { listar, buscarPorId, buscarAtivos, buscarPorTipoPessoa, buscarPorCategoriaId, buscarPorCategoriaNome, criar, atualizar, atualizarVerificacao, remover } from "../controllers/prestadorController.js";
+import {
+    listar,
+    buscarPorId,
+    buscarMeuPerfil,
+    buscarAtivos,
+    buscarPorTipoPessoa,
+    buscarPorCategoriaId,
+    buscarPorCategoriaNome,
+    criar,
+    atualizar,
+    atualizarVerificacao,
+    remover
+} from "../controllers/prestadorController.js";
+
 import validarDocumento from "../middlewares/validarDocumento.js";
 import { autenticar } from "../middlewares/autenticar.js";
 import { somenteAdmin } from "../middlewares/somenteAdmin.js";
 
 export function prestadorRoutes(router) {
+    router.get("/prestadores/meu-perfil", autenticar, buscarMeuPerfil);
     router.get("/prestadores", listar);
     router.get("/prestadores/:id", buscarPorId);
     router.post("/prestadores/ativos", buscarAtivos);
