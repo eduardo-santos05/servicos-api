@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de usuários | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="admin" data-pagina="usuarios">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Gerenciamento de usuários</h2>
+                    <p>Contas cadastradas na plataforma.</p>
+                </div>
+                
+            </div>
+
+            <form class="filtros" id="form-filtros">
+                <div class="campo largo">
+                    <label for="texto">Pesquisar</label>
+                    <div class="campo-icone"><i data-icone="busca" data-tamanho="18"></i><input type="search" id="texto" name="texto" placeholder="Nome ou e-mail"></div>
+                </div>
+                <div class="campo">
+                    <label for="perfil">Perfil</label>
+                    <select id="perfil" name="perfil"><option value="">Todos</option><option value="contratante">Contratante</option><option value="prestador">Prestador</option><option value="admin">Administrador</option></select>
+                </div>
+                <div class="campo">
+                    <label for="situacao">Situação</label>
+                    <select id="situacao" name="situacao"><option value="">Todas</option><option value="ativos">Somente ativos</option><option value="inativos">Somente inativos</option></select>
+                </div>
+            </form>
+
+            <div class="tabela-envolve">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Usuário</th>
+                            <th>E-mail</th>
+                            <th>Perfis</th>
+                            <th>Situação</th>
+                            <th><span class="sr">Ações</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="linhas"></tbody>
+                </table>
+            </div>
+            <div id="sem-resultados"></div>
+
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/admin/usuarios.js"></script>
+</body>
+</html>

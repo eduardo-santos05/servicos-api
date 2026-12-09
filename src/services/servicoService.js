@@ -15,7 +15,7 @@ import {
     removerPorId
 } from "../repositories/servicoRepository.js";
 
-import { buscarPorId as buscarPrestadorPorId } from "../repositories/prestadorRepository.js";
+import { buscarPorId as buscarPrestadorPorId, buscarPorUsuarioId as buscarPrestadorDoUsuario } from "../repositories/prestadorRepository.js";
 import { calcularMediaAvaliacaoPrestador } from "./prestadorService.js";
 import { buscarPorId as buscarContratantePorId, buscarPorUsuarioId } from "../repositories/contratanteRepository.js";
 import mongoose from "mongoose";
@@ -76,7 +76,40 @@ export async function buscarServicosPorStatusPublicacao(status) {
     return await buscarPorStatusPublicacao(status);
 }
 
+const CAMPOS_EDITAVEIS = ["titulo", "descricao", "categoria", "tipoServico", "modalidadeAtendimento", "precificacao", "tags", "localAtendimento", "periodoDesejado"];
+
+function copiarCamposEditaveis(dados, destino) {
+    CAMPOS_EDITAVEIS.forEach(campo => {
+        if (dados[campo] !== undefined) {
+            destino[campo] = dados[campo];
+        }
+    });
+
+    return destino;
+}
+
+// Um mesmo POST /servicos atende a dois casos:
+// - o contratante solicita um serviço a um prestador verificado (gera um atendimento);
+// - o prestador cadastra um serviço no próprio catálogo (sem contratante e sem atendimento).
 export async function criarServico(dados, usuarioId) {
+    if (dados.avaliacao != null || dados.feedback != null) {
+        throw new Error("Não é possível criar um serviço com avaliação ou feedback");
+    }
+
+    const meuPrestador = await buscarPrestadorDoUsuario(usuarioId);
+
+    if (meuPrestador && (dados.prestadorId == null || String(dados.prestadorId) === String(meuPrestador._id))) {
+        return await salvar(copiarCamposEditaveis(dados, {
+            prestadorId: meuPrestador._id,
+            contratanteId: null,
+            statusAtendimento: "Solicitado"
+        }));
+    }
+
+    if (dados.prestadorId == null) {
+        throw new Error("Informe um prestador válido");
+    }
+
     const contratante = await buscarPorUsuarioId(usuarioId);
 
     if (!contratante) {
@@ -97,28 +130,11 @@ export async function criarServico(dados, usuarioId) {
         throw new Error("Prestador ainda não foi verificado");
     }
 
-    if (prestador.usuarioId.toString() === usuarioId.toString()) {
-        throw new Error("Você não pode contratar o seu próprio serviço");
-    }
-
-    if (dados.avaliacao != null || dados.feedback != null) {
-        throw new Error("Não é possível criar um serviço com avaliação ou feedback");
-    }
-
-    const camposPermitidos = ["titulo", "descricao", "categoria", "tipoServico", "modalidadeAtendimento", "precificacao", "tags"];
-    const novoServico = {
+    return await salvar(copiarCamposEditaveis(dados, {
         contratanteId: contratante._id,
         prestadorId: prestador._id,
         statusAtendimento: "Solicitado"
-    };
-
-    camposPermitidos.forEach(campo => {
-        if (dados[campo] !== undefined) {
-            novoServico[campo] = dados[campo];
-        }
-    });
-
-    return await salvar(novoServico);
+    }));
 }
 
 export async function atualizarServico(id, dados) {
@@ -132,16 +148,7 @@ export async function atualizarServico(id, dados) {
         throw new Error("Só é possível alterar um serviço que ainda está como Solicitado");
     }
 
-    const camposPermitidos = ["titulo", "descricao", "categoria", "tipoServico", "modalidadeAtendimento", "precificacao", "tags"];
-    const dadosAtualizados = {};
-
-    for (const campo of camposPermitidos) {
-        if (dados[campo] !== undefined) {
-            dadosAtualizados[campo] = dados[campo];
-        }
-    }
-
-    return await atualizarPorId(id, dadosAtualizados);
+    return await atualizarPorId(id, copiarCamposEditaveis(dados, {}));
 }
 
 const TRANSICOES_POR_PAPEL = {
@@ -160,6 +167,10 @@ export async function atualizarStatusServico(id, statusAtendimento, usuarioId) {
 
     if (!servico || !servico.ativo) {
         throw new Error("Serviço não encontrado");
+    }
+
+    if (!servico.contratanteId) {
+        throw new Error("Este serviço faz parte do catálogo do prestador e não possui atendimento");
     }
 
     const prestador = await buscarPrestadorPorId(servico.prestadorId);
@@ -254,11 +265,18 @@ export async function adicionarFeedbackServico(id, feedback) {
     return servicoAtualizado;
 }
 
-export async function removerServico(id) {
+// O administrador remove qualquer serviço. O prestador remove os próprios, desde que não exista um atendimento em aberto com um contratante.
+export async function removerServico(id, { peloAdmin = false } = {}) {
     const servico = await buscarPorId(id);
 
     if (!servico || !servico.ativo) {
         throw new Error("Serviço não encontrado");
+    }
+
+    const atendimentoEmAberto = servico.contratanteId && ["Solicitado", "Aceito"].includes(servico.statusAtendimento);
+
+    if (!peloAdmin && atendimentoEmAberto) {
+        throw new Error("Este serviço possui um atendimento em aberto. Recuse, cancele ou conclua o atendimento antes de remover");
     }
 
     const possuiHistorico = servico.statusAtendimento !== "Solicitado" || servico.feedback?.nota != null;

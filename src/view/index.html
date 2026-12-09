@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encontre profissionais de confiança | Encontre Serviços</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/pages/home.css">
+</head>
+<body class="home">
+    <header id="cabecalho"></header>
+
+    <main>
+        <!-- Banner principal -->
+        <section class="banner">
+            <div class="container">
+                <div>
+                    <span class="sobrescrito surgir a1">Profissionais verificados</span>
+                    <h1 class="surgir a1">Encontre o profissional certo para <em>cada serviço</em></h1>
+                    <p class="lead surgir a2">Compare avaliações, veja o portfólio e solicite a contratação em poucos minutos.</p>
+
+                    <form class="busca-banner surgir a3" id="form-busca" role="search">
+                        <div class="campo-icone">
+                            <i data-icone="busca" data-tamanho="18"></i>
+                            <label class="sr" for="busca">Pesquisar por serviço ou profissional</label>
+                            <input type="search" id="busca" name="q" placeholder="Ex.: eletricista, pintura, Ana Ribeiro">
+                        </div>
+                        <button class="btn btn-primario btn-g" type="submit">Pesquisar</button>
+                    </form>
+
+                    <div class="banner-fatos surgir a4">
+                        <span><i data-icone="escudo" data-tamanho="16"></i> Perfis verificados</span>
+                        <span><i data-icone="estrela" data-tamanho="16"></i> Avaliações reais</span>
+                        <span><i data-icone="relogio" data-tamanho="16"></i> Resposta rápida</span>
+                    </div>
+                </div>
+
+                <div class="banner-painel surgir a4" aria-hidden="true">
+                    <div class="banner-linha"><span class="avatar p">AR</span><div><strong>Instalação de luminárias</strong><small>Ana Ribeiro Elétrica</small></div><span class="status aceito">Aceito</span></div>
+                    <div class="banner-linha"><span class="avatar p">RT</span><div><strong>Configuração de rede</strong><small>Rafael Tech Suporte</small></div><span class="status solicitado">Solicitado</span></div>
+                    <div class="banner-linha"><span class="avatar p">SL</span><div><strong>Limpeza pós-obra</strong><small>Studio Limpa Mais</small></div><span class="status concluido">Concluído</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categorias de serviços -->
+        <section class="secao container" id="categorias">
+            <div class="secao-titulo">
+                <div>
+                    <span class="sobrescrito">Categorias</span>
+                    <h2>O que você precisa hoje?</h2>
+                </div>
+                <a href="pages/publico/pesquisa.html">Ver todas</a>
+            </div>
+            <div class="grade grade-4" id="lista-categorias"></div>
+        </section>
+
+        <!-- Profissionais em destaque -->
+        <section class="secao container" id="destaques">
+            <div class="secao-titulo">
+                <div>
+                    <span class="sobrescrito">Em destaque</span>
+                    <h2>Profissionais mais bem avaliados</h2>
+                    <p>Foto, especialidades e avaliações de quem já contratou.</p>
+                </div>
+                <a class="btn btn-contorno" href="pages/publico/pesquisa.html">Ver todos os profissionais</a>
+            </div>
+            <div class="grade grade-4" id="lista-destaques"></div>
+        </section>
+
+        <!-- Como funciona -->
+        <div class="faixa-clara">
+            <section class="secao container" id="como-funciona">
+                <div class="secao-titulo">
+                    <div>
+                        <span class="sobrescrito">Como funciona</span>
+                        <h2>Da busca à avaliação em quatro passos</h2>
+                    </div>
+                </div>
+                <div class="grade grade-4">
+                    <div class="passo"><span class="passo-numero">1</span><h3>Pesquise</h3><p>Busque por serviço, categoria ou nome do profissional.</p></div>
+                    <div class="passo"><span class="passo-numero">2</span><h3>Compare</h3><p>Veja biografia, certificações, portfólio e avaliações.</p></div>
+                    <div class="passo"><span class="passo-numero">3</span><h3>Solicite</h3><p>Descreva sua necessidade e envie a solicitação ao prestador.</p></div>
+                    <div class="passo"><span class="passo-numero">4</span><h3>Acompanhe e avalie</h3><p>Siga o status do atendimento e avalie ao concluir.</p></div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Divulgação para profissionais -->
+        <section class="secao container" id="profissionais">
+            <div class="chamada">
+                <div>
+                    <h2>É profissional? Ofereça seus serviços aqui</h2>
+                    <p>Crie seu perfil, mostre seu portfólio e receba solicitações de novos clientes.</p>
+                    <ul>
+                        <li><i data-icone="check" data-tamanho="16"></i> Perfil profissional completo</li>
+                        <li><i data-icone="check" data-tamanho="16"></i> Gestão de solicitações</li>
+                        <li><i data-icone="check" data-tamanho="16"></i> Avaliações de clientes</li>
+                    </ul>
+                </div>
+                <a class="btn btn-g" href="pages/publico/cadastro.html?perfil=prestador">Quero ser prestador</a>
+            </div>
+        </section>
+    </main>
+
+    <footer id="rodape"></footer>
+
+    <script type="module" src="js/controllers/publico/home.js"></script>
+</body>
+</html>

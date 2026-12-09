@@ -15,6 +15,8 @@ export function formatarPrestadorPublico(prestador) {
         })),
         portfolio: p.portfolio,
         disponibilidade: p.disponibilidade,
+        statusVerificacao: p.statusVerificacao,
+        verificado: p.statusVerificacao === "verificado",
         metricas: {
             mediaAvaliacoes: p.metricas?.mediaAvaliacoes,
             totalAvaliacoes: p.metricas?.totalAvaliacoes,
@@ -40,6 +42,20 @@ export function formatarContratantePublico(contratante) {
             totalAvaliacoes: c.metricas?.totalAvaliacoes,
             contratacoesConcluidas: c.metricas?.contratacoesConcluidas
         }
+    };
+}
+
+export function formatarUsuarioDetalhado(usuario) {
+    const u = usuario.toObject ? usuario.toObject() : usuario;
+
+    return {
+        _id: u._id,
+        nome: u.nome,
+        email: u.email,
+        fotoPerfilUrl: u.fotoPerfilUrl,
+        perfis: u.perfis ?? [],
+        ativo: u.ativo,
+        criadoEm: u.criadoEm
     };
 }
 

@@ -74,10 +74,22 @@ let servicoSchema = new mongoose.Schema({
         required: [true, "O ID do prestador é obrigatório"] 
     },
 
+    // Vazio quando o serviço foi cadastrado pelo próprio prestador (serviço do catálogo, sem atendimento)
     contratanteId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Contratante',
-        required: [true, "O ID do contratante é obrigatório"]
+        default: null
+    },
+
+    // Informações do atendimento informadas pelo contratante na solicitação
+    localAtendimento: {
+        type: String,
+        trim: true
+    },
+
+    periodoDesejado: {
+        type: String,
+        trim: true
     },
 
     tags: [{ type: String, trim: true }],

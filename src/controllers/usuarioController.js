@@ -7,7 +7,7 @@ import {
     atualizarUsuario,
     removerUsuario,
 } from "../services/usuarioService.js";
-import { formatarUsuarioPublico } from "../utils/formatarRespostas.js";
+import { formatarUsuarioDetalhado } from "../utils/formatarRespostas.js";
 
 // Controller: recebe req e res, chama o service e responde
 
@@ -16,7 +16,7 @@ import { formatarUsuarioPublico } from "../utils/formatarRespostas.js";
 export async function listar(req, res) {
     try {
         let usuarios = await listarUsuarios();
-        res.send(usuarios.map(formatarUsuarioPublico));
+        res.send(usuarios.map(formatarUsuarioDetalhado));
     } catch (erro) {
         res.status(500).send({ erro: erro.message });
     }
@@ -49,7 +49,7 @@ export async function buscarPorId(req, res) {
             return res.status(404).send({ erro: "Usuário não encontrado" });
         }
 
-        res.send(formatarUsuarioPublico(usuario));
+        res.send(formatarUsuarioDetalhado(usuario));
     } catch (erro) {
         // _id com formato errado
         res.status(400).send({ erro: erro.message });
@@ -64,7 +64,7 @@ export async function buscarAtivos(req, res) {
             return res.status(404).send({ erro: "Não há usuários cadastrados para o filtro informado" });
         }
 
-        res.send(usuarios.map(formatarUsuarioPublico));
+        res.send(usuarios.map(formatarUsuarioDetalhado));
     } catch (erro) {
         // _id com formato errado
         res.status(400).send({ erro: erro.message });
@@ -79,7 +79,7 @@ export async function buscarPorPerfil(req, res) {
             return res.status(404).send({ erro: "Não há usuários cadastrados para o filtro informado" });
         }
 
-        res.send(usuarios.map(formatarUsuarioPublico));
+        res.send(usuarios.map(formatarUsuarioDetalhado));
     } catch (erro) {
         // _id com formato errado
         res.status(400).send({ erro: erro.message });

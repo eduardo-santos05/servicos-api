@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar senha | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/auth.css">
+</head>
+<body class="auth">
+    <aside class="auth-lado">
+        <span id="auth-logo"></span>
+        <div>
+            <h2>Serviços de confiança, do pedido à avaliação.</h2>
+            <p>Uma conta para contratar profissionais ou oferecer os seus serviços.</p>
+        </div>
+        <ul>
+            <li><i data-icone="escudo" data-tamanho="16"></i> Prestadores verificados</li>
+            <li><i data-icone="estrela" data-tamanho="16"></i> Avaliações de clientes reais</li>
+            <li><i data-icone="prancheta" data-tamanho="16"></i> Acompanhamento de cada solicitação</li>
+        </ul>
+    </aside>
+
+    <main class="auth-form">
+        <div class="auth-caixa form-surgir">
+            <!-- Etapa 1: informar o e-mail -->
+            <section id="etapa-email">
+                <h1>Recuperar senha</h1>
+                <p class="texto-suave" style="margin:6px 0 24px">Informe o e-mail da sua conta para receber as instruções.</p>
+
+                <form id="form-recuperar" novalidate>
+                    <div class="campo">
+                        <label for="email">E-mail</label>
+                        <div class="campo-icone">
+                            <i data-icone="email" data-tamanho="18"></i>
+                            <input type="email" id="email" name="email" autocomplete="email" placeholder="voce@email.com" required>
+                        </div>
+                    </div>
+                    <p class="form-erro" id="erro" role="alert"></p>
+                    <button class="btn btn-primario btn-g btn-bloco" type="submit">Enviar instruções</button>
+                </form>
+            </section>
+
+            <!-- Etapa 2: confirmação e orientações -->
+            <section id="etapa-confirmacao" class="confirmacao oculto">
+                <span class="indicador-icone"><i data-icone="email" data-tamanho="28"></i></span>
+                <h1>Solicitação enviada</h1>
+                <p class="texto-suave mt">Se existir uma conta para <strong id="email-informado"></strong>, você receberá um link de redefinição.</p>
+                <ol class="texto-suave mt" style="text-align:left;padding-left:20px;display:grid;gap:6px">
+                    <li>Abra o e-mail e clique no link recebido.</li>
+                    <li>Defina uma nova senha com pelo menos 8 caracteres.</li>
+                    <li>Volte ao login e acesse com a nova senha.</li>
+                </ol>
+                <a class="btn btn-contorno btn-bloco mt" href="redefinir-senha.html">Ir para a redefinição</a>
+            </section>
+
+            <p class="auth-rodape"><a href="login.html">Voltar para o login</a></p>
+        </div>
+    </main>
+
+    <script type="module" src="../../js/controllers/publico/recuperarSenha.js"></script>
+</body>
+</html>

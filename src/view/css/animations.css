@@ -1,0 +1,55 @@
+/* Animações e microinterações */
+@keyframes surgir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes aparecer { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-entrar { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes estrela-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@keyframes sino { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 40% { transform: rotate(13deg); } 60% { transform: rotate(-8deg); } 80% { transform: rotate(5deg); } }
+@keyframes pulso-status { 0% { box-shadow: 0 0 0 0 rgba(18,168,160,.45); transform: scale(.92); } 60% { transform: scale(1.06); } 100% { box-shadow: 0 0 0 12px rgba(18,168,160,0); transform: scale(1); } }
+@keyframes entrar-lado { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes ponto-novo { 0% { transform: scale(0); } 70% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* Banner da página inicial: elementos surgem em sequência */
+.surgir { opacity: 0; animation: surgir .7s ease forwards; }
+.surgir.a1 { animation-delay: .08s; } .surgir.a2 { animation-delay: .2s; }
+.surgir.a3 { animation-delay: .32s; } .surgir.a4 { animation-delay: .46s; }
+
+/* Login e cadastro: aparecimento gradual do formulário */
+.form-surgir { animation: surgir .6s ease both; }
+
+/* Resultados de pesquisa: transição ao aplicar filtros */
+.resultados { transition: opacity .2s ease, transform .2s ease; }
+.resultados.atualizando { opacity: 0; transform: translateY(8px); }
+
+/* Itens de lista entram suavemente */
+.entrar { animation: surgir .4s ease both; }
+
+/* Abas: transição entre seções */
+.aba-painel { animation: surgir .35s ease both; }
+
+/* Mudança de status */
+.status.mudou { animation: pulso-status .7s ease; }
+.item-saindo { opacity: 0; transform: translateX(16px); transition: opacity .3s ease, transform .3s ease; }
+
+/* Estrelas */
+.estrela.pop { animation: estrela-pop .3s ease; }
+
+/* Notificações */
+.sino.novo svg { animation: sino .8s ease; transform-origin: 50% 10%; }
+.sino-contador { animation: ponto-novo .4s ease both; }
+.notificacao.nova { animation: entrar-lado .45s ease both; }
+
+/* Modais e toasts */
+.modal-fundo { animation: aparecer .2s ease both; }
+.modal { animation: modal-entrar .28s ease both; }
+.modal-fundo.fechando { opacity: 0; transition: opacity .18s ease; }
+.modal-fundo.fechando .modal { transform: translateY(10px); opacity: 0; transition: all .18s ease; }
+.toast { animation: entrar-lado .3s ease both; }
+.toast.saindo { opacity: 0; transform: translateX(20px); transition: all .25s ease; }
+
+.girando { animation: girar .8s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .surgir { opacity: 1; }
+}

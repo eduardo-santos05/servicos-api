@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encontrar profissionais | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="contratante" data-pagina="encontrar">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Encontrar profissionais</h2>
+                    <p>Pesquise por serviço ou profissional e abra o perfil para solicitar a contratação.</p>
+                </div>
+            </div>
+
+            <!-- Pesquisa e filtros -->
+            <form class="cartao filtros" id="form-filtros">
+                <div class="campo largo">
+                    <label for="texto">Serviço, especialidade ou profissional</label>
+                    <div class="campo-icone">
+                        <i data-icone="busca" data-tamanho="18"></i>
+                        <input type="search" id="texto" name="texto" placeholder="Ex.: eletricista, redes, Ana">
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria" name="categoria"><option value="">Todas</option></select>
+                </div>
+                <div class="campo">
+                    <label for="cidade">Localização</label>
+                    <select id="cidade" name="cidade"><option value="">Todas as cidades</option></select>
+                </div>
+                <div class="campo">
+                    <label for="notaMinima">Avaliação</label>
+                    <select id="notaMinima" name="notaMinima">
+                        <option value="0">Qualquer</option>
+                        <option value="4">4+ estrelas</option>
+                        <option value="4.5">4,5+ estrelas</option>
+                        <option value="4.8">4,8+ estrelas</option>
+                    </select>
+                </div>
+                <button class="btn btn-contorno" type="reset">Limpar</button>
+            </form>
+
+            <div class="resultado-topo texto-suave" style="margin-bottom:12px"><span id="contagem"></span></div>
+            <div class="resultados grade grade-auto" id="resultados" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/contratante/encontrar.js"></script>
+</body>
+</html>

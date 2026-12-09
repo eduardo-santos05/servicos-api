@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indicadores | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="admin" data-pagina="dashboard">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Indicadores da plataforma</h2>
+                    <p>Visão geral de usuários, serviços, solicitações e atendimentos.</p>
+                </div>
+            </div>
+
+            <section class="grade grade-4" id="indicadores" aria-label="Indicadores gerais"></section>
+
+            <div class="grade grade-2 mt-g">
+                <section class="cartao">
+                    <h3>Solicitações e atendimentos por status</h3>
+                    <div class="barras-altas" id="por-status"></div>
+                </section>
+                <section class="cartao">
+                    <h3>Serviços por categoria</h3>
+                    <div id="por-categoria"></div>
+                </section>
+            </div>
+
+            <section class="grade grade-3 mt-g" id="atividade" aria-label="Crescimento e atividade"></section>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/admin/dashboard.js"></script>
+</body>
+</html>

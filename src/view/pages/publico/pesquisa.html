@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesquisa de profissionais | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/publico.css">
+</head>
+<body>
+    <header id="cabecalho"></header>
+
+    <section class="topo-pagina">
+        <div class="container">
+            <h1>Pesquisa de profissionais</h1>
+            <p>Busque por nome, categoria ou especialidade e refine pelos filtros.</p>
+        </div>
+    </section>
+
+    <main class="container mt-g">
+        <div class="grade grade-lateral">
+            <!-- Filtros -->
+            <form class="cartao filtro-lateral" id="form-filtros">
+                <div class="campo">
+                    <label for="texto">Pesquisar</label>
+                    <div class="campo-icone">
+                        <i data-icone="busca" data-tamanho="18"></i>
+                        <input type="search" id="texto" name="texto" placeholder="Nome, categoria ou especialidade">
+                    </div>
+                </div>
+                <div class="campo">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria" name="categoria"><option value="">Todas</option></select>
+                </div>
+                <div class="campo">
+                    <label for="cidade">Localização</label>
+                    <select id="cidade" name="cidade"><option value="">Todas as cidades</option></select>
+                </div>
+                <div class="campo">
+                    <label for="notaMinima">Avaliação mínima</label>
+                    <select id="notaMinima" name="notaMinima">
+                        <option value="0">Qualquer avaliação</option>
+                        <option value="4">4 estrelas ou mais</option>
+                        <option value="4.5">4,5 estrelas ou mais</option>
+                        <option value="4.8">4,8 estrelas ou mais</option>
+                    </select>
+                </div>
+                <button class="btn btn-contorno btn-bloco" type="reset">Limpar filtros</button>
+            </form>
+
+            <!-- Resultados -->
+            <section aria-live="polite">
+                <div class="resultado-topo"><span id="contagem"></span></div>
+                <div class="resultados grade grade-auto" id="resultados"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer id="rodape"></footer>
+
+    <script type="module" src="../../js/controllers/publico/pesquisa.js"></script>
+</body>
+</html>

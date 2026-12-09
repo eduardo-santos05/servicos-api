@@ -1,0 +1,25 @@
+/* Telas 4, 5, 33 e 34: login, cadastro e senha */
+body.auth { min-height: 100vh; display: grid; grid-template-columns: 1fr 1.1fr; background: var(--branco); }
+.auth-lado {
+  position: relative; overflow: hidden; color: var(--branco); padding: 48px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: radial-gradient(600px 320px at 90% 0%, rgba(18,168,160,.4), transparent 60%), linear-gradient(160deg, var(--azul-900), var(--azul-800));
+}
+.auth-lado .logo { color: var(--branco); }
+.auth-lado h2 { color: var(--branco); font-size: 30px; max-width: 380px; }
+.auth-lado p { color: #c9d6e6; margin-top: 12px; max-width: 380px; }
+.auth-lado ul { display: grid; gap: 10px; font-size: 14px; color: #dbe6f2; }
+.auth-lado li { display: flex; align-items: center; gap: 8px; }
+.auth-form { display: flex; flex-direction: column; justify-content: center; padding: 48px 24px; }
+.auth-caixa { width: 100%; max-width: 420px; margin: 0 auto; }
+.auth-caixa h1 { font-size: 26px; }
+.auth-caixa > p { color: var(--cinza-700); margin: 6px 0 24px; }
+.auth-caixa form { display: grid; gap: 16px; }
+.auth-rodape { margin-top: 22px; text-align: center; font-size: 14px; color: var(--cinza-700); }
+.confirmacao { text-align: center; }
+.confirmacao .indicador-icone { margin: 0 auto 16px; width: 60px; height: 60px; border-radius: 50%; }
+@media (max-width: 860px) {
+  body.auth { grid-template-columns: 1fr; }
+  .auth-lado { display: none; }
+}
+body.auth .faixa-demo { position: fixed; top: 0; left: 0; right: 0; z-index: 5; }

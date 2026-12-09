@@ -1,0 +1,60 @@
+/* Tela 1: página inicial */
+body.home { background: var(--branco); }
+body.home .cabecalho { position: fixed; left: 0; right: 0; }
+.banner {
+  position: relative; overflow: hidden; color: var(--branco);
+  padding: 150px 0 110px;
+  background:
+    radial-gradient(900px 420px at 85% 10%, rgba(18,168,160,.35), transparent 60%),
+    linear-gradient(135deg, var(--azul-900) 0%, var(--azul-800) 55%, #124a6b 100%);
+}
+.banner::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 48px 48px; mask-image: linear-gradient(to bottom, #000, transparent 85%);
+}
+.banner .container { position: relative; z-index: 1; display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+.banner h1 { color: var(--branco); font-size: 46px; letter-spacing: -.02em; }
+.banner h1 em { font-style: normal; color: #5fe0d6; }
+.banner p.lead { margin-top: 16px; font-size: 18px; color: #c9d6e6; max-width: 520px; }
+.banner .sobrescrito { color: #5fe0d6; display: block; margin-bottom: 14px; }
+.busca-banner { margin-top: 28px; display: flex; gap: 8px; background: var(--branco); padding: 8px; border-radius: var(--raio); box-shadow: var(--sombra-g); max-width: 560px; }
+.busca-banner .campo-icone { flex: 1; }
+.busca-banner input { border: 0 !important; box-shadow: none !important; width: 100%; padding: 12px 12px 12px 38px; color: var(--cinza-900); background: transparent; }
+.busca-banner input:focus { outline: none; }
+.banner-fatos { margin-top: 26px; display: flex; gap: 28px; font-size: 14px; color: #c9d6e6; flex-wrap: wrap; }
+.banner-fatos span { display: inline-flex; align-items: center; gap: 6px; }
+.banner-painel { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: var(--raio-g); padding: 22px; backdrop-filter: blur(6px); display: grid; gap: 12px; }
+.banner-linha { display: flex; align-items: center; gap: 12px; background: var(--branco); color: var(--cinza-900); border-radius: var(--raio); padding: 12px 14px; }
+.banner-linha strong { display: block; font-size: 14px; color: var(--azul-900); }
+.banner-linha small { color: var(--cinza-500); }
+.banner-linha .status { margin-left: auto; }
+
+.categoria { display: flex; align-items: center; gap: 12px; padding: 16px; color: var(--azul-900); font-weight: bold; }
+.categoria:hover { color: var(--azul-900); }
+.categoria i { width: 42px; height: 42px; border-radius: var(--raio); display: grid; place-items: center; background: var(--verde-100); color: var(--verde-700); transition: background var(--transicao), color var(--transicao); }
+.categoria:hover i { background: var(--verde-600); color: var(--branco); }
+
+.passo { position: relative; padding-top: 8px; }
+.passo-numero { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--azul-800); color: var(--branco); font-weight: bold; margin-bottom: 14px; }
+.passo p { color: var(--cinza-700); margin-top: 6px; }
+.faixa-clara { background: var(--cinza-100); padding-bottom: 64px; margin-top: 64px; }
+
+.chamada {
+  border-radius: var(--raio-g); padding: 44px; color: var(--branco);
+  display: grid; grid-template-columns: 1.3fr auto; gap: 24px; align-items: center;
+  background: linear-gradient(120deg, var(--azul-800), var(--verde-600));
+}
+.chamada h2 { color: var(--branco); font-size: 26px; }
+.chamada p { margin-top: 8px; color: #dcecf0; max-width: 560px; }
+.chamada .btn { background: var(--branco); color: var(--azul-800); }
+.chamada .btn:hover { background: var(--azul-100); }
+.chamada ul { margin-top: 14px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+.chamada li { display: inline-flex; align-items: center; gap: 6px; }
+
+@media (max-width: 960px) {
+  .banner { padding: 120px 0 72px; }
+  .banner .container, .chamada { grid-template-columns: 1fr; }
+  .banner h1 { font-size: 34px; }
+  .banner-painel { display: none; }
+}

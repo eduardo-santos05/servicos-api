@@ -1,0 +1,30 @@
+/* Áreas autenticadas: dashboards e telas de gestão */
+.boas-vindas {
+  border-radius: var(--raio-g); padding: 26px 28px; color: var(--branco); margin-bottom: 22px;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  background: radial-gradient(500px 200px at 95% 0%, rgba(18,168,160,.45), transparent 65%), linear-gradient(120deg, var(--azul-900), var(--azul-700));
+}
+.boas-vindas h2 { color: var(--branco); font-size: 24px; }
+.boas-vindas p { color: #c9d6e6; margin-top: 4px; }
+.boas-vindas .btn-contorno { color: var(--branco); border-color: rgba(255,255,255,.4); }
+.boas-vindas .btn-contorno:hover { background: rgba(255,255,255,.12); color: var(--branco); }
+.atalho { display: flex; align-items: center; gap: 12px; color: var(--azul-900); font-weight: bold; }
+.atalho:hover { color: var(--azul-900); }
+.atalho small { display: block; font-weight: normal; color: var(--cinza-500); }
+.media-grande { font-size: 46px; font-weight: bold; color: var(--azul-900); line-height: 1; }
+.resumo { display: grid; gap: 10px; font-size: 14px; }
+.resumo div { display: flex; justify-content: space-between; gap: 12px; }
+.resumo dt, .resumo span:first-child { color: var(--cinza-500); }
+.dia-config { display: grid; grid-template-columns: 44px 130px 1fr 1fr; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--cinza-200); }
+.dia-config:last-child { border-bottom: 0; }
+.dia-config input[type=time]:disabled { background: var(--cinza-100); color: var(--cinza-500); }
+.perfil-foto { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+.linha-editavel { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-bottom: 10px; align-items: center; }
+.barras-altas { display: flex; align-items: flex-end; gap: 14px; height: 170px; padding-top: 10px; }
+.barras-altas div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; font-size: 12px; color: var(--cinza-500); }
+.barras-altas i { width: 100%; max-width: 46px; height: 0; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, var(--verde-500), var(--azul-700)); transition: height .9s ease; }
+.barras-altas b { color: var(--azul-900); font-size: 13px; }
+@media (max-width: 640px) {
+  .dia-config { grid-template-columns: 44px 1fr; }
+  .linha-editavel { grid-template-columns: 1fr; }
+}

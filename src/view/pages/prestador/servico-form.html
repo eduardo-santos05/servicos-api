@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de serviço | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="prestador" data-pagina="servico-form">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <a href="servicos.html" class="texto-pequeno">← Voltar para meus serviços</a>
+                    <h2 id="titulo-pagina" style="margin-top:6px">Cadastrar serviço</h2>
+                </div>
+            </div>
+
+            <div class="aviso"><i data-icone="maleta" data-tamanho="18"></i><span>O serviço é salvo como rascunho no seu catálogo. Depois de publicado em "Meus serviços", ele aparece no seu perfil público para os contratantes solicitarem.</span></div>
+            <div class="aviso alerta oculto" id="aviso-edicao"><i data-icone="bandeira" data-tamanho="18"></i><span>Este serviço foi solicitado por um contratante e só pode ser alterado por ele.</span></div>
+            <div class="aviso alerta oculto" id="aviso-categorias"><i data-icone="bandeira" data-tamanho="18"></i><span>Cadastre ao menos uma categoria no seu <a href="perfil.html">perfil profissional</a> para cadastrar serviços.</span></div>
+
+            <form class="cartao" id="form-servico" novalidate>
+                <div class="form-grade">
+                    <div class="campo total">
+                        <label for="titulo">Título</label>
+                        <input type="text" id="titulo" name="titulo" required>
+                    </div>
+                    <div class="campo total">
+                        <label for="descricao">Descrição</label>
+                        <textarea id="descricao" name="descricao" required></textarea>
+                    </div>
+                    <div class="campo">
+                        <label for="categoria">Categoria</label>
+                        <select id="categoria" name="categoria" required></select>
+                    </div>
+                    <div class="campo">
+                        <label for="tags">Especialidades relacionadas</label>
+                        <input type="text" id="tags" name="tags" placeholder="Separe por vírgula">
+                    </div>
+                    <div class="campo">
+                        <label for="modalidadeAtendimento">Modalidade de atendimento</label>
+                        <select id="modalidadeAtendimento" name="modalidadeAtendimento" required></select>
+                    </div>
+                    <div class="campo">
+                        <label for="tipoServico">Tipo de serviço</label>
+                        <select id="tipoServico" name="tipoServico"></select>
+                    </div>
+                    <div class="campo">
+                        <label for="modelo">Modelo de precificação</label>
+                        <select id="modelo" name="modelo" required></select>
+                    </div>
+                    <div class="campo" id="campo-preco">
+                        <label for="precoBase">Valor do serviço (R$)</label>
+                        <input type="number" id="precoBase" name="precoBase" min="0" step="0.01">
+                    </div>
+                    <div class="campo total">
+                        <label for="duracaoEstimadaMinutos">Informações complementares: duração estimada (minutos)</label>
+                        <input type="number" id="duracaoEstimadaMinutos" name="duracaoEstimadaMinutos" min="0" step="5">
+                    </div>
+                </div>
+                <p class="form-erro mt" id="erro" role="alert"></p>
+                <div class="linha">
+                    <button class="btn btn-primario" type="submit">Salvar</button>
+                    <a class="btn btn-contorno" href="servicos.html">Cancelar</a>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/prestador/servico-form.js"></script>
+</body>
+</html>

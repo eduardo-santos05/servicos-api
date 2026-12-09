@@ -1,10 +1,17 @@
 import express from "express";
+import path from "path";
 import { registrarLog } from "./middlewares/registrarLog.js";
 import { usuarioRoutes } from "./routes/usuarioRoutes.js";
 import { servicoRoutes } from "./routes/servicoRoutes.js";
 import { prestadorRoutes } from "./routes/prestadorRoutes.js";
 import { contratanteRoutes } from "./routes/contratanteRoutes.js"
 import { authRoutes } from "./routes/authRoutes.js";
+import { gerarNotificacoes } from "./middlewares/gerarNotificacoes.js";
+import { contaRoutes } from "./routes/contaRoutes.js";
+import { categoriaRoutes } from "./routes/categoriaRoutes.js";
+import { denunciaRoutes } from "./routes/denunciaRoutes.js";
+import { notificacaoRoutes } from "./routes/notificacaoRoutes.js";
+import { meusServicosRoutes } from "./routes/meusServicosRoutes.js";
 
 let router = express();
 
@@ -19,12 +26,23 @@ router.use((req, res, next) => {
 
 router.use(registrarLog);
 
+// Cria as notificações depois das respostas de sucesso das rotas de serviço
+router.use(gerarNotificacoes);
+
+// Front end (HTML, CSS e JS): arquivos estáticos da pasta src/view
+router.use(express.static(path.resolve(import.meta.dirname, "view")));
+
 // Rotas: cada recurso cadastra as suas
 usuarioRoutes(router);
 servicoRoutes(router);
 prestadorRoutes(router);
 contratanteRoutes(router);
 authRoutes(router);
+contaRoutes(router);
+categoriaRoutes(router);
+denunciaRoutes(router);
+notificacaoRoutes(router);
+meusServicosRoutes(router);
 
 router.use((req, res) => {
     res.status(404).send({ erro: "Rota não encontrada" });

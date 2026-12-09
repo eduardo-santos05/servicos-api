@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliações recebidas | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="prestador" data-pagina="avaliacoes">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Avaliações recebidas</h2>
+                    <p>Média geral, distribuição das notas e comentários dos contratantes.</p>
+                </div>
+            </div>
+
+            <div class="grade grade-lateral">
+                <aside class="cartao">
+                    <h3>Média geral</h3>
+                    <div class="linha" style="align-items:flex-end">
+                        <span class="media-grande" id="media" data-contador="0" data-casas="1">0</span>
+                        <span id="media-estrelas"></span>
+                    </div>
+                    <p class="texto-pequeno" style="margin:6px 0 18px"><strong id="total" data-contador="0">0</strong> avaliações no total</p>
+                    <div id="distribuicao"></div>
+                </aside>
+
+                <section>
+                    <h3 style="margin-bottom:12px">Comentários recebidos</h3>
+                    <div class="lista" id="comentarios"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/prestador/avaliacoes.js"></script>
+</body>
+</html>

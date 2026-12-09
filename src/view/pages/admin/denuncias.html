@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Denúncias e ocorrências | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="admin" data-pagina="denuncias">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Denúncias e ocorrências</h2>
+                    <p>Ocorrências registradas, envolvidos e providências.</p>
+                </div>
+                
+            </div>
+
+            <form class="filtros" id="form-filtros">
+                <div class="campo">
+                    <label for="status">Status de análise</label>
+                    <select id="status" name="status"><option value="">Todos</option><option>Aberta</option><option>Resolvida</option></select>
+                </div>
+            </form>
+
+            <div class="tabela-envolve">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Ocorrência</th>
+                            <th>Envolvidos</th>
+                            <th>Data</th>
+                            <th>Status</th>
+                            <th><span class="sr">Ações</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="linhas"></tbody>
+                </table>
+            </div>
+            <div id="sem-resultados"></div>
+
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/admin/denuncias.js"></script>
+</body>
+</html>

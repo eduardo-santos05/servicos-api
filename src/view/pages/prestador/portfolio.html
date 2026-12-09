@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfólio | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="prestador" data-pagina="portfolio">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Portfólio</h2>
+                    <p>Trabalhos realizados que aparecem no seu perfil público.</p>
+                </div>
+                <button class="btn btn-primario" id="novo-item"><i data-icone="mais" data-tamanho="16"></i> Adicionar trabalho</button>
+            </div>
+
+            <div class="grade grade-3" id="itens"></div>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/prestador/portfolio.js"></script>
+</body>
+</html>

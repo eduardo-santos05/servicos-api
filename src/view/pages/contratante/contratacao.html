@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes da contratação | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="contratante" data-pagina="contratacao">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <a href="contratacoes.html" class="texto-pequeno">← Voltar para contratações</a>
+                    <div class="linha" style="margin-top:6px">
+                        <h2 id="d-titulo">Carregando...</h2>
+                        <span id="d-status"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grade grade-detalhe">
+                <div class="coluna" style="gap:20px">
+                    <section class="cartao">
+                        <h3>Informações do serviço</h3>
+                        <dl class="definicoes" id="d-info"></dl>
+                    </section>
+                    <section class="cartao">
+                        <h3>Descrição da solicitação e do atendimento</h3>
+                        <p class="texto-suave" id="d-descricao" style="white-space:pre-line"></p>
+                    </section>
+                    <section class="cartao">
+                        <h3>Avaliação</h3>
+                        <div id="d-avaliacao"></div>
+                    </section>
+                </div>
+
+                <aside class="coluna" style="gap:20px">
+                    <section class="cartao">
+                        <h3>Dados do prestador</h3>
+                        <div id="d-parte"></div>
+                    </section>
+                    <section class="cartao">
+                        <h3>Histórico de status</h3>
+                        <ul class="linha-tempo" id="d-historico"></ul>
+                    </section>
+                    <section class="cartao">
+                        <h3>Ações</h3>
+                        <div class="linha" id="d-acoes"></div>
+                    </section>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/contratante/contratacao.js"></script>
+</body>
+</html>

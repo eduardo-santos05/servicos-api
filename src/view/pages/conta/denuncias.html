@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas denúncias | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="conta" data-pagina="denuncias">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Minhas denúncias</h2>
+                    <p>Registre um problema com um prestador, contratante ou serviço. A equipe administrativa analisa e responde.</p>
+                </div>
+            </div>
+
+            <form class="cartao" id="form-denuncia" novalidate>
+                <h3>Registrar denúncia</h3>
+                <div class="form-grade mt">
+                    <div class="campo">
+                        <label for="servicoId">Serviço relacionado (opcional)</label>
+                        <select id="servicoId" name="servicoId"><option value="">Nenhum serviço específico</option></select>
+                    </div>
+                    <div class="campo">
+                        <label for="denunciado">Quem está sendo denunciado</label>
+                        <input type="text" id="denunciado" name="denunciado" placeholder="Nome do prestador, do contratante ou do serviço" maxlength="150" required>
+                    </div>
+                    <div class="campo total">
+                        <label for="descricao">O que aconteceu</label>
+                        <textarea id="descricao" name="descricao" placeholder="Descreva o ocorrido com o máximo de detalhes: datas, combinados e o que foi descumprido." maxlength="2000" required></textarea>
+                    </div>
+                </div>
+                <p class="form-erro mt" id="erro" role="alert"></p>
+                <button class="btn btn-primario" type="submit"><i data-icone="bandeira" data-tamanho="16"></i> Enviar denúncia</button>
+            </form>
+
+            <h3 class="mt-g" style="margin-bottom:12px">Denúncias registradas</h3>
+            <div class="lista" id="lista" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/conta/denuncias.js"></script>
+</body>
+</html>

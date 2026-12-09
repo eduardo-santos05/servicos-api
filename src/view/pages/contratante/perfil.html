@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu perfil | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="contratante" data-pagina="perfil">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Meu perfil</h2>
+                    <p id="subtitulo">Informações cadastrais do contratante.</p>
+                </div>
+            </div>
+
+            <div class="aviso oculto" id="aviso-novo"><i data-icone="usuario" data-tamanho="18"></i><span>Complete o seu perfil de contratante para começar a solicitar serviços.</span></div>
+
+            <form class="cartao" id="form-perfil" novalidate>
+                <div class="perfil-foto">
+                    <span id="foto"></span>
+                    <div class="campo" style="flex:1">
+                        <label for="fotoPerfilUrl">Foto de perfil (endereço da imagem)</label>
+                        <input type="url" id="fotoPerfilUrl" name="fotoPerfilUrl" placeholder="https://...">
+                    </div>
+                </div>
+
+                <div class="form-grade">
+                    <div class="campo">
+                        <label for="tipoPessoa">Tipo de pessoa</label>
+                        <select id="tipoPessoa" name="tipoPessoa" required></select>
+                    </div>
+                    <div class="campo">
+                        <label for="documento">Documento (CPF ou CNPJ)</label>
+                        <input type="text" id="documento" name="documento" inputmode="numeric" placeholder="Somente números" required>
+                    </div>
+                    <div class="campo">
+                        <label for="nomeExibicao">Nome de exibição</label>
+                        <input type="text" id="nomeExibicao" name="nomeExibicao" required>
+                    </div>
+                    <div class="campo">
+                        <label for="razaoSocialOuNomeCompleto">Nome completo ou razão social</label>
+                        <input type="text" id="razaoSocialOuNomeCompleto" name="razaoSocialOuNomeCompleto" required>
+                    </div>
+                    <div class="campo">
+                        <label for="telefone">Telefone</label>
+                        <input type="tel" id="telefone" name="telefone" placeholder="(00) 00000-0000" required>
+                    </div>
+                    <div class="campo">
+                        <label for="whatsapp">WhatsApp</label>
+                        <input type="tel" id="whatsapp" name="whatsapp" placeholder="(00) 00000-0000">
+                    </div>
+                    <div class="campo total">
+                        <label for="emailFaturamento">E-mail de faturamento</label>
+                        <input type="email" id="emailFaturamento" name="emailFaturamento">
+                    </div>
+                </div>
+
+                <p class="form-erro mt" id="erro" role="alert"></p>
+                <button class="btn btn-primario" type="submit">Salvar informações</button>
+            </form>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/contratante/perfil.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfil do prestador | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/publico.css">
+</head>
+<body>
+    <header id="cabecalho"></header>
+
+    <div class="perfil-capa"></div>
+
+    <main class="container">
+        <!-- Identificação -->
+        <section class="perfil-topo">
+            <span id="p-foto"></span>
+            <div class="dados">
+                <h1><span id="p-nome">Carregando...</span> <span id="p-verificacao"></span></h1>
+                <p class="texto-suave" id="p-identificacao"></p>
+                <div class="linha mt" style="gap:16px">
+                    <span id="p-avaliacao"></span>
+                    <span class="local"><i data-icone="local" data-tamanho="14"></i><span id="p-local"></span></span>
+                </div>
+            </div>
+        </section>
+
+        <div class="grade grade-detalhe mt-g">
+            <div>
+                <div class="abas" role="tablist">
+                    <button class="aba ativa" data-aba="sobre" role="tab">Sobre</button>
+                    <button class="aba" data-aba="servicos" role="tab">Serviços</button>
+                    <button class="aba" data-aba="portfolio" role="tab">Portfólio</button>
+                    <button class="aba" data-aba="disponibilidade" role="tab">Disponibilidade</button>
+                    <button class="aba" data-aba="avaliacoes" role="tab">Avaliações</button>
+                </div>
+
+                <section class="aba-painel coluna" data-painel="sobre" style="gap:20px">
+                    <div class="cartao">
+                        <h3>Biografia e apresentação</h3>
+                        <p class="texto-suave" id="p-biografia"></p>
+                    </div>
+                    <div class="cartao">
+                        <h3>Categorias e especialidades</h3>
+                        <div class="etiquetas" id="p-categorias"></div>
+                        <div class="etiquetas mt" id="p-especialidades"></div>
+                    </div>
+                    <div class="cartao">
+                        <h3>Certificações e qualificações</h3>
+                        <ul class="coluna" id="p-certificacoes"></ul>
+                    </div>
+                </section>
+
+                <section class="aba-painel oculto" data-painel="servicos">
+                    <div class="lista" id="p-servicos"></div>
+                </section>
+
+                <section class="aba-painel oculto" data-painel="portfolio">
+                    <div class="grade grade-2" id="p-portfolio"></div>
+                </section>
+
+                <section class="aba-painel oculto" data-painel="disponibilidade">
+                    <div class="cartao">
+                        <h3>Disponibilidade para atendimento</h3>
+                        <div id="p-disponibilidade"></div>
+                    </div>
+                </section>
+
+                <section class="aba-painel oculto" data-painel="avaliacoes">
+                    <div class="cartao">
+                        <h3>Comentários de clientes</h3>
+                        <div id="p-comentarios"></div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Lateral: números e contratação -->
+            <aside class="lateral-fixa">
+                <div class="cartao">
+                    <div class="perfil-numeros">
+                        <div><strong id="p-media">–</strong><span>Média</span></div>
+                        <div><strong id="p-total">–</strong><span>Avaliações</span></div>
+                        <div><strong id="p-concluidos">–</strong><span>Concluídos</span></div>
+                    </div>
+                    <a class="btn btn-primario btn-g btn-bloco mt" id="p-solicitar" href="#">Solicitar contratação</a>
+                    <p class="texto-pequeno mt" style="text-align:center" id="p-solicitar-texto">Você descreve a necessidade e o prestador responde.</p>
+                    <p class="texto-pequeno mt" style="text-align:center"><a id="p-denunciar" href="#">Denunciar este perfil</a></p>
+                </div>
+                <div class="cartao">
+                    <h3>Localização aproximada</h3>
+                    <p class="local"><i data-icone="local" data-tamanho="16"></i><span id="p-local-2"></span></p>
+                    <p class="texto-pequeno mt">O endereço completo não é exibido publicamente.</p>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer id="rodape"></footer>
+
+    <script type="module" src="../../js/controllers/publico/prestador.js"></script>
+</body>
+</html>

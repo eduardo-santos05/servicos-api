@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus serviços | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="prestador" data-pagina="servicos">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Meus serviços</h2>
+                    <p>Serviços do seu catálogo e solicitações recebidas, com modalidade, precificação e situação de publicação.</p>
+                </div>
+                <a class="btn btn-primario" href="servico-form.html"><i data-icone="mais" data-tamanho="16"></i> Cadastrar serviço</a>
+            </div>
+
+            <div class="tabela-envolve">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Serviço</th>
+                            <th>Origem</th>
+                            <th>Categoria</th>
+                            <th>Modalidade</th>
+                            <th>Precificação</th>
+                            <th>Publicação</th>
+                            <th><span class="sr">Ações</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="linhas"></tbody>
+                </table>
+            </div>
+            <div id="sem-servicos"></div>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/prestador/servicos.js"></script>
+</body>
+</html>

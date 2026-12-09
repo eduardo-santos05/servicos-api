@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Início | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="contratante" data-pagina="dashboard">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <!-- Boas-vindas -->
+            <section class="boas-vindas entrar">
+                <div>
+                    <h2>Olá, <span id="nome-usuario"></span></h2>
+                    <p>Acompanhe suas solicitações e encontre novos profissionais.</p>
+                </div>
+                <div class="linha">
+                    <a class="btn btn-primario" href="encontrar.html">Pesquisar profissionais</a>
+                    <a class="btn btn-contorno" href="contratacoes.html">Minhas contratações</a>
+                </div>
+            </section>
+
+            <!-- Indicadores -->
+            <section class="grade grade-4" id="indicadores" aria-label="Resumo"></section>
+
+            <div class="grade grade-detalhe mt-g">
+                <section class="cartao">
+                    <div class="cartao-topo">
+                        <h3>Solicitações recentes</h3>
+                        <a href="solicitacoes.html">Ver todas</a>
+                    </div>
+                    <div class="lista" id="recentes"></div>
+                </section>
+
+                <aside class="coluna">
+                    <div class="cartao">
+                        <h3>Atalhos</h3>
+                        <div class="coluna">
+                            <a class="atalho" href="encontrar.html"><span class="indicador-icone"><i data-icone="busca"></i></span><span>Encontrar profissionais<small>Pesquise por serviço ou nome</small></span></a>
+                            <a class="atalho" href="contratacoes.html"><span class="indicador-icone azul"><i data-icone="maleta"></i></span><span>Consultar contratações<small>Serviços aceitos e concluídos</small></span></a>
+                            <a class="atalho" href="avaliacoes.html"><span class="indicador-icone ambar"><i data-icone="estrela"></i></span><span>Avaliar serviços<small>Conte como foi o atendimento</small></span></a>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Profissionais recomendados -->
+            <section class="mt-g">
+                <div class="secao-titulo">
+                    <h2>Profissionais em destaque</h2>
+                    <a href="encontrar.html">Ver todos</a>
+                </div>
+                <div class="grade grade-3" id="recomendados"></div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/contratante/dashboard.js"></script>
+</body>
+</html>

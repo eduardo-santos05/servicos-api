@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disponibilidade | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="prestador" data-pagina="disponibilidade">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Disponibilidade</h2>
+                    <p>Defina os dias e horários em que você atende.</p>
+                </div>
+            </div>
+
+            <form class="grade grade-detalhe" id="form-disponibilidade">
+                <section class="cartao">
+                    <h3>Dias e horários de atendimento</h3>
+                    <div id="dias"></div>
+                </section>
+
+                <aside class="coluna" style="gap:20px">
+                    <section class="cartao">
+                        <h3>Urgências</h3>
+                        <label class="linha entre" style="flex-wrap:nowrap">
+                            <span>Aceito atendimentos de urgência</span>
+                            <span class="interruptor"><input type="checkbox" name="aceitaUrgencia"><i></i></span>
+                        </label>
+                    </section>
+                    <section class="cartao">
+                        <h3>Modalidades de atendimento</h3>
+                        <p class="texto-pequeno" style="margin-bottom:10px">A modalidade é definida em cada serviço. Seus serviços hoje:</p>
+                        <div id="modalidades"></div>
+                    </section>
+                    <button class="btn btn-primario btn-g" type="submit">Atualizar disponibilidade</button>
+                </aside>
+            </form>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/prestador/disponibilidade.js"></script>
+</body>
+</html>

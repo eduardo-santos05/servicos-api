@@ -24,11 +24,14 @@ export async function listar(req, res) {
 }
 
 // GET por id: 200, 404 ou 400
+// Qualquer usuário logado pode consultar, mas a resposta traz somente os dados públicos
+// (sem documento, contato, endereços e dados de pagamento)
 export async function buscarPorId(req, res) {
     try {
         let contratante = await buscarContratantePorId(req.params.id);
+        const ehAdmin = req.usuario.perfis?.includes("admin");
 
-        if (!contratante) {
+        if (!contratante || (!contratante.ativo && !ehAdmin)) {
             return res.status(404).send({ erro: "Contratante não encontrado" });
         }
 

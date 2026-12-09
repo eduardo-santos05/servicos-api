@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Início | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="prestador" data-pagina="dashboard">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <section class="boas-vindas entrar">
+                <div>
+                    <h2>Olá, <span id="nome-usuario"></span></h2>
+                    <p>Veja as novas solicitações e os atendimentos em andamento.</p>
+                </div>
+                <div class="linha">
+                    <a class="btn btn-primario" href="solicitacoes.html">Ver solicitações</a>
+                    <a class="btn btn-contorno" href="servicos.html">Gerenciar serviços</a>
+                </div>
+            </section>
+
+            <div class="aviso alerta oculto" id="aviso-verificacao"><i data-icone="escudo" data-tamanho="18"></i><span>Seu perfil está com a verificação <strong id="status-verificacao"></strong>. Enquanto isso, ele aparece na pesquisa como não verificado e você não pode receber solicitações nem publicar serviços.</span></div>
+
+            <section class="grade grade-4" id="indicadores" aria-label="Resumo"></section>
+
+            <div class="grade grade-detalhe mt-g">
+                <section class="cartao">
+                    <div class="cartao-topo">
+                        <h3>Próximos atendimentos</h3>
+                        <a href="atendimentos.html">Ver todos</a>
+                    </div>
+                    <div class="lista" id="proximos"></div>
+                </section>
+
+                <aside class="cartao">
+                    <h3>Atalhos</h3>
+                    <div class="coluna">
+                        <a class="atalho" href="solicitacoes.html"><span class="indicador-icone ambar"><i data-icone="caixa"></i></span><span>Solicitações recebidas<small>Aceite ou recuse pedidos</small></span></a>
+                        <a class="atalho" href="servicos.html"><span class="indicador-icone"><i data-icone="maleta"></i></span><span>Meus serviços<small>Publicação e disponibilidade</small></span></a>
+                        <a class="atalho" href="perfil.html"><span class="indicador-icone azul"><i data-icone="usuario"></i></span><span>Perfil profissional<small>Biografia, certificações e contato</small></span></a>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/prestador/dashboard.js"></script>
+</body>
+</html>

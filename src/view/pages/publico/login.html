@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/auth.css">
+</head>
+<body class="auth">
+    <aside class="auth-lado">
+        <span id="auth-logo"></span>
+        <div>
+            <h2>Serviços de confiança, do pedido à avaliação.</h2>
+            <p>Uma conta para contratar profissionais ou oferecer os seus serviços.</p>
+        </div>
+        <ul>
+            <li><i data-icone="escudo" data-tamanho="16"></i> Prestadores verificados</li>
+            <li><i data-icone="estrela" data-tamanho="16"></i> Avaliações de clientes reais</li>
+            <li><i data-icone="prancheta" data-tamanho="16"></i> Acompanhamento de cada solicitação</li>
+        </ul>
+    </aside>
+
+    <main class="auth-form">
+        <div class="auth-caixa form-surgir">
+            <h1>Entrar na sua conta</h1>
+            <p>Informe seus dados para acessar o painel.</p>
+
+            <div id="contas-demo"></div>
+
+            <form id="form-login" novalidate>
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <div class="campo-icone">
+                        <i data-icone="email" data-tamanho="18"></i>
+                        <input type="email" id="email" name="email" autocomplete="email" placeholder="voce@email.com" required>
+                    </div>
+                </div>
+                <div class="campo">
+                    <div class="linha entre">
+                        <label for="senha">Senha</label>
+                        <a href="recuperar-senha.html" style="font-size:13px">Esqueci minha senha</a>
+                    </div>
+                    <div class="campo-icone">
+                        <i data-icone="cadeado" data-tamanho="18"></i>
+                        <input type="password" id="senha" name="senha" autocomplete="current-password" placeholder="Sua senha" required>
+                        <button type="button" class="btn btn-fantasma btn-icone btn-olho" data-ver-senha="senha" aria-label="Mostrar ou ocultar a senha"><i data-icone="olho" data-tamanho="18"></i></button>
+                    </div>
+                </div>
+                <p class="form-erro" id="erro" role="alert"></p>
+                <button class="btn btn-primario btn-g btn-bloco" type="submit">Acessar</button>
+            </form>
+
+            <p class="auth-rodape">Ainda não tem conta? <a href="cadastro.html"><strong>Cadastre-se</strong></a></p>
+        </div>
+    </main>
+
+    <script type="module" src="../../js/controllers/publico/login.js"></script>
+</body>
+</html>

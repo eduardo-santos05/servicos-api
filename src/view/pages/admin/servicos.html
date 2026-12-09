@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de serviços | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="admin" data-pagina="servicos">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Gerenciamento de serviços</h2>
+                    <p>Serviços cadastrados, por categoria e situação de publicação.</p>
+                </div>
+                
+            </div>
+
+            <form class="filtros" id="form-filtros">
+                <div class="campo largo">
+                    <label for="texto">Pesquisar</label>
+                    <div class="campo-icone"><i data-icone="busca" data-tamanho="18"></i><input type="search" id="texto" name="texto" placeholder="Título do serviço"></div>
+                </div>
+                <div class="campo">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria" name="categoria"><option value="">Todas</option></select>
+                </div>
+                <div class="campo">
+                    <label for="statusPublicacao">Situação</label>
+                    <select id="statusPublicacao" name="statusPublicacao"></select>
+                </div>
+            </form>
+
+            <div class="tabela-envolve">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Serviço</th>
+                            <th>Categoria</th>
+                            <th>Atendimento</th>
+                            <th>Publicação</th>
+                            <th>Criado em</th>
+                            <th><span class="sr">Ações</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="linhas"></tbody>
+                </table>
+            </div>
+            <div id="sem-resultados"></div>
+
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/admin/servicos.js"></script>
+</body>
+</html>

@@ -3,7 +3,8 @@ import mongoose from "mongoose";
 export default function validarServico(req, res, next) {
     const { prestadorId, descricao, titulo, categoria, modalidadeAtendimento, precificacao } = req.body;
 
-    if (!mongoose.isValidObjectId(prestadorId)) {
+    // O prestador pode omitir o prestadorId ao cadastrar um serviço no próprio catálogo
+    if (prestadorId != null && !mongoose.isValidObjectId(prestadorId)) {
         return res.status(400).send({ erro: "Informe um prestador válido" });
     }
 

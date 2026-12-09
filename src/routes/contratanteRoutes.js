@@ -16,7 +16,7 @@ import { somenteAdmin } from "../middlewares/somenteAdmin.js";
 export function contratanteRoutes(router) {
     router.get("/contratantes/meu-perfil", autenticar, buscarMeuPerfil);
     router.get("/contratantes", autenticar, somenteAdmin, listar);
-    router.get("/contratantes/:id", autenticar, somenteAdmin, buscarPorId);
+    router.get("/contratantes/:id", autenticar, buscarPorId);
     router.post("/contratantes/ativos", autenticar, somenteAdmin, buscarAtivos);
     router.post("/contratantes/filtrar-por-tipo-pessoa", autenticar, somenteAdmin, buscarPorTipoPessoa);
     router.post("/contratantes", autenticar, validarDocumento, criar);

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de prestadores | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="admin" data-pagina="prestadores">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Gerenciamento de prestadores</h2>
+                    <p>Perfis profissionais, análise cadastral e verificação.</p>
+                </div>
+                
+            </div>
+
+            <form class="filtros" id="form-filtros">
+                <div class="campo largo">
+                    <label for="texto">Pesquisar</label>
+                    <div class="campo-icone"><i data-icone="busca" data-tamanho="18"></i><input type="search" id="texto" name="texto" placeholder="Nome ou especialidade"></div>
+                </div>
+                <div class="campo">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria" name="categoria"><option value="">Todas</option></select>
+                </div>
+                <div class="campo">
+                    <label for="tipoPessoa">Tipo de pessoa</label>
+                    <select id="tipoPessoa" name="tipoPessoa"><option value="">Todos</option><option value="PF">Pessoa física</option><option value="PJ">Pessoa jurídica</option></select>
+                </div>
+                <div class="campo">
+                    <label for="statusVerificacao">Verificação</label>
+                    <select id="statusVerificacao" name="statusVerificacao"><option value="">Todos</option></select>
+                </div>
+            </form>
+
+            <div class="tabela-envolve">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Prestador</th>
+                            <th>Categorias</th>
+                            <th>Tipo</th>
+                            <th>Localização</th>
+                            <th>Avaliação</th>
+                            <th>Verificação</th>
+                            <th><span class="sr">Ações</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="linhas"></tbody>
+                </table>
+            </div>
+            <div id="sem-resultados"></div>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/admin/prestadores.js"></script>
+</body>
+</html>

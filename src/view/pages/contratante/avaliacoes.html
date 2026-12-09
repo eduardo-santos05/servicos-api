@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avaliações | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="contratante" data-pagina="avaliacoes">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Avaliações</h2>
+                    <p>Avalie serviços concluídos e consulte o histórico das suas avaliações.</p>
+                </div>
+            </div>
+
+            <section>
+                <h3 style="margin-bottom:12px">Aguardando sua avaliação</h3>
+                <div class="lista" id="pendentes"></div>
+            </section>
+
+            <section class="mt-g">
+                <h3 style="margin-bottom:12px">Avaliações realizadas</h3>
+                <div class="lista" id="realizadas"></div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/contratante/avaliacoes.js"></script>
+</body>
+</html>

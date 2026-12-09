@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar conta | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/auth.css">
+</head>
+<body class="auth">
+    <aside class="auth-lado">
+        <span id="auth-logo"></span>
+        <div>
+            <h2>Serviços de confiança, do pedido à avaliação.</h2>
+            <p>Uma conta para contratar profissionais ou oferecer os seus serviços.</p>
+        </div>
+        <ul>
+            <li><i data-icone="escudo" data-tamanho="16"></i> Prestadores verificados</li>
+            <li><i data-icone="estrela" data-tamanho="16"></i> Avaliações de clientes reais</li>
+            <li><i data-icone="prancheta" data-tamanho="16"></i> Acompanhamento de cada solicitação</li>
+        </ul>
+    </aside>
+
+    <main class="auth-form">
+        <div class="auth-caixa form-surgir">
+            <h1>Criar conta</h1>
+            <p>Leva menos de um minuto. Você completa o perfil em seguida.</p>
+
+            <form id="form-cadastro" novalidate>
+                <div class="campo">
+                    <label for="nome">Nome</label>
+                    <input type="text" id="nome" name="nome" autocomplete="name" placeholder="Seu nome completo" required>
+                </div>
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" autocomplete="email" placeholder="voce@email.com" required>
+                </div>
+                <div class="form-grade">
+                    <div class="campo">
+                        <label for="senha">Senha</label>
+                        <div class="campo-icone">
+                            <input type="password" id="senha" name="senha" autocomplete="new-password" style="padding-left:12px !important" required>
+                            <button type="button" class="btn btn-fantasma btn-icone btn-olho" data-ver-senha="senha" aria-label="Mostrar ou ocultar a senha"><i data-icone="olho" data-tamanho="18"></i></button>
+                        </div>
+                        <small>Mínimo de 8 caracteres.</small>
+                    </div>
+                    <div class="campo">
+                        <label for="confirmacao">Confirmar senha</label>
+                        <input type="password" id="confirmacao" name="confirmacao" autocomplete="new-password" required>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <span class="rotulo-campo">Como você quer usar a plataforma?</span>
+                    <div class="opcoes">
+                        <label class="opcao"><input type="radio" name="perfil" value="contratante" checked><span><i data-icone="busca"></i>Contratante</span></label>
+                        <label class="opcao"><input type="radio" name="perfil" value="prestador"><span><i data-icone="maleta"></i>Prestador</span></label>
+                        <label class="opcao"><input type="radio" name="perfil" value="ambos"><span><i data-icone="usuarios"></i>Ambos</span></label>
+                    </div>
+                </div>
+
+                <label class="marcar">
+                    <input type="checkbox" name="termos" required>
+                    <span>Li e aceito os <a href="#">termos de uso</a> e a <a href="#">política de privacidade</a>.</span>
+                </label>
+
+                <p class="form-erro" id="erro" role="alert"></p>
+                <button class="btn btn-primario btn-g btn-bloco" type="submit">Concluir cadastro</button>
+            </form>
+
+            <p class="auth-rodape">Já tem conta? <a href="login.html"><strong>Entrar</strong></a></p>
+        </div>
+    </main>
+
+    <script type="module" src="../../js/controllers/publico/cadastro.js"></script>
+</body>
+</html>

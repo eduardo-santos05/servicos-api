@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas contratações | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="contratante" data-pagina="contratacoes">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Minhas contratações</h2>
+                    <p>Serviços aceitos pelos prestadores: acompanhe o atendimento.</p>
+                </div>
+                
+            </div>
+
+            <div class="abas" id="filtro-status" role="tablist"></div>
+            <div class="lista" id="lista" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/contratante/contratacoes.js"></script>
+</body>
+</html>

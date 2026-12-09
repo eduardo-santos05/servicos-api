@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de categorias | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+</head>
+<body class="painel" data-area="admin" data-pagina="categorias">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Gerenciamento de categorias</h2>
+                    <p>Categorias disponíveis para prestadores e serviços.</p>
+                </div>
+                <button class="btn btn-primario" id="nova-categoria"><i data-icone="mais" data-tamanho="16"></i> Nova categoria</button>
+            </div>
+
+            <form class="filtros" id="form-filtros">
+                <div class="campo largo">
+                    <label for="texto">Pesquisar</label>
+                    <div class="campo-icone"><i data-icone="busca" data-tamanho="18"></i><input type="search" id="texto" name="texto" placeholder="Nome da categoria"></div>
+                </div>
+            </form>
+
+            <div class="tabela-envolve">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Categoria</th>
+                            <th>Descrição</th>
+                            <th>Situação</th>
+                            <th><span class="sr">Ações</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="linhas"></tbody>
+                </table>
+            </div>
+            <div id="sem-resultados"></div>
+
+        </main>
+    </div>
+
+    <script type="module" src="../../js/controllers/admin/categorias.js"></script>
+</body>
+</html>

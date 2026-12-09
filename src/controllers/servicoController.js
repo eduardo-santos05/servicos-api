@@ -173,7 +173,7 @@ export async function atualizar(req, res) {
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
-        const resultado = await removerServico(req.params.id)
+        const resultado = await removerServico(req.params.id, { peloAdmin: req.remocaoPeloAdmin === true })
 
         if (resultado.inativado) {
             return res.status(200).send({ mensagem: "Serviço inativado com sucesso", servico: resultado.servico })
