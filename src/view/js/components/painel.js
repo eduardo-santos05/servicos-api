@@ -7,6 +7,9 @@ import { autenticar, somenteAdmin, exigirPerfil } from "../middlewares/autentica
 import { encerrarSessao, temPerfil } from "../services/sessaoService.js";
 import { listarNotificacoes } from "../services/extrasService.js";
 import { logo, faixaDemo } from "./cabecalho.js";
+import { toast } from "./toast.js";
+import { iniciarAssistencia } from "./assistencia.js";
+import { abrirAjudaDaTela } from "./ajuda.js";
 
 const MENUS = {
     contratante: {
@@ -95,6 +98,7 @@ export async function iniciarPainel({ area, pagina, titulo, exigePerfil = true }
             ${itemMenu("pages/conta/notificacoes.html", "Notificações", "sino", area === "conta" && pagina === "notificacoes")}
             ${itemMenu("pages/conta/denuncias.html", "Minhas denúncias", "bandeira", area === "conta" && pagina === "denuncias")}
             ${itemMenu("pages/conta/configuracoes.html", "Configurações", "config", area === "conta" && pagina === "configuracoes")}
+            ${itemMenu("pages/publico/ajuda.html", "Central de ajuda", "ajuda", false)}
             ${outras.join("")}
         </nav>
         <div class="sidebar-fim"><a href="#" id="sair">${icone("sair")}<span class="rotulo">Sair</span></a></div>`;
@@ -102,6 +106,7 @@ export async function iniciarPainel({ area, pagina, titulo, exigePerfil = true }
     document.querySelector("#topbar").innerHTML = `
         <button class="btn btn-fantasma btn-icone" id="alternar-sidebar" aria-label="Expandir ou recolher o menu">${icone("menu")}</button>
         <h1>${esc(titulo)}</h1>
+        <button class="btn btn-fantasma btn-icone" id="ajuda-topbar" type="button" aria-label="Ajuda desta tela" title="Ajuda (F1 ou Shift + ?)">${icone("ajuda")}</button>
         <a class="btn btn-fantasma btn-icone sino" id="sino" href="${rota("pages/conta/notificacoes.html")}" aria-label="Notificações">${icone("sino")}</a>
         <a class="topbar-usuario" href="${rota("pages/conta/configuracoes.html")}">${avatar(usuario.nome, usuario.fotoPerfilUrl, "p")}<span>${esc(usuario.nome)}</span></a>`;
 
@@ -136,8 +141,19 @@ export async function iniciarPainel({ area, pagina, titulo, exigePerfil = true }
         }
     }).catch(() => {});
 
+    document.querySelector("#ajuda-topbar").addEventListener("click", () => abrirAjudaDaTela(`${area}/${pagina}`));
+
     faixaDemoNoPainel();
     hidratarIcones();
+    iniciarAssistencia();
+
+    // Aviso deixado pelo login (conta reativada ou exclusão cancelada)
+    const avisoLogin = sessionStorage.getItem("avisoLogin");
+
+    if (avisoLogin) {
+        sessionStorage.removeItem("avisoLogin");
+        toast(avisoLogin, "sucesso");
+    }
 
     return { usuario };
 }

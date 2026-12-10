@@ -229,3 +229,59 @@
   .item-acoes { justify-content: flex-start; }
 }
 .campo select { min-height: 43px; }
+
+/* Campos com máscara (telefone, CPF/CNPJ) */
+.entrada-invalida, .campo input.entrada-invalida { border-color: var(--erro) !important; }
+.campo small.campo-aviso-erro { color: var(--erro); }
+.campo small.campo-aviso-erro:empty { display: none; }
+
+/* Editor da foto de perfil */
+.editor-foto { display: flex; flex-direction: column; gap: 14px; }
+.editor-foto-area { position: relative; width: 100%; max-width: 320px; margin: 0 auto; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--cinza-100); }
+.editor-foto-area canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.editor-foto-area canvas:active { cursor: grabbing; }
+.editor-foto-area::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(10, 31, 60, .45); pointer-events: none; }
+.editor-foto-controles { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.editor-foto-controles input[type=range] { flex: 1; max-width: 180px; accent-color: var(--verde-600); }
+.foto-acoes { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+/* Ajuda e acessibilidade: botões flutuantes, painel, link "pular para o conteúdo" */
+.pular-conteudo { position: fixed; top: 10px; left: 10px; z-index: 200; background: var(--azul-900); color: var(--branco); padding: 10px 16px; border-radius: var(--raio-p); font-weight: bold; transform: translateY(-160%); transition: transform var(--transicao); }
+.pular-conteudo:focus { transform: none; color: var(--branco); }
+main:focus { outline: none; }
+
+.assistencia { position: fixed; right: 20px; bottom: 20px; z-index: 90; display: flex; flex-direction: row; gap: 8px; }
+/* Reserva espaço no fim da página para os botões flutuantes não cobrirem conteúdo, e sobe os avisos */
+body > footer { padding-bottom: 84px; }
+body:not(:has(> footer)) { padding-bottom: 84px; }
+body:has(.sidebar) main, body:has(.sidebar) .conteudo { padding-bottom: 84px; }
+.toasts { bottom: 84px; }
+/* Com uma janela aberta, os botões saem da frente */
+body:has(.modal-fundo) .assistencia { display: none; }
+.assistencia-botao { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--branco); background: var(--azul-800); color: var(--branco); display: grid; place-items: center; cursor: pointer; box-shadow: var(--sombra); transition: transform var(--transicao), background var(--transicao); }
+.assistencia-botao:hover { background: var(--verde-700); transform: translateY(-2px); }
+.assistencia-botao > i, .assistencia-botao svg { display: block; line-height: 0; }
+#botao-ajuda { background: var(--verde-700); }
+#botao-ajuda:hover { background: var(--azul-800); }
+.a11y-contador { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: var(--estrela); color: var(--azul-900); font-size: 11px; font-weight: bold; display: grid; place-items: center; }
+
+.a11y-painel { display: flex; flex-direction: column; gap: 4px; }
+.a11y-texto { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--cinza-200); }
+.a11y-texto output { min-width: 70px; text-align: center; font-weight: bold; }
+.a11y-opcao { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--cinza-200); cursor: pointer; }
+.a11y-opcao small { display: block; font-size: 12px; color: var(--cinza-700); }
+.a11y-painel .texto-pequeno { margin-top: 8px; }
+
+.ajuda-tela { display: flex; flex-direction: column; gap: 14px; }
+.ajuda-passos { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.ajuda-atalhos summary { cursor: pointer; font-weight: bold; color: var(--azul-900); }
+.ajuda-atalhos dl, .ajuda-atalhos-lista { margin: 10px 0 0; display: grid; gap: 8px; }
+.ajuda-atalhos dl div, .ajuda-atalhos-lista div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.ajuda-atalhos dd, .ajuda-atalhos-lista dd { margin: 0; color: var(--cinza-700); text-align: right; }
+kbd { font-family: inherit; font-size: 12px; background: var(--cinza-100); border: 1px solid var(--cinza-300); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .assistencia { right: 12px; bottom: 12px; }
+  .toasts { right: 12px; left: 12px; bottom: 72px; }
+  .assistencia-botao { width: 44px; height: 44px; }
+}

@@ -23,3 +23,9 @@ body.auth { min-height: 100vh; display: grid; grid-template-columns: 1fr 1.1fr; 
   .auth-lado { display: none; }
 }
 body.auth .faixa-demo { position: fixed; top: 0; left: 0; right: 0; z-index: 5; }
+/* Login e cadastro com Google */
+.area-google { display: grid; gap: 16px; margin-bottom: 16px; }
+.area-google[hidden] { display: none; }
+.botao-google { display: flex; justify-content: center; min-height: 44px; }
+.divisor-ou { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--cinza-700); }
+.divisor-ou::before, .divisor-ou::after { content: ""; flex: 1; height: 1px; background: var(--cinza-200, #e2e8f0); }

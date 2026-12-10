@@ -160,3 +160,39 @@ export function requisitosSenha(senha) {
         { texto: "Um número", ok: /\d/.test(senha) }
     ];
 }
+
+/* Confirmação de e-mail: POST /confirmar-email, POST /reenviar-confirmacao */
+export async function confirmarEmail() {
+    if (DEMO) {
+        return true;
+    }
+
+    const token = new URLSearchParams(location.search).get("token");
+
+    if (!token) {
+        throw new Error("Abra esta página pelo link de confirmação recebido por e-mail.");
+    }
+
+    return await contaRepository.confirmarEmail(token);
+}
+
+export async function reenviarConfirmacao(email) {
+    return DEMO ? email : await contaRepository.reenviarConfirmacao(email);
+}
+
+/* Conta do próprio usuário: PUT /usuarios/:id/inativar, POST /usuarios/:id/exclusao */
+export async function inativarMinhaConta(senha) {
+    const usuario = obterUsuario();
+
+    return DEMO
+        ? await alterarDemo(d => { d.usuarios.find(u => u._id === usuario._id).ativo = false; })
+        : await contaRepository.inativarConta(usuario._id, senha);
+}
+
+export async function solicitarExclusaoDaConta(senha) {
+    const usuario = obterUsuario();
+
+    return DEMO
+        ? await alterarDemo(d => { d.usuarios.find(u => u._id === usuario._id).ativo = false; })
+        : await contaRepository.solicitarExclusao(usuario._id, senha);
+}

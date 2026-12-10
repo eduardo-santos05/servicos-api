@@ -52,6 +52,15 @@
                 </section>
 
                 <section class="cartao coluna">
+                    <h3>Acessibilidade</h3>
+                    <p class="texto-suave">Ajuste o tamanho do texto, o contraste, as animações e outros recursos de leitura e navegação.</p>
+                    <div class="linha">
+                        <button class="btn btn-primario" type="button" id="abrir-acessibilidade"><i data-icone="acessibilidade" data-tamanho="16"></i> Opções de acessibilidade</button>
+                        <a class="btn btn-contorno" href="../publico/ajuda.html"><i data-icone="ajuda" data-tamanho="16"></i> Central de ajuda</a>
+                    </div>
+                </section>
+
+                <section class="cartao coluna">
                     <h3>Segurança e sessão</h3>
                     <dl class="resumo">
                         <div><dt>Perfis da conta</dt><dd id="perfis" style="margin:0"></dd></div>
@@ -59,6 +68,20 @@
                         <div><dt>Sessão expira em</dt><dd id="expira" style="margin:0"></dd></div>
                     </dl>
                     <div><button class="btn btn-perigo" id="encerrar"><i data-icone="sair" data-tamanho="16"></i> Encerrar sessão</button></div>
+                </section>
+
+                <section class="cartao coluna">
+                    <h3>Inativar ou excluir a conta</h3>
+                    <div class="coluna" style="gap:6px">
+                        <strong>Inativar conta</strong>
+                        <p class="texto-pequeno">O seu perfil deixa de aparecer na plataforma e a sessão é encerrada. Os seus dados são mantidos: para reativar, basta fazer login novamente.</p>
+                        <div><button class="btn btn-contorno" type="button" id="inativar-conta">Inativar conta</button></div>
+                    </div>
+                    <div class="coluna" style="gap:6px">
+                        <strong>Excluir conta definitivamente</strong>
+                        <p class="texto-pequeno">A conta fica inativa e, depois de <span id="dias-exclusao">30</span> dias, ela e os seus dados são apagados de forma permanente. Para desistir, faça login antes desse prazo.</p>
+                        <div><button class="btn btn-perigo" type="button" id="excluir-conta"><i data-icone="lixeira" data-tamanho="16"></i> Solicitar exclusão definitiva</button></div>
+                    </div>
                 </section>
             </div>
         </main>

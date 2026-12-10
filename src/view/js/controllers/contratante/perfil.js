@@ -1,9 +1,11 @@
 // Tela 13: meu perfil (contratante)  ->  GET /contratantes/meu-perfil, POST /contratantes, PUT /contratantes/:id
 import { rota } from "../../config/api.js";
 import { $, html, avatar, dadosFormulario, preencherFormulario, comBotaoOcupado } from "../../utils/dom.js";
-import { opcoes } from "../../utils/formatar.js";
+import { opcoes, somenteDigitos } from "../../utils/formatar.js";
 import { iniciarPainel } from "../../components/painel.js";
 import { toast } from "../../components/toast.js";
+import { ligarSeletorDeFoto } from "../../components/editorFoto.js";
+import { aplicarMascaras, validarMascaras } from "../../utils/mascaras.js";
 import * as contratanteService from "../../services/contratanteService.js";
 import { temPerfil } from "../../services/sessaoService.js";
 
@@ -25,7 +27,15 @@ function desenharFoto() {
     html($("#foto"), avatar(form.elements.nomeExibicao.value || usuario.nome, form.elements.fotoPerfilUrl.value, "g"));
 }
 
-form.elements.fotoPerfilUrl.addEventListener("change", desenharFoto);
+ligarSeletorDeFoto({
+    campo: form.elements.fotoPerfilUrl,
+    botaoEscolher: $("#escolher-foto"),
+    botaoRemover: $("#remover-foto"),
+    aoMudar: desenharFoto,
+    aoErro: mensagem => toast(mensagem, "erro")
+});
+form.elements.nomeExibicao.addEventListener("input", desenharFoto);
+aplicarMascaras(form);
 desenharFoto();
 
 form.addEventListener("submit", async evento => {
@@ -35,13 +45,20 @@ form.addEventListener("submit", async evento => {
     const erro = $("#erro");
     erro.textContent = "";
 
+    const erroMascara = validarMascaras(form);
+
+    if (erroMascara) {
+        erro.textContent = erroMascara;
+        return;
+    }
+
     const corpo = {
         tipoPessoa: d.tipoPessoa,
-        documento: d.documento,
+        documento: somenteDigitos(d.documento),
         nomeExibicao: d.nomeExibicao,
         razaoSocialOuNomeCompleto: d.razaoSocialOuNomeCompleto,
         fotoPerfilUrl: d.fotoPerfilUrl,
-        contato: { telefone: d.telefone, whatsapp: d.whatsapp, emailFaturamento: d.emailFaturamento }
+        contato: { telefone: somenteDigitos(d.telefone), whatsapp: somenteDigitos(d.whatsapp), emailFaturamento: d.emailFaturamento }
     };
 
     try {

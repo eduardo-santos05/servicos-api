@@ -16,6 +16,7 @@ import {
 
 import { buscarPorPrestadorId, existePorPrestadorId } from "../repositories/servicoRepository.js";
 import { atualizarPorId as atualizarUsuarioPorId } from "../repositories/usuarioRepository.js";
+import { normalizarContato, validarFotoPerfil } from "../utils/validarCampos.js";
 
 export async function listarPrestadores() {
     return await buscarTodos();
@@ -63,6 +64,16 @@ function validarBloqueioMetricas(d) {
     }
 }
 
+function normalizarCamposDeContato(dados) {
+    if (dados.contato !== undefined) {
+        dados.contato = normalizarContato(dados.contato, true);
+    }
+
+    if (dados.fotoPerfilUrl !== undefined) {
+        dados.fotoPerfilUrl = validarFotoPerfil(dados.fotoPerfilUrl);
+    }
+}
+
 function validarTipoEDocumento(dados) {
     if (dados.tipoPessoa === "PF" && dados.documento !== undefined && dados.documento.length !== 11) {
         throw new Error("Pessoa física (PF) deve informar um CPF");
@@ -78,6 +89,7 @@ const camposPermitidos = ["tipoPessoa", "nomeExibicao", "razaoSocialOuNomeComple
 export async function criarPrestador(dados) {
     validarBloqueioMetricas(dados);
     validarTipoEDocumento(dados);
+    normalizarCamposDeContato(dados);
 
     const usuarioId = dados.usuarioId;
 
@@ -110,6 +122,7 @@ export async function criarPrestador(dados) {
 export async function atualizarPrestador(id, usuarioId, dados) {
     validarBloqueioMetricas(dados);
     validarTipoEDocumento(dados);
+    normalizarCamposDeContato(dados);
 
     const atualizacao = {};
 

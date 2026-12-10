@@ -1,4 +1,5 @@
-// Tela 32: configurações da conta  ->  PUT /usuarios/:id (nome e e-mail), PUT /usuarios/:id/senha
+// Tela 32: configurações da conta  ->  PUT /usuarios/:id (nome e e-mail), PUT /usuarios/:id/senha,
+// PUT /usuarios/:id/inativar e POST /usuarios/:id/exclusao
 import { rota } from "../../config/api.js";
 import { $, $$, dadosFormulario, comBotaoOcupado } from "../../utils/dom.js";
 import { icone } from "../../utils/icones.js";
@@ -7,9 +8,14 @@ import { iniciarPainel } from "../../components/painel.js";
 import { toast } from "../../components/toast.js";
 import { atualizarMinhaConta } from "../../services/usuarioService.js";
 import { encerrarSessao, obterToken } from "../../services/sessaoService.js";
-import { alterarSenha, requisitosSenha } from "../../services/extrasService.js";
+import { alterarSenha, requisitosSenha, inativarMinhaConta, solicitarExclusaoDaConta } from "../../services/extrasService.js";
+import { abrirModal } from "../../components/modal.js";
+import { abrirPainelAcessibilidade } from "../../components/acessibilidade.js";
 
 const { usuario } = await iniciarPainel({ area: "conta", pagina: "configuracoes", titulo: "Configurações" });
+
+/* Acessibilidade */
+$("#abrir-acessibilidade").addEventListener("click", abrirPainelAcessibilidade);
 
 /* Dados da conta */
 const formConta = $("#form-conta");
@@ -97,3 +103,57 @@ $("#encerrar").addEventListener("click", () => {
     encerrarSessao();
     location.href = rota("pages/publico/login.html");
 });
+
+/* Inativação e exclusão definitiva da conta (confirmadas com a senha) */
+function pedirSenhaEConfirmar({ titulo, mensagem, textoConfirmar, acao }) {
+    abrirModal({
+        titulo,
+        conteudo: `
+            <p class="texto-suave" style="margin-bottom:14px">${mensagem}</p>
+            <div class="campo">
+                <label for="senha-confirmacao">Digite a sua senha para confirmar</label>
+                <input type="password" id="senha-confirmacao" autocomplete="current-password">
+            </div>
+            <p class="form-erro" id="erro-confirmacao" role="alert"></p>`,
+        acoes: [
+            { texto: "Voltar" },
+            {
+                texto: textoConfirmar,
+                classe: "btn-perigo",
+                aoClicar: async (fundo, botao) => {
+                    const senha = fundo.querySelector("#senha-confirmacao").value;
+                    const erro = fundo.querySelector("#erro-confirmacao");
+
+                    if (!senha) {
+                        erro.textContent = "Informe a sua senha.";
+                        return false;
+                    }
+
+                    try {
+                        const resposta = await comBotaoOcupado(botao, () => acao(senha));
+                        sessionStorage.setItem("avisoSaida", resposta?.mensagem ?? "Pronto.");
+                        encerrarSessao();
+                        location.href = rota("pages/publico/login.html");
+                    } catch (falha) {
+                        erro.textContent = falha.message;
+                        return false;
+                    }
+                }
+            }
+        ]
+    });
+}
+
+$("#inativar-conta").addEventListener("click", () => pedirSenhaEConfirmar({
+    titulo: "Inativar conta",
+    mensagem: "O seu perfil deixa de aparecer na plataforma e você sai da conta agora. Para reativar, basta fazer login de novo.",
+    textoConfirmar: "Inativar conta",
+    acao: inativarMinhaConta
+}));
+
+$("#excluir-conta").addEventListener("click", () => pedirSenhaEConfirmar({
+    titulo: "Excluir conta definitivamente",
+    mensagem: "A conta fica inativa agora e será apagada de forma permanente em 30 dias, com todos os seus dados. Fazer login antes disso cancela a exclusão.",
+    textoConfirmar: "Solicitar exclusão",
+    acao: solicitarExclusaoDaConta
+}));

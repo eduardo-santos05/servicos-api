@@ -29,9 +29,14 @@
             <form class="cartao" id="form-perfil" novalidate>
                 <div class="perfil-foto">
                     <span id="foto"></span>
-                    <div class="campo" style="flex:1">
-                        <label for="fotoPerfilUrl">Foto de perfil (endereço da imagem)</label>
-                        <input type="url" id="fotoPerfilUrl" name="fotoPerfilUrl" placeholder="https://...">
+                    <div class="foto-acoes">
+                        <span class="rotulo-campo">Foto de perfil</span>
+                        <input type="hidden" id="fotoPerfilUrl" name="fotoPerfilUrl">
+                        <div class="linha">
+                            <button type="button" class="btn btn-contorno btn-p" id="escolher-foto"><i data-icone="imagem" data-tamanho="16"></i> Escolher do dispositivo</button>
+                            <button type="button" class="btn btn-fantasma btn-p oculto" id="remover-foto">Remover foto</button>
+                        </div>
+                        <small class="texto-pequeno">Use uma foto da galeria ou da câmera. Você pode girar, dar zoom e enquadrar antes de salvar.</small>
                     </div>
                 </div>
 
@@ -42,7 +47,7 @@
                     </div>
                     <div class="campo">
                         <label for="documento">Documento (CPF ou CNPJ)</label>
-                        <input type="text" id="documento" name="documento" inputmode="numeric" placeholder="Somente números" required>
+                        <input type="text" id="documento" name="documento" data-mascara="documento" placeholder="Somente números: CPF (11) ou CNPJ (14)" required>
                     </div>
                     <div class="campo">
                         <label for="nomeExibicao">Nome de exibição</label>
@@ -54,11 +59,11 @@
                     </div>
                     <div class="campo">
                         <label for="telefone">Telefone</label>
-                        <input type="tel" id="telefone" name="telefone" placeholder="(00) 00000-0000" required>
+                        <input type="tel" id="telefone" name="telefone" data-mascara="telefone" placeholder="DDD + número, só números" required>
                     </div>
                     <div class="campo">
                         <label for="whatsapp">WhatsApp</label>
-                        <input type="tel" id="whatsapp" name="whatsapp" placeholder="(00) 00000-0000">
+                        <input type="tel" id="whatsapp" name="whatsapp" data-mascara="telefone" placeholder="DDD + número, só números">
                     </div>
                     <div class="campo total">
                         <label for="emailFaturamento">E-mail de faturamento</label>

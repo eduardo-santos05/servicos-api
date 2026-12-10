@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Central de ajuda | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/publico.css">
+    <link rel="stylesheet" href="../../css/pages/ajuda.css">
+</head>
+<body>
+    <header id="cabecalho"></header>
+
+    <section class="topo-pagina">
+        <div class="container">
+            <h1>Central de ajuda</h1>
+            <p>Respostas para as dúvidas mais comuns e recursos de acessibilidade da plataforma.</p>
+        </div>
+    </section>
+
+    <main class="container mt-g">
+        <div class="grade grade-lateral ajuda-grade">
+            <aside class="coluna">
+                <section class="cartao coluna">
+                    <h3>Acessibilidade</h3>
+                    <p class="texto-suave">Aumente o texto, ative alto contraste, reduza animações e mais.</p>
+                    <div><button class="btn btn-primario" type="button" id="abrir-acessibilidade"><i data-icone="acessibilidade" data-tamanho="16"></i> Opções de acessibilidade</button></div>
+                </section>
+                <section class="cartao coluna">
+                    <h3>Atalhos de teclado</h3>
+                    <dl class="ajuda-atalhos-lista" id="atalhos"></dl>
+                </section>
+                <section class="cartao coluna">
+                    <h3>Fale conosco</h3>
+                    <ul class="coluna" id="contato" style="gap:6px"></ul>
+                </section>
+            </aside>
+
+            <section class="coluna" aria-labelledby="titulo-perguntas">
+                <h2 id="titulo-perguntas">Perguntas frequentes</h2>
+                <form class="coluna" id="form-ajuda" role="search">
+                    <div class="campo">
+                        <label for="busca-ajuda">Buscar na ajuda</label>
+                        <input type="search" id="busca-ajuda" name="busca" placeholder="Ex.: senha, avaliação, verificado">
+                    </div>
+                    <div class="linha ajuda-temas" role="group" aria-label="Filtrar por tema" id="temas"></div>
+                </form>
+                <p class="texto-pequeno" id="resultado-ajuda" role="status" aria-live="polite"></p>
+                <div class="coluna ajuda-perguntas" id="perguntas"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer id="rodape"></footer>
+
+    <script type="module" src="../../js/controllers/publico/ajuda.js"></script>
+</body>
+</html>

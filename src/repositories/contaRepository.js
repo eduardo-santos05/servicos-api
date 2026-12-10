@@ -1,5 +1,10 @@
 import Usuario from "../models/Usuario.js";
 import RecuperacaoSenha from "../models/RecuperacaoSenha.js";
+import ConfirmacaoEmail from "../models/ConfirmacaoEmail.js";
+import Prestador from "../models/Prestador.js";
+import Contratante from "../models/Contratante.js";
+import Servico from "../models/Servico.js";
+import Notificacao from "../models/Notificacao.js";
 
 // Repository: a ÚNICA camada que usa o Model (fala com o banco)
 
@@ -26,4 +31,47 @@ export async function usarRecuperacao(tokenHash) {
         { $set: { usadoEm: new Date() } },
         { new: true }
     );
+}
+
+/* Confirmação de e-mail */
+export async function salvarConfirmacaoEmail(dados) {
+    return await ConfirmacaoEmail.create(dados);
+}
+
+export async function removerConfirmacoesDoUsuario(usuarioId) {
+    return await ConfirmacaoEmail.deleteMany({ usuarioId });
+}
+
+// Remove o pedido na mesma operação, para o token valer uma única vez
+export async function usarConfirmacaoEmail(tokenHash) {
+    return await ConfirmacaoEmail.findOneAndDelete({ tokenHash, expiraEm: { $gt: new Date() } });
+}
+
+/* Exclusão definitiva */
+export async function buscarContasComExclusaoVencida(data = new Date()) {
+    return await Usuario.find({ exclusaoAgendadaPara: { $ne: null, $lte: data } });
+}
+
+// Apaga a conta e os dados ligados a ela. Os serviços ficam no histórico da outra parte,
+// mas são desativados para não aparecerem mais nas listagens.
+export async function excluirContaDefinitivamente(usuario) {
+    const prestador = await Prestador.findOne({ usuarioId: usuario._id }).select("_id");
+    const contratante = await Contratante.findOne({ usuarioId: usuario._id }).select("_id");
+
+    const filtrosServico = [];
+    if (prestador) filtrosServico.push({ prestadorId: prestador._id });
+    if (contratante) filtrosServico.push({ contratanteId: contratante._id });
+
+    if (filtrosServico.length) {
+        await Servico.updateMany({ $or: filtrosServico }, { $set: { ativo: false } });
+    }
+
+    if (prestador) await Prestador.deleteOne({ _id: prestador._id });
+    if (contratante) await Contratante.deleteOne({ _id: contratante._id });
+
+    await Notificacao.deleteMany({ usuarioId: usuario._id });
+    await RecuperacaoSenha.deleteMany({ usuarioId: usuario._id });
+    await ConfirmacaoEmail.deleteMany({ usuarioId: usuario._id });
+
+    return await Usuario.deleteOne({ _id: usuario._id });
 }

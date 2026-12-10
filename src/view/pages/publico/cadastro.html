@@ -29,6 +29,11 @@
             <h1>Criar conta</h1>
             <p>Leva menos de um minuto. Você completa o perfil em seguida.</p>
 
+            <div id="area-google" class="area-google" hidden>
+                <div class="botao-google"></div>
+                <div class="divisor-ou"><span>ou com seu e-mail</span></div>
+            </div>
+
             <form id="form-cadastro" novalidate>
                 <div class="campo">
                     <label for="nome">Nome</label>
@@ -49,7 +54,10 @@
                     </div>
                     <div class="campo">
                         <label for="confirmacao">Confirmar senha</label>
-                        <input type="password" id="confirmacao" name="confirmacao" autocomplete="new-password" required>
+                        <div class="campo-icone">
+                            <input type="password" id="confirmacao" name="confirmacao" autocomplete="new-password" style="padding-left:12px !important" required>
+                            <button type="button" class="btn btn-fantasma btn-icone btn-olho" data-ver-senha="confirmacao" aria-label="Mostrar ou ocultar a senha"><i data-icone="olho" data-tamanho="18"></i></button>
+                        </div>
                     </div>
                 </div>
 

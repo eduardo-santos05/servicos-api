@@ -21,6 +21,13 @@ const usuarioSchema = new mongoose.Schema({
         select: false
     },
 
+    // Identificador da conta Google vinculada (login com Google)
+    googleId: {
+        type: String,
+        default: null,
+        index: { unique: true, partialFilterExpression: { googleId: { $type: "string" } } }
+    },
+
     perfis: {
         type: [{
             type: String,
@@ -50,6 +57,32 @@ const usuarioSchema = new mongoose.Schema({
     ativo: {
         type: Boolean,
         default: true
+    },
+
+    // Contas criadas antes da confirmação de e-mail existir são tratadas como confirmadas;
+    // o cadastro grava false explicitamente até o usuário abrir o link recebido.
+    emailConfirmado: {
+        type: Boolean,
+        default: true
+    },
+
+    // Quem inativou a conta: o próprio usuário (pode reativar fazendo login) ou um administrador
+    inativadoPor: {
+        type: String,
+        enum: ['usuario', 'admin', null],
+        default: null
+    },
+
+    inativadoEm: {
+        type: Date,
+        default: null
+    },
+
+    // Exclusão definitiva solicitada pelo usuário: a conta é apagada depois desta data
+    exclusaoAgendadaPara: {
+        type: Date,
+        default: null,
+        index: true
     }
 }, {
     timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' },

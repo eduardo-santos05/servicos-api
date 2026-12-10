@@ -3,7 +3,12 @@ import {
     redefinirSenha,
     alterarSenha,
     buscarUsuariosInativos,
-    alterarSituacaoUsuario
+    alterarSituacaoUsuario,
+    confirmarEmail,
+    reenviarConfirmacaoEmail,
+    inativarPropriaConta,
+    solicitarExclusaoDaConta,
+    DIAS_PARA_EXCLUSAO
 } from "../services/contaService.js";
 import { formatarUsuarioDetalhado } from "../utils/formatarRespostas.js";
 
@@ -73,6 +78,66 @@ export async function atualizarSituacao(req, res) {
         }
 
         res.send({ mensagem: usuario.ativo ? "Usuário ativado" : "Usuário desativado", ativo: usuario.ativo });
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+
+// POST /confirmar-email: 200 ou 400
+export async function confirmar(req, res) {
+    try {
+        await confirmarEmail(req.body.token);
+        res.send({ mensagem: "E-mail confirmado. Você já pode entrar." });
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+// POST /reenviar-confirmacao: 200 ou 400
+export async function reenviarConfirmacao(req, res) {
+    try {
+        await reenviarConfirmacaoEmail(req.body.email);
+        res.send({ mensagem: "Se houver uma conta aguardando confirmação para este e-mail, um novo link foi enviado" });
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+// PUT /usuarios/:id/inativar: 200, 403, 404 ou 400
+export async function inativarConta(req, res) {
+    try {
+        if (req.params.id !== req.usuario.id) {
+            return res.status(403).send({ erro: "Você não pode inativar outra conta" });
+        }
+
+        if (!await inativarPropriaConta(req.params.id, req.body.senha)) {
+            return res.status(404).send({ erro: "Usuário não encontrado" });
+        }
+
+        res.send({ mensagem: "Conta inativada. Para reativá-la, basta fazer login novamente." });
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+// POST /usuarios/:id/exclusao: 200, 403, 404 ou 400
+export async function solicitarExclusao(req, res) {
+    try {
+        if (req.params.id !== req.usuario.id) {
+            return res.status(403).send({ erro: "Você não pode excluir outra conta" });
+        }
+
+        const usuario = await solicitarExclusaoDaConta(req.params.id, req.body.senha);
+
+        if (!usuario) {
+            return res.status(404).send({ erro: "Usuário não encontrado" });
+        }
+
+        res.send({
+            mensagem: `Exclusão agendada. A conta será apagada definitivamente em ${DIAS_PARA_EXCLUSAO} dias. Faça login antes disso para cancelar.`,
+            exclusaoAgendadaPara: usuario.exclusaoAgendadaPara
+        });
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }

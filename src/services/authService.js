@@ -1,6 +1,17 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { buscarPorEmail, buscarPorEmailComSenha, salvar } from "../repositories/usuarioRepository.js";
+import crypto from "crypto";
+import { buscarPorEmail, buscarPorEmailComSenha, salvar, atualizarPorId } from "../repositories/usuarioRepository.js";
+import { enviarConfirmacaoEmail } from "./contaService.js";
+
+// Erro com status HTTP e código para o front end decidir o que mostrar
+export class ErroDeAcesso extends Error {
+    constructor(mensagem, status, codigo) {
+        super(mensagem);
+        this.status = status;
+        this.codigo = codigo;
+    }
+}
 
 export async function cadastrarUsuario(dados) {
 
@@ -24,7 +35,12 @@ export async function cadastrarUsuario(dados) {
         
     const senhaHash = await bcrypt.hash(dados.senha, 10);
 
-    return await salvar({ nome: dados.nome.trim(), email, senhaHash });
+    // A conta só permite login depois que o e-mail for confirmado pelo link enviado
+    const usuario = await salvar({ nome: dados.nome.trim(), email, senhaHash, emailConfirmado: false });
+
+    await enviarConfirmacaoEmail(usuario);
+
+    return usuario;
 }
 
 export async function fazerLogin(email, senha) {
@@ -36,9 +52,9 @@ export async function fazerLogin(email, senha) {
         throw new Error("JWT_SECRET não está configurado");
     }
 
-    const usuario = await buscarPorEmailComSenha(email);
+    let usuario = await buscarPorEmailComSenha(email);
 
-    if (!usuario || !usuario.ativo) {
+    if (!usuario) {
         return null;
     }
 
@@ -46,11 +62,104 @@ export async function fazerLogin(email, senha) {
         return null;
     }
 
-    const token = jwt.sign(
+    // Inativada por um administrador: continua bloqueada
+    if (!usuario.ativo && usuario.inativadoPor !== "usuario") {
+        return null;
+    }
+
+    if (usuario.emailConfirmado === false) {
+        throw new ErroDeAcesso("Confirme o seu e-mail para entrar. Enviamos um link para a sua caixa de entrada.", 403, "email_nao_confirmado");
+    }
+
+    // Inativada pelo próprio usuário (ou com exclusão agendada): o login reativa a conta e cancela a exclusão
+    let aviso = null;
+
+    if (!usuario.ativo || usuario.exclusaoAgendadaPara) {
+        aviso = usuario.exclusaoAgendadaPara
+            ? "A exclusão da sua conta foi cancelada e ela está ativa novamente."
+            : "A sua conta foi reativada.";
+
+        await atualizarPorId(usuario._id, { $set: { ativo: true, inativadoPor: null, inativadoEm: null, exclusaoAgendadaPara: null } });
+        usuario = await buscarPorEmailComSenha(email);
+    }
+
+    return { usuario: usuario.toJSON(), token: gerarToken(usuario), aviso };
+}
+
+function gerarToken(usuario) {
+    return jwt.sign(
         { id: usuario._id.toString(), nome: usuario.nome, email: usuario.email, perfis: usuario.perfis ?? [] },
         process.env.JWT_SECRET,
         { algorithm: "HS256", expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
     );
-    
-    return { usuario: usuario.toJSON(), token };
+}
+
+// Confere com o Google se o token recebido do botão "Continuar com Google" é válido e foi emitido para este site
+async function validarTokenGoogle(credencial) {
+    const clienteId = process.env.GOOGLE_CLIENT_ID;
+
+    if (!clienteId) {
+        throw new ErroDeAcesso("O login com Google não está configurado", 503, "google_desativado");
+    }
+
+    const resposta = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credencial)}`);
+    const dados = await resposta.json().catch(() => null);
+
+    const emissorValido = dados?.iss === "accounts.google.com" || dados?.iss === "https://accounts.google.com";
+
+    if (!resposta.ok || !dados || dados.aud !== clienteId || !emissorValido || Number(dados.exp) * 1000 < Date.now()) {
+        throw new ErroDeAcesso("Não foi possível confirmar a sua conta Google. Tente novamente.", 401, "google_invalido");
+    }
+
+    if (dados.email_verified !== true && dados.email_verified !== "true") {
+        throw new ErroDeAcesso("O e-mail da sua conta Google não está verificado.", 401, "google_invalido");
+    }
+
+    return { googleId: dados.sub, email: dados.email.toLowerCase(), nome: dados.name || dados.email.split("@")[0] };
+}
+
+// Login e cadastro com Google: cria a conta na primeira vez ou vincula a uma conta existente com o mesmo e-mail
+export async function entrarComGoogle(credencial) {
+    if (typeof credencial !== "string" || !credencial) {
+        throw new ErroDeAcesso("Credencial do Google ausente", 400, "google_invalido");
+    }
+
+    if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET não está configurado");
+    }
+
+    const google = await validarTokenGoogle(credencial);
+    let usuario = await buscarPorEmailComSenha(google.email);
+    let novo = false;
+    let aviso = null;
+
+    if (!usuario) {
+        // Senha aleatória: a conta entra pelo Google e pode definir uma senha em "Esqueci minha senha"
+        const senhaHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
+        await salvar({ nome: google.nome, email: google.email, senhaHash, googleId: google.googleId, emailConfirmado: true });
+        novo = true;
+    } else {
+        if (!usuario.ativo && usuario.inativadoPor !== "usuario") {
+            throw new ErroDeAcesso("Esta conta está inativa. Fale com o suporte.", 403, "conta_inativa");
+        }
+
+        if (usuario.googleId && usuario.googleId !== google.googleId) {
+            throw new ErroDeAcesso("Este e-mail já está vinculado a outra conta Google.", 409, "google_conflito");
+        }
+
+        const alteracoes = { googleId: google.googleId, emailConfirmado: true };
+
+        if (!usuario.ativo || usuario.exclusaoAgendadaPara) {
+            aviso = usuario.exclusaoAgendadaPara
+                ? "A exclusão da sua conta foi cancelada e ela está ativa novamente."
+                : "A sua conta foi reativada.";
+            Object.assign(alteracoes, { ativo: true, inativadoPor: null, inativadoEm: null, exclusaoAgendadaPara: null });
+        }
+
+        await atualizarPorId(usuario._id, { $set: alteracoes });
+    }
+
+    usuario = await buscarPorEmailComSenha(google.email);
+
+    return { usuario: usuario.toJSON(), token: gerarToken(usuario), aviso, novo };
 }

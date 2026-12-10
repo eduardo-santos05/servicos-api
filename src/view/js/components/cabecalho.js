@@ -1,6 +1,7 @@
 // Cabeçalho e rodapé das páginas públicas
 import { CONFIG, rota } from "../config/api.js";
 import { icone, hidratarIcones } from "../utils/icones.js";
+import { iniciarAssistencia } from "./assistencia.js";
 import { obterToken, obterUsuario, areaInicial } from "../services/sessaoService.js";
 
 export function logo() {
@@ -31,6 +32,7 @@ export function montarCabecalho({ claro = false } = {}) {
                 ${link("index.html#categorias", "Categorias")}
                 ${link("index.html#como-funciona", "Como funciona")}
                 ${link("index.html#profissionais", "Seja um prestador")}
+                ${link("pages/publico/ajuda.html", "Ajuda")}
             </nav>
             <div class="cabecalho-acoes">
                 ${logado
@@ -47,6 +49,7 @@ export function montarCabecalho({ claro = false } = {}) {
 
     montarRodape();
     hidratarIcones();
+    iniciarAssistencia();
 }
 
 function montarRodape() {
@@ -69,6 +72,7 @@ function montarRodape() {
                     <ul>
                         <li><a href="${rota("index.html#como-funciona")}">Como funciona</a></li>
                         <li><a href="${rota("index.html#categorias")}">Categorias</a></li>
+                        <li><a href="${rota("pages/publico/ajuda.html")}">Central de ajuda</a></li>
                         <li><a href="#">Termos de uso</a></li>
                         <li><a href="#">Política de privacidade</a></li>
                     </ul>

@@ -74,3 +74,33 @@ svg { flex-shrink: 0; }
 .mt { margin-top: 16px; }
 .mt-g { margin-top: 28px; }
 .sobrescrito { font-size: 12px; font-weight: bold; letter-spacing: .12em; text-transform: uppercase; color: var(--verde-600); }
+
+/* Acessibilidade: classes aplicadas no <html> pelas preferências do usuário (services/acessibilidadeService.js) */
+html.a11y-texto-ampliado body { zoom: var(--escala-texto, 1); }
+
+html.a11y-contraste {
+  --azul-900: #000000; --azul-800: #000000; --azul-700: #00264d; --azul-500: #003a75;
+  --verde-700: #004d4a; --verde-600: #005c58; --verde-500: #006b66;
+  --cinza-900: #000000; --cinza-700: #1a1a1a; --cinza-500: #333333; --cinza-300: #000000; --cinza-200: #555555; --cinza-100: #ffffff;
+  --erro: #8b0000; --sucesso: #0b5530; --alerta: #6b4200;
+}
+html.a11y-contraste body { background: #ffffff; }
+html.a11y-contraste .cartao, html.a11y-contraste .btn-contorno, html.a11y-contraste input, html.a11y-contraste select, html.a11y-contraste textarea { border: 2px solid #000 !important; }
+html.a11y-contraste img { filter: contrast(1.15); }
+
+html.a11y-sublinharLinks a:not(.btn):not(.logo) { text-decoration: underline !important; text-underline-offset: 3px; text-decoration-thickness: 2px; }
+html.a11y-sublinharLinks .btn { text-decoration: underline; text-underline-offset: 3px; }
+
+html.a11y-espacamento body { line-height: 1.9 !important; letter-spacing: .06em !important; word-spacing: .16em !important; }
+html.a11y-espacamento p { margin-bottom: .4em; }
+
+html.a11y-fonteLegivel { --fonte: Verdana, Tahoma, "Trebuchet MS", sans-serif; }
+
+html.a11y-reduzirMovimento *, html.a11y-reduzirMovimento *::before, html.a11y-reduzirMovimento *::after {
+  animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important; scroll-behavior: auto !important;
+}
+
+html.a11y-focoReforcado :focus-visible { outline: 4px solid #f2a900 !important; outline-offset: 3px !important; box-shadow: 0 0 0 7px #000 !important; }
+
+html.a11y-escalaCinza { filter: grayscale(1); }

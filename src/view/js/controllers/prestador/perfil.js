@@ -1,11 +1,13 @@
 // Tela 22: meu perfil profissional  ->  GET /prestadores/meu-perfil, POST /prestadores, PUT /prestadores/:id
 import { rota } from "../../config/api.js";
 import { $, html, avatar, dadosFormulario, preencherFormulario, comBotaoOcupado } from "../../utils/dom.js";
-import { esc, opcoes, etiquetaStatus } from "../../utils/formatar.js";
+import { esc, opcoes, etiquetaStatus, somenteDigitos } from "../../utils/formatar.js";
 import { iniciarPainel } from "../../components/painel.js";
 import { estrelas } from "../../components/estrelas.js";
 import { urlPerfilPrestador } from "../../components/cardPrestador.js";
 import { toast } from "../../components/toast.js";
+import { ligarSeletorDeFoto } from "../../components/editorFoto.js";
+import { aplicarMascaras, validarMascaras } from "../../utils/mascaras.js";
 import * as prestadorService from "../../services/prestadorService.js";
 
 const { usuario } = await iniciarPainel({ area: "prestador", pagina: "perfil", titulo: "Perfil profissional", exigePerfil: false });
@@ -72,7 +74,15 @@ $("#nova-certificacao").addEventListener("click", () => {
     desenharCertificacoes();
 });
 
-form.elements.fotoPerfilUrl.addEventListener("change", desenharFoto);
+ligarSeletorDeFoto({
+    campo: form.elements.fotoPerfilUrl,
+    botaoEscolher: $("#escolher-foto"),
+    botaoRemover: $("#remover-foto"),
+    aoMudar: desenharFoto,
+    aoErro: mensagem => toast(mensagem, "erro")
+});
+form.elements.nomeExibicao.addEventListener("input", desenharFoto);
+aplicarMascaras(form);
 desenharFoto();
 desenharCertificacoes();
 
@@ -85,14 +95,21 @@ form.addEventListener("submit", async evento => {
     const erro = $("#erro");
     erro.textContent = "";
 
+    const erroMascara = validarMascaras(form);
+
+    if (erroMascara) {
+        erro.textContent = erroMascara;
+        return;
+    }
+
     const corpo = {
         tipoPessoa: d.tipoPessoa,
-        documento: d.documento,
+        documento: somenteDigitos(d.documento),
         nomeExibicao: d.nomeExibicao,
         razaoSocialOuNomeCompleto: d.razaoSocialOuNomeCompleto,
         biografia: d.biografia,
         fotoPerfilUrl: d.fotoPerfilUrl,
-        contato: { telefone: d.telefone, whatsapp: d.whatsapp, emailComercial: d.emailComercial },
+        contato: { telefone: somenteDigitos(d.telefone), whatsapp: somenteDigitos(d.whatsapp), emailComercial: d.emailComercial },
         endereco: { cep: d.cep, logradouro: d.logradouro, numero: d.numero, bairro: d.bairro, cidade: d.cidade, estado: d.estado.toUpperCase() },
         // Mantém o id das categorias já vinculadas
         categorias: separar(d.categorias).map(nome => (perfil?.categorias ?? []).find(c => c.nome === nome) ?? { nome }),

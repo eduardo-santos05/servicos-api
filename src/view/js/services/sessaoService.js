@@ -26,10 +26,31 @@ export function encerrarSessao() {
 }
 
 export async function entrar(email, senha) {
-    const { usuario, token } = await authRepository.login(email, senha);
+    return guardarSessao(await authRepository.login(email, senha));
+}
 
+// Login ou cadastro com a conta Google; devolve também se a conta acabou de ser criada
+export async function entrarComGoogle(credencial) {
+    const resposta = await authRepository.loginGoogle(credencial);
+    return { usuario: guardarSessao(resposta), novo: Boolean(resposta.novo) };
+}
+
+export async function obterClienteGoogle() {
+    try {
+        return (await authRepository.configGoogle())?.clienteId ?? null;
+    } catch {
+        return null;
+    }
+}
+
+function guardarSessao({ usuario, token, aviso }) {
     localStorage.setItem(CONFIG.CHAVE_TOKEN, token);
     salvarUsuario(usuario);
+
+    // Aviso de conta reativada ou exclusão cancelada, exibido na próxima tela
+    if (aviso) {
+        sessionStorage.setItem("avisoLogin", aviso);
+    }
 
     return usuario;
 }

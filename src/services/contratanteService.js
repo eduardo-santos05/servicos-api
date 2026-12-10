@@ -10,6 +10,7 @@ import {
 } from "../repositories/contratanteRepository.js";
 import { existePorContratanteId } from "../repositories/servicoRepository.js";
 import { atualizarPorId as atualizarUsuarioPorId } from "../repositories/usuarioRepository.js";
+import { normalizarContato, validarFotoPerfil } from "../utils/validarCampos.js";
 
 function validarTipoEDocumento(dados) {
     if (dados.tipoPessoa === "PF" && dados.documento !== undefined && dados.documento.length !== 11) {
@@ -42,6 +43,14 @@ function filtrarCampos(dados) {
             filtrado[campo] = dados[campo];
         }
     });
+
+    if (filtrado.contato !== undefined) {
+        filtrado.contato = normalizarContato(filtrado.contato, true);
+    }
+
+    if (filtrado.fotoPerfilUrl !== undefined) {
+        filtrado.fotoPerfilUrl = validarFotoPerfil(filtrado.fotoPerfilUrl);
+    }
 
     return filtrado;
 }

@@ -17,7 +17,8 @@ let router = express();
 
 router.disable("x-powered-by");
 
-router.use(express.json());
+// Limite maior para aceitar a foto de perfil enviada pelo dispositivo (imagem em base64)
+router.use(express.json({ limit: "1mb" }));
 
 router.use((req, res, next) => {
     req.body ??= {};

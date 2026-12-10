@@ -2,9 +2,10 @@
 import { CONFIG, rota } from "../config/api.js";
 
 export class ErroApi extends Error {
-    constructor(mensagem, status) {
+    constructor(mensagem, status, codigo) {
         super(mensagem);
         this.status = status;
+        this.codigo = codigo;
     }
 }
 
@@ -16,13 +17,13 @@ function tratarResposta(status, corpo, caminho) {
     // A API responde erros com a chave "erro" (controllers) ou "error" (middlewares de validação)
     const mensagem = corpo?.erro ?? corpo?.error ?? "Não foi possível concluir a operação";
 
-    if (status === 401 && caminho !== "/login") {
+    if (status === 401 && !caminho.startsWith("/login")) {
         localStorage.removeItem(CONFIG.CHAVE_TOKEN);
         localStorage.removeItem(CONFIG.CHAVE_USUARIO);
         location.replace(rota("pages/publico/login.html"));
     }
 
-    throw new ErroApi(mensagem, status);
+    throw new ErroApi(mensagem, status, corpo?.codigo);
 }
 
 export async function requisicao(metodo, caminho, corpo) {

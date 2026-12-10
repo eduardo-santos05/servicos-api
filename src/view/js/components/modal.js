@@ -3,12 +3,14 @@ import { esc } from "../utils/formatar.js";
 
 // Abre um modal com fade e leve deslocamento. Devolve a função que o fecha.
 export function abrirModal({ titulo, conteudo, acoes = [] }) {
+    const origemFoco = document.activeElement;
+    const idTitulo = `modal-titulo-${Date.now()}`;
     const fundo = document.createElement("div");
     fundo.className = "modal-fundo";
     fundo.innerHTML = `
-        <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(titulo)}">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="${idTitulo}">
             <div class="modal-topo">
-                <h3>${esc(titulo)}</h3>
+                <h3 id="${idTitulo}">${esc(titulo)}</h3>
                 <button class="btn btn-fantasma btn-icone" data-fechar aria-label="Fechar">${icone("x", 18)}</button>
             </div>
             <div class="modal-corpo">${conteudo}</div>
@@ -18,12 +20,31 @@ export function abrirModal({ titulo, conteudo, acoes = [] }) {
     function fechar() {
         fundo.classList.add("fechando");
         document.removeEventListener("keydown", aoTeclar);
-        setTimeout(() => fundo.remove(), 190);
+        setTimeout(() => {
+            fundo.remove();
+            // Devolve o foco a quem abriu o modal (acessibilidade por teclado)
+            if (origemFoco?.isConnected) {
+                origemFoco.focus();
+            }
+        }, 190);
     }
 
     function aoTeclar(evento) {
         if (evento.key === "Escape") {
             fechar();
+        } else if (evento.key === "Tab") {
+            // Mantém o foco dentro do modal enquanto ele estiver aberto
+            const focaveis = [...fundo.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex]:not([tabindex='-1'])")].filter(el => el.offsetParent !== null);
+            const primeiro = focaveis[0];
+            const ultimo = focaveis.at(-1);
+
+            if (evento.shiftKey && document.activeElement === primeiro) {
+                evento.preventDefault();
+                ultimo?.focus();
+            } else if (!evento.shiftKey && document.activeElement === ultimo) {
+                evento.preventDefault();
+                primeiro?.focus();
+            }
         }
     }
 
