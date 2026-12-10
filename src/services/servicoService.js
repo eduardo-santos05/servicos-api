@@ -15,9 +15,9 @@ import {
     removerPorId
 } from "../repositories/servicoRepository.js";
 
-import { buscarPorId as buscarPrestadorPorId, buscarPorUsuarioId as buscarPrestadorDoUsuario } from "../repositories/prestadorRepository.js";
+import { buscarPorId as buscarPrestadorPorId, buscarPorUsuarioId as buscarPrestadorDoUsuario, atualizarPorId as atualizarPrestadorPorId } from "../repositories/prestadorRepository.js";
 import { calcularMediaAvaliacaoPrestador } from "./prestadorService.js";
-import { buscarPorId as buscarContratantePorId, buscarPorUsuarioId } from "../repositories/contratanteRepository.js";
+import { buscarPorId as buscarContratantePorId, buscarPorUsuarioId, incrementarContratacoesConcluidas } from "../repositories/contratanteRepository.js";
 import mongoose from "mongoose";
 
 export async function listarServicos() {
@@ -193,7 +193,15 @@ export async function atualizarStatusServico(id, statusAtendimento, usuarioId) {
         throw new Error(`O ${papel} não pode mudar o serviço de "${servico.statusAtendimento}" para "${statusAtendimento}"`);
     }
 
-    return await atualizarPorId(id, { $set: { statusAtendimento } });
+    const atualizado = await atualizarPorId(id, { $set: { statusAtendimento } });
+
+    // Só chega aqui uma vez por serviço (Aceito -> Concluído), então o contador não duplica
+    if (atualizado && statusAtendimento === "Concluído") {
+        await atualizarPrestadorPorId(servico.prestadorId, { $inc: { "metricas.servicosConcluidos": 1 } });
+        await incrementarContratacoesConcluidas(servico.contratanteId);
+    }
+
+    return atualizado;
 }
 
 export async function atualizarPublicacaoServico(id, statusPublicacao) {
@@ -207,6 +215,11 @@ export async function atualizarPublicacaoServico(id, statusPublicacao) {
 
     if (!servico || !servico.ativo) {
         throw new Error("Serviço não encontrado");
+    }
+
+    // Solicitações de contratantes são privadas: só serviços do catálogo do prestador podem ser publicados
+    if (servico.contratanteId) {
+        throw new Error("Solicitações de contratantes não podem ser publicadas no catálogo");
     }
 
     if (servico.statusPublicacao === "arquivado") {

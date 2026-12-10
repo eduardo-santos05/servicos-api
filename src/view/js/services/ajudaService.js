@@ -22,7 +22,7 @@ const TELAS = {
     "publico/pesquisa": { titulo: "Pesquisa de profissionais", resumo: "Encontre e compare profissionais.", passos: ["Busque por nome, categoria ou especialidade.", "Refine os resultados pelos filtros laterais.", "Abra um card para ver avaliações, portfólio e serviços."], dica: "Somente prestadores com o selo Verificado recebem solicitações." },
     "publico/prestador": { titulo: "Perfil do profissional", resumo: "Veja os dados, avaliações, portfólio e serviços publicados.", passos: ["Confira a média de notas e os comentários.", "Escolha um serviço publicado ou clique em solicitar contratação."] },
     "publico/login": { titulo: "Entrar", resumo: "Acesse o seu painel com e-mail e senha.", passos: ["Informe o e-mail e a senha cadastrados.", "Use o ícone de olho para conferir a senha digitada.", "Esqueceu a senha? Use o link de recuperação.", "Tem conta Google? Clique em Fazer login com o Google para entrar sem senha."] },
-    "publico/cadastro": { titulo: "Cadastro", resumo: "Crie uma conta para contratar ou oferecer serviços.", passos: ["Preencha os dados e escolha se é pessoa física ou jurídica.", "Informe um CPF ou CNPJ válido.", "Confirme o e-mail pelo link recebido.", "Ou escolha o perfil, aceite os termos e use Inscrever-se com o Google: não precisa de senha nem de confirmar o e-mail."] },
+    "publico/cadastro": { titulo: "Cadastro", resumo: "Crie uma conta para contratar ou oferecer serviços.", passos: ["Preencha os dados e escolha se é pessoa física ou jurídica.", "Informe um CPF ou CNPJ válido.", "Confirme o e-mail pelo link recebido.", "Ou escolha o perfil e use Inscrever-se com o Google: não precisa de senha nem de confirmar o e-mail."] },
     "publico/recuperar-senha": { titulo: "Recuperar senha", resumo: "Receba um link para criar uma nova senha.", passos: ["Informe o e-mail da conta.", "Abra o link recebido e defina a nova senha."] },
     "publico/redefinir-senha": { titulo: "Redefinir senha", resumo: "Crie uma nova senha para a sua conta.", passos: ["Digite a nova senha atendendo aos requisitos exibidos.", "Repita a senha para confirmar."] },
     "publico/confirmar-email": { titulo: "Confirmação de e-mail", resumo: "Confirme o seu e-mail para liberar o acesso.", passos: ["Se o link expirou, peça um novo e-mail de confirmação."] },
@@ -80,8 +80,7 @@ export const PERGUNTAS = [
 ];
 
 export const CONTATO = {
-    email: "contato@encontreservicos.com.br",
-    telefone: "(11) 4000-0000",
+    email: "encontreservicos.contato@gmail.com",
     horario: "Segunda a sexta, 9h às 18h"
 };
 

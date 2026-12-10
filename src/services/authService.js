@@ -29,18 +29,27 @@ export async function cadastrarUsuario(dados) {
         
     const email = dados.email.trim().toLowerCase();
 
-    if (await buscarPorEmail(email)) {
+    const existente = await buscarPorEmail(email);
+    const senhaHash = await bcrypt.hash(dados.senha, 10);
+
+    // Cadastro anterior que nunca teve o e-mail confirmado (ex.: o link não chegou): quem refaz o cadastro
+    // só ativa a conta se tiver acesso à caixa de entrada, então os dados são atualizados e o link é reenviado.
+    if (existente && existente.emailConfirmado === false) {
+        const usuario = await atualizarPorId(existente._id, { $set: { nome: dados.nome.trim(), senhaHash } });
+        const envio = await enviarConfirmacaoEmail(usuario);
+
+        return { usuario, emailEnviado: envio.enviado };
+    }
+
+    if (existente) {
         throw new Error("E-mail já cadastrado");
     }
-        
-    const senhaHash = await bcrypt.hash(dados.senha, 10);
 
     // A conta só permite login depois que o e-mail for confirmado pelo link enviado
     const usuario = await salvar({ nome: dados.nome.trim(), email, senhaHash, emailConfirmado: false });
+    const envio = await enviarConfirmacaoEmail(usuario);
 
-    await enviarConfirmacaoEmail(usuario);
-
-    return usuario;
+    return { usuario, emailEnviado: envio.enviado };
 }
 
 export async function fazerLogin(email, senha) {

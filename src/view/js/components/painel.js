@@ -90,6 +90,7 @@ export async function iniciarPainel({ area, pagina, titulo, exigePerfil = true }
     }
 
     document.querySelector("#sidebar").innerHTML = `
+        <div class="sidebar-interno">
         ${logo()}
         <div class="sidebar-area">${menu.titulo}</div>
         <nav aria-label="${menu.titulo}">
@@ -101,7 +102,8 @@ export async function iniciarPainel({ area, pagina, titulo, exigePerfil = true }
             ${itemMenu("pages/publico/ajuda.html", "Central de ajuda", "ajuda", false)}
             ${outras.join("")}
         </nav>
-        <div class="sidebar-fim"><a href="#" id="sair">${icone("sair")}<span class="rotulo">Sair</span></a></div>`;
+        <div class="sidebar-fim"><a href="#" id="sair">${icone("sair")}<span class="rotulo">Sair</span></a></div>
+        </div>`;
 
     document.querySelector("#topbar").innerHTML = `
         <button class="btn btn-fantasma btn-icone" id="alternar-sidebar" aria-label="Expandir ou recolher o menu">${icone("menu")}</button>

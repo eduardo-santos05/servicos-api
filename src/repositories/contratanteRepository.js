@@ -35,3 +35,7 @@ export async function atualizarPorId(id, usuarioId, dados) {
 export async function removerPorId(id) { 
     return await Contratante.findByIdAndDelete(id); 
 }
+
+export async function incrementarContratacoesConcluidas(id) {
+    return await Contratante.findByIdAndUpdate(id, { $inc: { "metricas.contratacoesConcluidas": 1 } }, { new: true });
+}

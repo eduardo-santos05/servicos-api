@@ -2,6 +2,7 @@
 import { CONFIG, rota } from "../config/api.js";
 import { icone, hidratarIcones } from "../utils/icones.js";
 import { iniciarAssistencia } from "./assistencia.js";
+import { abrirPainelAcessibilidade } from "./acessibilidade.js";
 import { obterToken, obterUsuario, areaInicial } from "../services/sessaoService.js";
 
 export function logo() {
@@ -73,8 +74,7 @@ function montarRodape() {
                         <li><a href="${rota("index.html#como-funciona")}">Como funciona</a></li>
                         <li><a href="${rota("index.html#categorias")}">Categorias</a></li>
                         <li><a href="${rota("pages/publico/ajuda.html")}">Central de ajuda</a></li>
-                        <li><a href="#">Termos de uso</a></li>
-                        <li><a href="#">Política de privacidade</a></li>
+                        <li><a href="#" id="rodape-acessibilidade" aria-haspopup="dialog">Acessibilidade</a></li>
                     </ul>
                 </div>
                 <div>
@@ -88,12 +88,16 @@ function montarRodape() {
                 <div>
                     <h4>Contato</h4>
                     <ul>
-                        <li>contato@encontreservicos.com.br</li>
-                        <li>(11) 4000-0000</li>
+                        <li>encontreservicos.contato@gmail.com</li>
                         <li>Segunda a sexta, 9h às 18h</li>
                     </ul>
                 </div>
             </div>
             <div class="rodape-fim">© ${new Date().getFullYear()} ${CONFIG.NOME_PLATAFORMA}. Todos os direitos reservados.</div>
         </div>`;
+
+    rodape.querySelector("#rodape-acessibilidade").addEventListener("click", evento => {
+        evento.preventDefault();
+        abrirPainelAcessibilidade();
+    });
 }

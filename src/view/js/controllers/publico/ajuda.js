@@ -10,7 +10,7 @@ faixaDemo();
 
 $("#abrir-acessibilidade").addEventListener("click", abrirPainelAcessibilidade);
 $("#atalhos").innerHTML = ATALHOS.map(([tecla, acao]) => `<div><dt><kbd>${esc(tecla)}</kbd></dt><dd>${esc(acao)}</dd></div>`).join("");
-$("#contato").innerHTML = `<li>${esc(CONTATO.email)}</li><li>${esc(CONTATO.telefone)}</li><li>${esc(CONTATO.horario)}</li>`;
+$("#contato").innerHTML = `<li>${esc(CONTATO.email)}</li><li>${esc(CONTATO.horario)}</li>`;
 
 let temaAtual = "";
 const campoBusca = $("#busca-ajuda");

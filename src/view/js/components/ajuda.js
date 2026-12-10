@@ -25,7 +25,7 @@ export function abrirAjudaDaTela(chave = chaveDaTela()) {
                     <summary>Atalhos de teclado</summary>
                     <dl>${ATALHOS.map(([tecla, acao]) => `<div><dt><kbd>${esc(tecla)}</kbd></dt><dd>${esc(acao)}</dd></div>`).join("")}</dl>
                 </details>
-                <p class="texto-pequeno">Ainda com dúvidas? Escreva para ${esc(CONTATO.email)} ou ligue ${esc(CONTATO.telefone)} (${esc(CONTATO.horario)}).</p>
+                <p class="texto-pequeno">Ainda com dúvidas? Escreva para ${esc(CONTATO.email)} (${esc(CONTATO.horario)}).</p>
             </div>`,
         acoes: [
             { texto: "Central de ajuda", aoClicar: () => { location.href = rota("pages/publico/ajuda.html"); } },

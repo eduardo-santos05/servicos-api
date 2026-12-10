@@ -74,7 +74,7 @@
   transition: transform var(--transicao), box-shadow var(--transicao), border-color var(--transicao);
 }
 .card-prestador:hover { transform: translateY(-5px); box-shadow: var(--sombra-g); border-color: transparent; color: inherit; }
-.card-prestador .descricao { color: var(--cinza-700); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card-prestador .descricao { color: var(--cinza-700); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card-prestador .rodape-card { margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--cinza-200); font-size: 13px; color: var(--cinza-700); }
 .local { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--cinza-700); }
 
@@ -211,11 +211,11 @@
 .notificacao.nao-lida { border-left: 3px solid var(--verde-600); background: #fbfefe; }
 
 /* Modal */
-.modal-fundo { position: fixed; inset: 0; z-index: 100; background: rgba(10, 31, 60, .55); display: grid; place-items: center; padding: 20px; }
-.modal { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; background: var(--branco); border-radius: var(--raio-g); box-shadow: var(--sombra-g); }
+.modal-fundo { position: fixed; inset: 0; z-index: 100; background: rgba(10, 31, 60, .55); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 20px; }
+.modal { width: 100%; max-width: 520px; max-height: 100%; overflow-y: auto; overflow-wrap: anywhere; background: var(--branco); border-radius: var(--raio-g); box-shadow: var(--sombra-g); }
 .modal-topo { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--cinza-200); }
 .modal-corpo { padding: 22px; }
-.modal-acoes { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 22px; border-top: 1px solid var(--cinza-200); background: var(--cinza-100); border-radius: 0 0 var(--raio-g) var(--raio-g); }
+.modal-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 16px 22px; border-top: 1px solid var(--cinza-200); background: var(--cinza-100); border-radius: 0 0 var(--raio-g) var(--raio-g); }
 
 /* Toasts */
 .toasts { position: fixed; right: 20px; bottom: 20px; z-index: 120; display: flex; flex-direction: column; gap: 10px; }
@@ -253,7 +253,6 @@ main:focus { outline: none; }
 .assistencia { position: fixed; right: 20px; bottom: 20px; z-index: 90; display: flex; flex-direction: row; gap: 8px; }
 /* Reserva espaço no fim da página para os botões flutuantes não cobrirem conteúdo, e sobe os avisos */
 body > footer { padding-bottom: 84px; }
-body:not(:has(> footer)) { padding-bottom: 84px; }
 body:has(.sidebar) main, body:has(.sidebar) .conteudo { padding-bottom: 84px; }
 .toasts { bottom: 84px; }
 /* Com uma janela aberta, os botões saem da frente */
@@ -266,8 +265,10 @@ body:has(.modal-fundo) .assistencia { display: none; }
 .a11y-contador { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: var(--estrela); color: var(--azul-900); font-size: 11px; font-weight: bold; display: grid; place-items: center; }
 
 .a11y-painel { display: flex; flex-direction: column; gap: 4px; }
-.a11y-texto { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--cinza-200); }
+.a11y-texto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--cinza-200); }
 .a11y-texto output { min-width: 70px; text-align: center; font-weight: bold; }
+.a11y-texto .linha { gap: 8px; }
+.a11y-texto .btn { padding-left: 12px; padding-right: 12px; }
 .a11y-opcao { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--cinza-200); cursor: pointer; }
 .a11y-opcao small { display: block; font-size: 12px; color: var(--cinza-700); }
 .a11y-painel .texto-pequeno { margin-top: 8px; }

@@ -157,7 +157,8 @@ export async function enviarConfirmacaoEmail(usuario) {
     const link = `${enderecoDoSite()}/pages/publico/confirmar-email.html?token=${token}`;
     const email = emailConfirmacaoCadastro(usuario.nome, link, HORAS_VALIDADE_CONFIRMACAO);
 
-    await enviarEmail({ para: usuario.email, assunto: email.assunto, texto: email.texto, html: email.html });
+    // Devolve { enviado } para quem chamou poder avisar o usuário quando o SMTP falhar
+    return await enviarEmail({ para: usuario.email, assunto: email.assunto, texto: email.texto, html: email.html });
 }
 
 export async function confirmarEmail(token) {
@@ -189,10 +190,10 @@ export async function reenviarConfirmacaoEmail(email) {
     const usuario = await buscarPorEmail(email);
 
     if (!usuario || usuario.emailConfirmado !== false) {
-        return;
+        return { enviado: true };
     }
 
-    await enviarConfirmacaoEmail(usuario);
+    return await enviarConfirmacaoEmail(usuario);
 }
 
 /* ---------- Inativação e exclusão pelo próprio usuário ---------- */

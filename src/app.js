@@ -31,7 +31,10 @@ router.use(registrarLog);
 router.use(gerarNotificacoes);
 
 // Front end (HTML, CSS e JS): arquivos estáticos da pasta src/view
-router.use(express.static(path.resolve(import.meta.dirname, "view")));
+// no-cache: o navegador sempre revalida (ETag) e não fica preso a um CSS/JS antigo depois de uma atualização
+router.use(express.static(path.resolve(import.meta.dirname, "view"), {
+    setHeaders: res => res.setHeader("Cache-Control", "no-cache")
+}));
 
 // Rotas: cada recurso cadastra as suas
 usuarioRoutes(router);

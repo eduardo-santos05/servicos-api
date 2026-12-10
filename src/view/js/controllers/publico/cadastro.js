@@ -23,12 +23,6 @@ montarBotaoGoogle({
     aoEntrar: async credencial => {
         erro.textContent = "";
 
-        if (!form.elements.termos.checked) {
-            erro.textContent = "Para continuar com Google, aceite antes os termos de uso e a política de privacidade.";
-            form.elements.termos.focus();
-            return;
-        }
-
         try {
             const perfil = form.elements.perfil.value;
             const { usuario, novo } = await entrarComGoogle(credencial);
@@ -67,11 +61,6 @@ form.addEventListener("submit", async evento => {
         return;
     }
 
-    if (!form.elements.termos.checked) {
-        erro.textContent = "É preciso aceitar os termos de uso e a política de privacidade.";
-        return;
-    }
-
     try {
         const criado = await comBotaoOcupado(form.querySelector("[type=submit]"), () => cadastrar(dados));
 
@@ -80,7 +69,7 @@ form.addEventListener("submit", async evento => {
 
         // Com a API real a conta só entra depois de confirmar o e-mail
         if (criado?.confirmacaoPendente) {
-            mostrarConfirmacaoPendente(dados.email);
+            mostrarConfirmacaoPendente(dados.email, criado.emailEnviado !== false);
             return;
         }
 
@@ -91,13 +80,16 @@ form.addEventListener("submit", async evento => {
     }
 });
 
-function mostrarConfirmacaoPendente(email) {
+function mostrarConfirmacaoPendente(email, emailEnviado = true) {
     const caixa = form.closest(".auth-caixa");
 
     caixa.innerHTML = `
         <h1>Confirme o seu e-mail</h1>
-        <p>Enviamos um link de confirmação para <strong></strong>. Abra o e-mail e clique no link para ativar a sua conta. O link vale por 24 horas.</p>
-        <div class="aviso"><span>Não encontrou? Confira a caixa de spam ou envie o link de novo.</span></div>
+        ${emailEnviado
+            ? `<p>Enviamos um link de confirmação para <strong></strong>. Abra o e-mail e clique no link para ativar a sua conta. O link vale por 24 horas.</p>
+        <div class="aviso"><span>Não encontrou? Confira a caixa de spam ou envie o link de novo.</span></div>`
+            : `<p>Sua conta para <strong></strong> foi criada, mas não conseguimos enviar o e-mail de confirmação agora.</p>
+        <div class="aviso alerta"><span>Clique em "Reenviar e-mail de confirmação" para tentar de novo.</span></div>`}
         <button class="btn btn-contorno btn-bloco" type="button" id="reenviar">Reenviar e-mail de confirmação</button>
         <p class="auth-rodape"><a href="login.html">Ir para o login</a></p>`;
     caixa.querySelector("strong").textContent = email;

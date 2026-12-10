@@ -97,7 +97,12 @@ export async function confirmar(req, res) {
 // POST /reenviar-confirmacao: 200 ou 400
 export async function reenviarConfirmacao(req, res) {
     try {
-        await reenviarConfirmacaoEmail(req.body.email);
+        const { enviado } = await reenviarConfirmacaoEmail(req.body.email);
+
+        if (!enviado) {
+            return res.status(503).send({ erro: "Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos." });
+        }
+
         res.send({ mensagem: "Se houver uma conta aguardando confirmação para este e-mail, um novo link foi enviado" });
     } catch (erro) {
         res.status(400).send({ erro: erro.message });

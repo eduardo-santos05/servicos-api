@@ -2,11 +2,14 @@ import { cadastrarUsuario, fazerLogin, entrarComGoogle } from "../services/authS
 // POST /cadastro: 201 ou 400
 export async function cadastrar(req, res) {
     try {
-        let usuario = await cadastrarUsuario(req.body);
+        const { usuario, emailEnviado } = await cadastrarUsuario(req.body);
         res.status(201).send({
             ...usuario.toJSON(),
             confirmacaoPendente: true,
-            mensagem: "Conta criada. Enviamos um link de confirmação para o seu e-mail."
+            emailEnviado,
+            mensagem: emailEnviado
+                ? "Conta criada. Enviamos um link de confirmação para o seu e-mail."
+                : "Conta criada, mas não conseguimos enviar o e-mail de confirmação agora. Use \"Reenviar e-mail de confirmação\" em instantes."
         });
     } catch (erro) {
         res.status(400).send({ erro: erro.message });

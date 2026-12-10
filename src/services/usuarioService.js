@@ -30,7 +30,8 @@ export async function buscarUsuariosPorPerfil(perfil) {
 }
 
 export async function criarUsuario(dados) {
-    return await cadastrarUsuario(dados);
+    const { usuario } = await cadastrarUsuario(dados);
+    return usuario;
 }
 
 export async function atualizarUsuario(id, dados, solicitante) {
