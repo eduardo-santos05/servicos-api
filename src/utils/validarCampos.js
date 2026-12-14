@@ -1,6 +1,6 @@
 // Validações de campos compartilhadas pelos services de contratante e prestador
 
-// Telefone brasileiro: DDD + número. 10 dígitos (fixo) ou 11 dígitos (celular, começa com 9)
+// Telefone brasileiro: DDD + número. Aceita 11 dígitos (com o 9 depois do DDD) ou 10 dígitos (sem o 9, fixo ou celular antigo)
 export function normalizarTelefone(valor, rotulo = "O telefone", obrigatorio = false) {
     if (valor === undefined || valor === null || String(valor).trim() === "") {
         if (obrigatorio) {
@@ -15,8 +15,8 @@ export function normalizarTelefone(valor, rotulo = "O telefone", obrigatorio = f
         throw new Error(`${rotulo} deve conter apenas números`);
     }
 
-    if (!/^[1-9]{2}(9\d{8}|[2-8]\d{7})$/.test(digitos)) {
-        throw new Error(`${rotulo} deve ter DDD e número: 10 dígitos (fixo) ou 11 dígitos (celular)`);
+    if (!/^[1-9]{2}(9\d{8}|[2-9]\d{7})$/.test(digitos)) {
+        throw new Error(`${rotulo} deve ter DDD e número: 10 dígitos (sem o 9) ou 11 dígitos (com o 9)`);
     }
 
     return digitos;

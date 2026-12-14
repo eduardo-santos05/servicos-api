@@ -32,9 +32,9 @@ export function cnpjValido(cnpj) {
     return d1 === Number(cnpj[12]) && d2 === Number(cnpj[13]);
 }
 
-// Telefone: DDD + 8 dígitos (fixo, 10 no total) ou DDD + 9 + 8 dígitos (celular, 11 no total)
+// Telefone: DDD + 8 dígitos (sem o 9, 10 no total) ou DDD + 9 + 8 dígitos (com o 9, 11 no total)
 export function telefoneValido(digitos) {
-    return /^[1-9]{2}(9\d{8}|[2-8]\d{7})$/.test(digitos);
+    return /^[1-9]{2}(9\d{8}|[2-9]\d{7})$/.test(digitos);
 }
 
 /* ---------- Formatação ---------- */
@@ -65,7 +65,7 @@ const TIPOS = {
         formatar: formatarTelefone,
         validar(d) {
             if (d.length < 10) return "Telefone incompleto: informe DDD e número (10 ou 11 dígitos).";
-            return telefoneValido(d) ? "" : "Telefone inválido. Celulares têm 11 dígitos e começam com 9 depois do DDD.";
+            return telefoneValido(d) ? "" : "Telefone inválido. Informe o DDD e o número, com ou sem o 9 (10 ou 11 dígitos).";
         }
     },
     documento: {
