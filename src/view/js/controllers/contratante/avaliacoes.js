@@ -28,7 +28,12 @@ function desenhar() {
                 <div class="item-acoes"><button class="btn btn-p btn-primario" data-avaliar><i data-icone="estrela" data-tamanho="14"></i> Avaliar</button></div>
             </article>`).join(""));
     } else {
-        vazio($("#pendentes"), "Tudo avaliado", "Não há serviços concluídos aguardando avaliação.", "check");
+        // "Tudo em dia" só faz sentido se já houve avaliação; sem nenhuma, ainda não há o que avaliar
+        if (realizadas.length) {
+            vazio($("#pendentes"), "Tudo em dia", "Você já avaliou todos os serviços concluídos.", "check");
+        } else {
+            vazio($("#pendentes"), "Nenhum serviço para avaliar", "Os serviços concluídos aparecerão aqui para você avaliar.", "maleta");
+        }
     }
 
     if (realizadas.length) {

@@ -18,6 +18,10 @@ export async function buscarPorNome(nome) {
     return await Categoria.findOne({ nome }).collation({ locale: "pt", strength: 1 });
 }
 
+export async function existePadrao() {
+    return await Categoria.exists({ padrao: true });
+}
+
 export async function salvar(dados) {
     return await Categoria.create(dados);
 }

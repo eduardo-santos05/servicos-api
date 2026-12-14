@@ -30,9 +30,7 @@ export async function salvarMeuPerfil(perfilAtual, dados) {
 
 export async function listarContratantes(tipoPessoa = "") {
     try {
-        return tipoPessoa
-            ? await contratanteRepository.buscarPorTipoPessoa(tipoPessoa)
-            : await contratanteRepository.listar();
+        return tipoPessoa ? await contratanteRepository.buscarPorTipoPessoa(tipoPessoa) : await contratanteRepository.listar();
     } catch (erro) {
         if (erro.status === 404) {
             return [];

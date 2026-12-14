@@ -16,6 +16,44 @@ const PRESTADORES = [
     ["Prof. Marcos Lima", "Aulas particulares", ["Matemática", "Física", "Reforço escolar"], "Rio de Janeiro", "RJ", 4.8, 22, 95, "Professor de exatas para ensino médio e vestibulares, presencial ou remoto."]
 ];
 
+// Restante do catálogo (mesmos nomes de src/config/categoriasPadrao.js)
+const OUTRAS_CATEGORIAS = [
+    "Alvenaria e construção",
+    "Marcenaria",
+    "Serralheria",
+    "Vidraçaria",
+    "Gesso e drywall",
+    "Pisos e revestimentos",
+    "Telhados e calhas",
+    "Chaveiro",
+    "Montagem de móveis",
+    "Ar-condicionado e refrigeração",
+    "Eletrodomésticos",
+    "Segurança eletrônica",
+    "Energia solar",
+    "Dedetização",
+    "Piscinas",
+    "Mudanças e fretes",
+    "Serviços automotivos",
+    "Desenvolvimento de sites e sistemas",
+    "Design gráfico",
+    "Marketing digital",
+    "Fotografia e vídeo",
+    "Eventos e festas",
+    "Alimentação e buffet",
+    "Idiomas e tradução",
+    "Música",
+    "Beleza e estética",
+    "Saúde e bem-estar",
+    "Atividade física",
+    "Cuidado de pessoas",
+    "Pet",
+    "Costura e ajustes",
+    "Arquitetura e engenharia",
+    "Consultoria contábil e financeira",
+    "Serviços jurídicos"
+];
+
 export function semente() {
     const usuarios = [
         { _id: id("a", 1), nome: "Mariana Costa", email: "contratante@demo.com", perfis: ["contratante"], contratanteId: id("c", 1), prestadorId: null, ativo: true, criadoEm: dias(120) },
@@ -30,13 +68,17 @@ export function semente() {
             usuarios.push({ _id: id("a", n + 2), nome: nome.replace(/ (Elétrica|Hidráulica|Pinturas|Tech Suporte)$/, ""), email: `prestador${n}@demo.com`, perfis: ["prestador"], contratanteId: null, prestadorId: id("b", n), ativo: true, criadoEm: dias(60 + n * 9) });
         }
 
+        const ehPJ = nome.includes("Studio") || nome.includes("Construtora") || nome.includes("Verde");
+
         return {
             _id: id("b", n),
             usuarioId: id("a", n === 1 ? 2 : n + 2),
-            tipoPessoa: nome.includes("Studio") || nome.includes("Construtora") || nome.includes("Verde") ? "PJ" : "PF",
+            tipoPessoa: ehPJ ? "PJ" : "PF",
             nomeExibicao: nome,
             razaoSocialOuNomeCompleto: nome,
-            documento: "52998224725",
+            // PF: CPF | PJ: CNPJ e CPF do responsável legal
+            documento: ehPJ ? "11222333000181" : "52998224725",
+            cpfResponsavel: ehPJ ? "52998224725" : null,
             biografia,
             fotoPerfilUrl: "",
             contato: { telefone: "(11) 90000-000" + n, whatsapp: "(11) 90000-000" + n, emailComercial: `contato${n}@demo.com` },
@@ -72,7 +114,7 @@ export function semente() {
         fotoPerfilUrl: "",
         contato: { telefone: "(11) 98888-7777", whatsapp: "(11) 98888-7777", emailFaturamento: "mariana@demo.com" },
         enderecos: [{ apelido: "Casa", principal: true, cep: "04567-000", logradouro: "Av. Paulista", numero: "1500", bairro: "Bela Vista", cidade: "São Paulo", estado: "SP" }],
-        metricas: { avaliacaoMediaRecebida: 4.8, totalAvaliacoes: 6, contratacoesConcluidas: 7, cancelamentos: 1 },
+        metricas: { contratacoesConcluidas: 7, cancelamentos: 1 },
         ativo: true,
         criadoEm: dias(120),
         atualizadoEm: dias(3)
@@ -124,8 +166,6 @@ export function semente() {
         prestadorId: id("b", 1),
         contratanteId: null,
         tags: ["elétrica", "diagnóstico"],
-        avaliacao: { media: 0, total: 0 },
-        comentarios: [],
         ativo: true,
         inativadoEm: null,
         statusPublicacao: "ativo",
@@ -141,7 +181,9 @@ export function semente() {
         { _id: "n4", titulo: "Perfil verificado", texto: "Seu perfil profissional foi verificado pela equipe.", evento: "Conta", criadoEm: dias(12), lida: true, link: "pages/prestador/perfil.html" }
     ];
 
-    const categorias = PRESTADORES.map(([, nome], i) => ({ _id: id("d", i + 1), nome, descricao: `Serviços de ${nome.toLowerCase()}`, ativo: true }));
+    // As primeiras são as dos prestadores de exemplo (mesma ordem, mesmos ids)
+    const nomesCategorias = [...PRESTADORES.map(([, nome]) => nome), ...OUTRAS_CATEGORIAS];
+    const categorias = nomesCategorias.map((nome, i) => ({ _id: id("d", i + 1), nome, descricao: `Serviços de ${nome.toLowerCase()}`, ativo: true }));
 
     const denuncias = [
         { _id: "d1", denuncianteId: id("a", 1), denunciante: "Mariana Costa", denunciado: "Studio Limpa Mais", descricao: "O prestador não compareceu no horário combinado e não avisou.", status: "Aberta", criadoEm: dias(2), providencia: "" },

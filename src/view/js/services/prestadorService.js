@@ -35,6 +35,10 @@ export async function buscarPrestador(id) {
     return await prestadorRepository.buscarPorId(id);
 }
 
+export async function listarAvaliacoes(id) {
+    return await prestadorRepository.listarAvaliacoes(id);
+}
+
 // Devolve null quando o usuário ainda não criou o perfil de prestador
 export async function buscarMeuPerfil() {
     try {
@@ -60,9 +64,7 @@ export function filtrarPrestadores(prestadores, { texto = "", cidade = "", notaM
         const categorias = (p.categorias ?? []).map(c => c.nome);
         const alvo = [p.nomeExibicao, p.biografia, ...categorias, ...(p.especialidades ?? [])].join(" ").toLowerCase();
 
-        return (!termo || alvo.includes(termo))
-            && (!cidade || p.endereco?.cidade === cidade)
-            && (!categoria || categorias.includes(categoria))
+        return (!termo || alvo.includes(termo)) && (!cidade || p.endereco?.cidade === cidade) && (!categoria || categorias.includes(categoria))
             && (p.metricas?.mediaAvaliacoes ?? 0) >= notaMinima;
     });
 }
@@ -116,4 +118,12 @@ export async function atualizarVerificacao(id, statusVerificacao) {
 export async function removerPrestador(id) {
     cachePrestadores = null;
     return await prestadorRepository.remover(id);
+}
+
+export const listarCertificacoes = () => prestadorRepository.listarCertificacoes();
+export const enviarDocumento = (id, certificacaoId, documento) => prestadorRepository.enviarDocumento(id, certificacaoId, documento);
+export const avaliarCertificacao = (id, certificacaoId, dados) => prestadorRepository.avaliarCertificacao(id, certificacaoId, dados);
+
+export async function buscarDocumento(id, certificacaoId) {
+    return (await prestadorRepository.buscarDocumento(id, certificacaoId)).documento;
 }

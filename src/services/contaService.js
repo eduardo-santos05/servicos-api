@@ -11,26 +11,42 @@ import {
     removerConfirmacoesDoUsuario,
     usarConfirmacaoEmail,
     buscarContasComExclusaoVencida,
-    excluirContaDefinitivamente
+    excluirContaDefinitivamente,
+    definirSituacaoDosPerfis,
+    buscarPreferenciasUsuario,
+    atualizarPreferenciasUsuario
 } from "../repositories/contaRepository.js";
 import { enviarEmail, enderecoDoSite } from "../utils/enviarEmail.js";
 import {
     emailConfirmacaoCadastro,
     emailRecuperacaoSenha,
     emailContaInativada,
+    emailTrocaDeEmail,
+    emailAvisoTrocaDeEmail,
     emailExclusaoAgendada,
     emailContaExcluida
 } from "../utils/modelosEmail.js";
 
 const MINUTOS_VALIDADE_TOKEN = 30;
 const HORAS_VALIDADE_CONFIRMACAO = 24;
-// Prazo entre o pedido de exclusão e a exclusão definitiva
+
 export const DIAS_PARA_EXCLUSAO = Number(process.env.DIAS_PARA_EXCLUSAO || 30);
 
 function validarNovaSenha(senha) {
-    // Mesma regra do cadastro
     if (typeof senha !== "string" || senha.length < 8) {
         throw new Error("A senha precisa ter pelo menos 8 caracteres");
+    }
+
+    if (!/\p{Lu}/u.test(senha)) {
+        throw new Error("A senha precisa ter pelo menos uma letra maiúscula");
+    }
+
+    if (!/\p{N}/u.test(senha)) {
+        throw new Error("A senha precisa ter pelo menos um número");
+    }
+
+    if (!/[^\p{L}\p{N}\s]/u.test(senha)) {
+        throw new Error("A senha precisa ter pelo menos um caractere especial");
     }
 }
 
@@ -38,7 +54,6 @@ function gerarHashDoToken(token) {
     return crypto.createHash("sha256").update(token).digest("hex");
 }
 
-// A resposta é sempre a mesma, exista ou não a conta, para não revelar quais e-mails estão cadastrados
 export async function solicitarRecuperacaoSenha(email) {
     if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
         throw new Error("Informe um e-mail válido");
@@ -79,11 +94,16 @@ export async function redefinirSenha(token, senha) {
         throw new Error("Link de redefinição inválido ou expirado");
     }
 
-    const usuario = await atualizarSenhaHash(recuperacao.usuarioId, await bcrypt.hash(senha, 10));
+    // Abrir o link enviado ao e-mail da conta prova que a pessoa tem acesso a ele: a conta fica confirmada
+    const usuario = await atualizarSenhaHash(recuperacao.usuarioId, await bcrypt.hash(senha, 10), { emailConfirmado: true });
 
     if (!usuario) {
         throw new Error("Link de redefinição inválido ou expirado");
     }
+
+    // Outros pedidos de redefinição e links de confirmação pendentes deixam de valer
+    await removerRecuperacoesDoUsuario(usuario._id);
+    await removerConfirmacoesDoUsuario(usuario._id);
 
     return usuario;
 }
@@ -109,7 +129,12 @@ export async function alterarSenha(id, senhaAtual, novaSenha) {
         throw new Error("A nova senha precisa ser diferente da atual");
     }
 
-    return await atualizarSenhaHash(id, await bcrypt.hash(novaSenha, 10));
+    const atualizado = await atualizarSenhaHash(id, await bcrypt.hash(novaSenha, 10));
+
+    // Um pedido de redefinição feito antes da troca não pode desfazê-la
+    await removerRecuperacoesDoUsuario(id);
+
+    return atualizado;
 }
 
 export async function buscarUsuariosInativos() {
@@ -134,11 +159,15 @@ export async function alterarSituacaoUsuario(id, ativo, solicitante) {
 
 // Admin: mantém o registro de quem inativou, para o login saber se pode reativar
 export async function registrarSituacaoPeloAdmin(id, ativo) {
-    return await atualizarPorId(id, {
-        $set: ativo
-            ? { ativo: true, inativadoPor: null, inativadoEm: null, exclusaoAgendadaPara: null }
-            : { ativo: false, inativadoPor: "admin", inativadoEm: new Date() }
+    const usuario = await atualizarPorId(id, {
+        $set: ativo ? { ativo: true, inativadoPor: null, inativadoEm: null, exclusaoAgendadaPara: null } : { ativo: false, inativadoPor: "admin", inativadoEm: new Date() }
     });
+
+    if (usuario) {
+        await definirSituacaoDosPerfis(id, ativo);
+    }
+
+    return usuario;
 }
 
 /* ---------- Confirmação de e-mail ---------- */
@@ -172,13 +201,61 @@ export async function confirmarEmail(token) {
         throw new Error("Link de confirmação inválido ou expirado");
     }
 
-    const usuario = await atualizarPorId(confirmacao.usuarioId, { $set: { emailConfirmado: true } });
+    const alteracoes = { emailConfirmado: true };
+
+    // Troca de e-mail: o novo endereço só passa a valer agora, e precisa continuar livre
+    if (confirmacao.novoEmail) {
+        const existente = await buscarPorEmail(confirmacao.novoEmail);
+
+        if (existente && String(existente._id) !== String(confirmacao.usuarioId)) {
+            throw new Error("Este e-mail já está em uso por outra conta");
+        }
+
+        alteracoes.email = confirmacao.novoEmail;
+    }
+
+    let usuario;
+
+    try {
+        usuario = await atualizarPorId(confirmacao.usuarioId, { $set: alteracoes });
+    } catch (erro) {
+        if (erro?.code === 11000) {
+            throw new Error("Este e-mail já está em uso por outra conta");
+        }
+
+        throw erro;
+    }
 
     if (!usuario) {
         throw new Error("Link de confirmação inválido ou expirado");
     }
 
     return usuario;
+}
+
+export async function solicitarTrocaDeEmail(usuario, novoEmail) {
+    const token = crypto.randomBytes(32).toString("hex");
+
+    await removerConfirmacoesDoUsuario(usuario._id);
+    await salvarConfirmacaoEmail({
+        usuarioId: usuario._id,
+        tokenHash: gerarHashDoToken(token),
+        novoEmail,
+        expiraEm: new Date(Date.now() + HORAS_VALIDADE_CONFIRMACAO * 60 * 60 * 1000)
+    });
+
+    const link = `${enderecoDoSite()}/pages/publico/confirmar-email.html?token=${token}`;
+    const mensagem = emailTrocaDeEmail(usuario.nome, link, HORAS_VALIDADE_CONFIRMACAO);
+    const envio = await enviarEmail({ para: novoEmail, assunto: mensagem.assunto, texto: mensagem.texto, html: mensagem.html });
+
+    try {
+        const aviso = emailAvisoTrocaDeEmail(usuario.nome, novoEmail);
+        await enviarEmail({ para: usuario.email, assunto: aviso.assunto, texto: aviso.texto, html: aviso.html });
+    } catch (erro) {
+        console.error("Não foi possível avisar o e-mail atual:", erro.message);
+    }
+
+    return { enviado: envio.enviado };
 }
 
 // A resposta é sempre a mesma, exista ou não a conta, para não revelar quais e-mails estão cadastrados
@@ -198,7 +275,7 @@ export async function reenviarConfirmacaoEmail(email) {
 
 /* ---------- Inativação e exclusão pelo próprio usuário ---------- */
 
-async function conferirSenha(id, senha) {
+export async function conferirSenha(id, senha) {
     if (typeof senha !== "string" || !senha) {
         throw new Error("Informe a sua senha para confirmar");
     }
@@ -225,6 +302,7 @@ export async function inativarPropriaConta(id, senha) {
     }
 
     const atualizado = await atualizarPorId(id, { $set: { ativo: false, inativadoPor: "usuario", inativadoEm: new Date() } });
+    await definirSituacaoDosPerfis(id, false);
     const email = emailContaInativada(usuario.nome, `${enderecoDoSite()}/pages/publico/login.html`);
 
     await enviarEmail({ para: usuario.email, assunto: email.assunto, texto: email.texto, html: email.html });
@@ -245,6 +323,7 @@ export async function solicitarExclusaoDaConta(id, senha) {
     const atualizado = await atualizarPorId(id, {
         $set: { ativo: false, inativadoPor: "usuario", inativadoEm: new Date(), exclusaoAgendadaPara: data }
     });
+    await definirSituacaoDosPerfis(id, false);
 
     const email = emailExclusaoAgendada(usuario.nome, data.toLocaleDateString("pt-BR"), `${enderecoDoSite()}/pages/publico/login.html`);
     await enviarEmail({ para: usuario.email, assunto: email.assunto, texto: email.texto, html: email.html });
@@ -267,4 +346,40 @@ export async function excluirContasVencidas() {
     }
 
     return contas.length;
+}
+
+const PREFERENCIAS_PADRAO = Object.freeze({
+    avisosEmail: false,
+    avisosSolicitacoes: true,
+    sidebarRecolhida: false
+});
+
+export async function obterPreferenciasDaConta(usuarioId) {
+    const preferencias = await buscarPreferenciasUsuario(usuarioId);
+    return { ...PREFERENCIAS_PADRAO, ...(preferencias?.toObject?.() ?? preferencias ?? {}) };
+}
+
+export async function salvarPreferenciasDaConta(usuarioId, dados) {
+    if (!dados || typeof dados !== "object" || Array.isArray(dados)) {
+        throw new Error("Informe as preferências da conta");
+    }
+
+    const permitidas = Object.keys(PREFERENCIAS_PADRAO);
+    const preferencias = {};
+
+    for (const chave of permitidas) {
+        if (typeof dados[chave] !== "boolean") {
+            throw new Error(`A preferência "${chave}" deve ser true ou false`);
+        }
+
+        preferencias[chave] = dados[chave];
+    }
+
+    const atualizadas = await atualizarPreferenciasUsuario(usuarioId, preferencias);
+
+    if (!atualizadas) {
+        return null;
+    }
+
+    return { ...PREFERENCIAS_PADRAO, ...(atualizadas.toObject?.() ?? atualizadas) };
 }

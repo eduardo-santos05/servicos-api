@@ -7,9 +7,20 @@ export function gerarNotificacoes(req, res, next) {
     const enviar = res.send;
     let corpo;
 
-    // Guarda o primeiro conteúdo enviado (o objeto, antes de virar texto JSON)
+    // Guarda o primeiro conteúdo enviado, inclusive quando o Express já o serializou como JSON
     res.send = function (dados) {
-        corpo ??= dados;
+        if (corpo === undefined) {
+            if (typeof dados === "string") {
+                try {
+                    corpo = JSON.parse(dados);
+                } catch {
+                    corpo = dados;
+                }
+            } else {
+                corpo = dados;
+            }
+        }
+
         return enviar.call(this, dados);
     };
 

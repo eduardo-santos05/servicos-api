@@ -9,15 +9,31 @@ import {
     criarPrestador,
     atualizarPrestador,
     atualizarVerificacaoPrestador,
-    removerPrestador
+    removerPrestador,
+    listarAvaliacoesDoPrestador
 } from "../services/prestadorService.js";
-import { formatarPrestadorPublico } from "../utils/formatarRespostas.js";
+import { formatarPrestadorPublico, formatarMeuPerfil } from "../utils/formatarRespostas.js";
 
 // Controller: recebe req e res, chama o service e responde
 
+// GET avaliações públicas: 200, 404 ou 400
+export async function listarAvaliacoes(req, res) {
+    try {
+        const avaliacoes = await listarAvaliacoesDoPrestador(req.params.id);
+
+        if (!avaliacoes) {
+            return res.status(404).send({ erro: "Prestador não encontrado" });
+        }
+
+        res.send(avaliacoes);
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
 // GET: lista todos (200)
 // async: necessário para usar o await dentro da função
-export async function listar(req, res) { 
+export async function listar(req, res) {
     try {
         let prestadores = await listarPrestadores();
         res.send(prestadores.map(formatarPrestadorPublico));
@@ -50,7 +66,7 @@ export async function buscarMeuPerfil(req, res) {
             return res.status(404).send({ erro: "Perfil de prestador não encontrado" });
         }
 
-        res.send(prestador);
+        res.send(formatarMeuPerfil(prestador));
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }
@@ -156,7 +172,7 @@ export async function atualizarVerificacao(req, res) {
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
-        
+
         let prestador = await removerPrestador(req.params.id);
 
         if (!prestador) {

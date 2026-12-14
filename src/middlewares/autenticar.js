@@ -20,10 +20,15 @@ export async function autenticar(req, res, next) {
 
     try {
         const dados = jwt.verify(token, process.env.JWT_SECRET);
-        const usuario = await Usuario.findById(dados.id).select("nome email perfis ativo");
+        const usuario = await Usuario.findById(dados.id).select("nome email perfis ativo senhaAlteradaEm");
 
         if (!usuario || !usuario.ativo) {
             return res.status(401).send({ erro: "Usuário inexistente ou inativo" });
+        }
+
+        // Token emitido antes da última troca de senha: a sessão foi encerrada
+        if (usuario.senhaAlteradaEm && dados.iat < Math.floor(usuario.senhaAlteradaEm.getTime() / 1000)) {
+            return res.status(401).send({ erro: "Sua senha foi alterada. Entre novamente." });
         }
 
         req.usuario = {

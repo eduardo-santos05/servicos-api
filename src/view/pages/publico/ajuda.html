@@ -10,6 +10,10 @@
     <link rel="stylesheet" href="../../css/animations.css">
     <link rel="stylesheet" href="../../css/pages/publico.css">
     <link rel="stylesheet" href="../../css/pages/ajuda.css">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon/favicon-192.png">
 </head>
 <body>
     <header id="cabecalho"></header>
@@ -44,7 +48,7 @@
                 <form class="coluna" id="form-ajuda" role="search">
                     <div class="campo">
                         <label for="busca-ajuda">Buscar na ajuda</label>
-                        <input type="search" id="busca-ajuda" name="busca" placeholder="Ex.: senha, avaliação, verificado">
+                        <input type="search" id="busca-ajuda" name="busca" placeholder="Buscar por tema, ex.: senha, avaliação">
                     </div>
                     <div class="linha ajuda-temas" role="group" aria-label="Filtrar por tema" id="temas"></div>
                 </form>
@@ -55,6 +59,7 @@
     </main>
 
     <footer id="rodape"></footer>
+    <script type="module" src="../../js/components/rotulosFormulario.js"></script>
 
     <script type="module" src="../../js/controllers/publico/ajuda.js"></script>
 </body>

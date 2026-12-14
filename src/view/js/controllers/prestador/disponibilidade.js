@@ -43,8 +43,7 @@ form.addEventListener("submit", async evento => {
 
     const disponibilidade = {
         aceitaUrgencia: form.elements.aceitaUrgencia.checked,
-        diasTrabalho: [...document.querySelectorAll("[data-dia]")]
-            .filter(linha => linha.querySelector("[data-ativo]").checked)
+        diasTrabalho: [...document.querySelectorAll("[data-dia]")].filter(linha => linha.querySelector("[data-ativo]").checked)
             .map(linha => ({
                 diaSemana: Number(linha.dataset.dia),
                 horaInicio: linha.querySelector("[data-inicio]").value,

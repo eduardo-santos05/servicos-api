@@ -1,40 +1,49 @@
-import mongoose from 'mongoose'
+import { linha, paragrafo, local, uf, cep, REGRA_CEP, REGRA_UF } from "../utils/normalizarTexto.js";
+import mongoose from "mongoose";
 
 let prestadorSchema = new mongoose.Schema({
     usuarioId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Usuario',
+        ref: "Usuario",
         required: true,
         unique: true
     },
 
     tipoPessoa: {
         type: String,
-        enum: ['PF', 'PJ'],
+        enum: ["PF", "PJ"],
         required: [true, "O tipo da pessoa é obrigatório"]
     },
 
-    nomeExibicao: { // Nome comercial ou Nome Fantasia
+    nomeExibicao: { // Nome comercial ou Nome Fantasia (opcional para a pessoa: o service copia o nome formal quando vem vazio)
         type: String,
         required: [true, "O nome de exibição é obrigatório"],
         trim: true,
-        index: 'text'
+        index: "text"
     },
 
+    // Nome formal: nome completo (PF) ou razão social (PJ)
     razaoSocialOuNomeCompleto: {
         type: String,
         required: true,
         trim: true
     },
 
+    // Documento titular único: CPF (PF) ou CNPJ (PJ)
     documento: {
         type: String,
         required: [true, "O documento de CPF ou CNPJ é obrigatório"],
         unique: true
     },
 
-    biografia: {
+    // PJ: CPF do responsável legal
+    cpfResponsavel: {
         type: String,
+        default: null
+    },
+
+    biografia: {
+        type: String, set: paragrafo,
         maxlength: 1000
     },
 
@@ -49,17 +58,17 @@ let prestadorSchema = new mongoose.Schema({
     },
 
     endereco: {
-        cep: { type: String, required: [true, "O CEP é obrigatório"] },
-        logradouro: { type: String, required: [true, "O logradouro é obrigatório"] },
-        numero: String,
-        complemento: String,
-        bairro: { type: String, required: [true, "O bairro é obrigatório"] },
-        cidade: { type: String, required: [true, "A cidade é obrigatória"] },
-        estado: { type: String, required: [true, "O estado é obrigatório"], maxlength: 2 },
+        cep: { type: String, set: cep, match: REGRA_CEP, required: [true, "O CEP é obrigatório"] },
+        logradouro: { type: String, set: local, required: [true, "O logradouro é obrigatório"] },
+        numero: { type: String, set: linha },
+        complemento: { type: String, set: linha },
+        bairro: { type: String, set: local, required: [true, "O bairro é obrigatório"] },
+        cidade: { type: String, set: local, required: [true, "A cidade é obrigatória"] },
+        estado: { type: String, set: uf, enum: REGRA_UF, required: [true, "O estado é obrigatório"], maxlength: 2 },
     },
 
     categorias: [{
-        id: { type: mongoose.Schema.Types.ObjectId, ref: 'Categoria' },
+        id: { type: mongoose.Schema.Types.ObjectId, ref: "Categoria" },
         nome: String
     }],
 
@@ -68,13 +77,16 @@ let prestadorSchema = new mongoose.Schema({
     certificacoes: [{
         nome: String,
         codigoRegistro: String,
-        documentoUrl: String,
-        verificado: { type: Boolean, default: false }
+        documentoUrl: String, // comprovante (data URL: PDF ou imagem)
+        documentoEnviadoEm: Date,
+        verificado: { type: Boolean, default: false }, // aprovada pelo administrador
+        rejeitado: { type: Boolean, default: false },
+        motivoRejeicao: String
     }],
 
     portfolio: [{
-        titulo: String,
-        descricao: String,
+        titulo: { type: String, set: linha },
+        descricao: { type: String, set: paragrafo },
         imagemUrl: String
     }],
 
@@ -87,25 +99,16 @@ let prestadorSchema = new mongoose.Schema({
         }]
     },
 
-    dadosRecebimento: {
-        chavePix: { type: String, select: false },
-        codigoBanco: { type: String, select: false },
-        agencia: { type: String, select: false },
-        conta: { type: String, select: false },
-        idSubcontaGateway: { type: String, select: false }
-    },
-
     statusVerificacao: {
         type: String,
-        enum: ['pendente', 'em_analise', 'verificado', 'rejeitado'],
-        default: 'pendente'
+        enum: ["pendente", "em_analise", "verificado", "rejeitado"],
+        default: "pendente"
     },
 
     metricas: {
         mediaAvaliacoes: { type: Number, default: 0, min: 0, max: 5 },
         totalAvaliacoes: { type: Number, default: 0 },
         servicosConcluidos: { type: Number, default: 0 },
-        tempoMedioRespostaMinutos: { type: Number }
     },
 
     ativo: {
@@ -113,22 +116,14 @@ let prestadorSchema = new mongoose.Schema({
         default: true
     },
 
-    comentarios: [
-        {
-            texto: {
-                type: String,
-                required: [true, "O comentario precisa de um texto"]
-            }
-        }
-    ],
 },
 {
-    timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' }
-})
+    timestamps: { createdAt: "criadoEm", updatedAt: "atualizadoEm" }
+});
 
-prestadorSchema.index({ 'categorias.id': 1, statusVerificacao: 1, ativo: 1 })
-prestadorSchema.index({ 'metricas.mediaAvaliacoes': -1 })
+prestadorSchema.index({ 'categorias.id': 1, statusVerificacao: 1, ativo: 1 });
+prestadorSchema.index({ 'metricas.mediaAvaliacoes': -1 });
 
-let Prestador = mongoose.model("Prestador", prestadorSchema)
+let Prestador = mongoose.model("Prestador", prestadorSchema);
 
-export default Prestador
+export default Prestador;

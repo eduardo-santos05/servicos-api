@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="../../css/components.css">
     <link rel="stylesheet" href="../../css/animations.css">
     <link rel="stylesheet" href="../../css/pages/painel.css">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon/favicon-192.png">
 </head>
 <body class="painel" data-area="conta" data-pagina="denuncias">
     <aside class="sidebar" id="sidebar"></aside>
@@ -28,16 +32,16 @@
                 <h3>Registrar denúncia</h3>
                 <div class="form-grade mt">
                     <div class="campo">
-                        <label for="servicoId">Serviço relacionado (opcional)</label>
+                        <label for="servicoId">Serviço relacionado<span data-marcador-campo class="campo-opcional"> (opcional)</span></label>
                         <select id="servicoId" name="servicoId"><option value="">Nenhum serviço específico</option></select>
                     </div>
                     <div class="campo">
                         <label for="denunciado">Quem está sendo denunciado</label>
-                        <input type="text" id="denunciado" name="denunciado" placeholder="Nome do prestador, do contratante ou do serviço" maxlength="150" required>
+                        <input type="text" id="denunciado" name="denunciado" placeholder="Informe o nome do prestador, do contratante ou do serviço" maxlength="150" required>
                     </div>
                     <div class="campo total">
                         <label for="descricao">O que aconteceu</label>
-                        <textarea id="descricao" name="descricao" placeholder="Descreva o ocorrido com o máximo de detalhes: datas, combinados e o que foi descumprido." maxlength="2000" required></textarea>
+                        <textarea id="descricao" name="descricao" placeholder="Descreva o ocorrido com clareza, incluindo datas, acordos firmados e o que não foi cumprido." maxlength="2000" required></textarea>
                     </div>
                 </div>
                 <p class="form-erro mt" id="erro" role="alert"></p>
@@ -48,6 +52,7 @@
             <div class="lista" id="lista" aria-live="polite"></div>
         </main>
     </div>
+    <script type="module" src="../../js/components/rotulosFormulario.js"></script>
 
     <script type="module" src="../../js/controllers/conta/denuncias.js"></script>
 </body>

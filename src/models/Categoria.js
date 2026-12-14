@@ -1,4 +1,4 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
 const categoriaSchema = new mongoose.Schema({
     nome: {
@@ -17,11 +17,17 @@ const categoriaSchema = new mongoose.Schema({
     ativo: {
         type: Boolean,
         default: true
+    },
+
+    // Faz parte do catálogo inicial: indica que ele já foi gravado neste banco
+    padrao: {
+        type: Boolean,
+        default: false
     }
 }, {
-    timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' }
-})
+    timestamps: { createdAt: "criadoEm", updatedAt: "atualizadoEm" }
+});
 
-const Categoria = mongoose.model("Categoria", categoriaSchema)
+const Categoria = mongoose.model("Categoria", categoriaSchema);
 
-export default Categoria
+export default Categoria;

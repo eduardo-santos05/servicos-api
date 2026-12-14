@@ -1,43 +1,41 @@
-import mongoose from 'mongoose'
+import { linha, paragrafo } from "../utils/normalizarTexto.js";
+import mongoose from "mongoose";
 
 const denunciaSchema = new mongoose.Schema({
-    // Usuário que registrou a denúncia
     denuncianteId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Usuario',
+        ref: "Usuario",
         required: true
     },
 
-    // Nome do denunciante no momento do registro
     denunciante: {
         type: String,
         required: true,
         trim: true
     },
 
-    // Quem está sendo denunciado (nome do prestador, do contratante ou do serviço)
     denunciado: {
-        type: String,
+        type: String, set: linha,
         required: [true, "Informe quem está sendo denunciado"],
         trim: true
     },
 
     servicoId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Servico',
+        ref: "Servico",
         default: null
     },
 
     descricao: {
-        type: String,
+        type: String, set: paragrafo,
         required: [true, "A descrição da denúncia é obrigatória"],
         trim: true
     },
 
     status: {
         type: String,
-        enum: ['Aberta', 'Resolvida'],
-        default: 'Aberta'
+        enum: ["Aberta", "Resolvida"],
+        default: "Aberta"
     },
 
     providencia: {
@@ -51,12 +49,12 @@ const denunciaSchema = new mongoose.Schema({
         default: null
     }
 }, {
-    timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' }
-})
+    timestamps: { createdAt: "criadoEm", updatedAt: "atualizadoEm" }
+});
 
 denunciaSchema.index({ status: 1, criadoEm: -1 });
 denunciaSchema.index({ denuncianteId: 1 });
 
-const Denuncia = mongoose.model("Denuncia", denunciaSchema)
+const Denuncia = mongoose.model("Denuncia", denunciaSchema);
 
-export default Denuncia
+export default Denuncia;

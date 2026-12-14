@@ -1,12 +1,13 @@
-import mongoose from 'mongoose'
+import { nomePessoa } from "../utils/normalizarTexto.js";
+import mongoose from "mongoose";
 
 const usuarioSchema = new mongoose.Schema({
     nome: {
-        type: String,
+        type: String, set: nomePessoa,
         required: [true, "O nome é obrigatório"],
         trim: true
     },
-    
+
     email: {
         type: String,
         required: [true, "O email é obrigatório"],
@@ -31,27 +32,33 @@ const usuarioSchema = new mongoose.Schema({
     perfis: {
         type: [{
             type: String,
-            enum: ['contratante', 'prestador', 'admin']
+            enum: ["contratante", "prestador", "admin"]
         }],
         default: [],
         validate: {
             validator: function (perfis) {
-                return new Set(perfis).size === perfis.length
+                return new Set(perfis).size === perfis.length;
             },
-            message: 'Não é permitido cadastrar perfis duplicados.'
+            message: "Não é permitido cadastrar perfis duplicados."
         }
     },
 
     contratanteId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Contratante',
+        ref: "Contratante",
         default: null
     },
 
     prestadorId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Prestador',
+        ref: "Prestador",
         default: null
+    },
+
+    preferencias: {
+        avisosEmail: { type: Boolean, default: false },
+        avisosSolicitacoes: { type: Boolean, default: true },
+        sidebarRecolhida: { type: Boolean, default: false }
     },
 
     ativo: {
@@ -61,6 +68,12 @@ const usuarioSchema = new mongoose.Schema({
 
     // Contas criadas antes da confirmação de e-mail existir são tratadas como confirmadas;
     // o cadastro grava false explicitamente até o usuário abrir o link recebido.
+    // Quando a senha foi trocada ou redefinida pela última vez: sessões (tokens) emitidas antes disso deixam de valer
+    senhaAlteradaEm: {
+        type: Date,
+        default: null
+    },
+
     emailConfirmado: {
         type: Boolean,
         default: true
@@ -69,7 +82,7 @@ const usuarioSchema = new mongoose.Schema({
     // Quem inativou a conta: o próprio usuário (pode reativar fazendo login) ou um administrador
     inativadoPor: {
         type: String,
-        enum: ['usuario', 'admin', null],
+        enum: ["usuario", "admin", null],
         default: null
     },
 
@@ -85,15 +98,16 @@ const usuarioSchema = new mongoose.Schema({
         index: true
     }
 }, {
-    timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' },
+    timestamps: { createdAt: "criadoEm", updatedAt: "atualizadoEm" },
     toJSON: {
         transform: (doc, ret) => {
             delete ret.senhaHash;
+            delete ret.senhaAlteradaEm;
             return ret;
         }
     }
-})
+});
 
-const Usuario = mongoose.model("Usuario", usuarioSchema)
+const Usuario = mongoose.model("Usuario", usuarioSchema);
 
-export default Usuario
+export default Usuario;

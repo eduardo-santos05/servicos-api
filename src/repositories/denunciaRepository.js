@@ -25,3 +25,8 @@ export async function salvar(dados) {
 export async function atualizarPorId(id, dados) {
     return await Denuncia.findByIdAndUpdate(id, dados, { new: true, runValidators: true });
 }
+
+// Registra a providência só se a denúncia ainda estiver aberta (devolve null se já foi resolvida)
+export async function resolverSeAberta(id, dados) {
+    return await Denuncia.findOneAndUpdate({ _id: id, status: "Aberta" }, dados, { new: true, runValidators: true });
+}

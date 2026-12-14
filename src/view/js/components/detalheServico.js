@@ -10,23 +10,22 @@ import { estrelas } from "./estrelas.js";
 import { toastErro } from "./toast.js";
 
 function linhaDoTempo(servico) {
-    const atual = servico.statusAtendimento;
-    const passos = atual === "Cancelado" ? ["Solicitado", "Cancelado"] : ["Solicitado", "Aceito", "Concluído"];
-    const posicao = passos.indexOf(atual);
+    const historico = servico.historicoAtendimento ?? [];
 
-    return passos.map((passo, i) => {
-        let quando = "Aguardando";
+    if (historico.length) {
+        return historico.map((item, indice) => `
+            <li class="${indice === historico.length - 1 ? "atual" : ""}">
+                <strong>${esc(item.statusNovo)}</strong><br>
+                <span class="texto-pequeno">${dataHora(item.criadoEm)} · ${esc(item.alteradoPor?.nome || (item.papel === "sistema" ? "Sistema" : item.papel))}</span>
+                ${item.justificativa ? `<p class="texto-pequeno">Justificativa administrativa: ${esc(item.justificativa)}</p>` : ""}
+            </li>`).join("");
+    }
 
-        if (i === 0) {
-            quando = dataHora(servico.criadoEm);
-        } else if (i === posicao) {
-            quando = dataHora(servico.atualizadoEm);
-        } else if (i < posicao) {
-            quando = "Etapa concluída";
-        }
+    const passos = ["Solicitado", "Aceito", "Em andamento", "Concluído"];
+    const posicao = servico.statusAtendimento === "Cancelado" ? 1 : passos.indexOf(servico.statusAtendimento);
+    const etapas = servico.statusAtendimento === "Cancelado" ? ["Solicitado", "Cancelado"] : passos;
 
-        return `<li class="${i > posicao ? "futuro" : ""}"><strong>${passo}</strong><br><span class="texto-pequeno">${quando}</span></li>`;
-    }).join("");
+    return etapas.map((passo, i) => `<li class="${i > posicao ? "futuro" : ""}"><strong>${passo}</strong><br><span class="texto-pequeno">${i === 0 ? dataHora(servico.criadoEm) : i === posicao ? dataHora(servico.atualizadoEm) : i < posicao ? "Etapa concluída" : "Aguardando"}</span></li>`).join("");
 }
 
 export async function montarDetalhe({ papel }) {

@@ -1,3 +1,13 @@
+// O dono recebe o perfil sem o conteúdo dos comprovantes (baixados um a um quando necessário)
+export function formatarMeuPerfil(prestador) {
+    const p = prestador.toObject ? prestador.toObject() : prestador;
+
+    return {
+        ...p,
+        certificacoes: p.certificacoes?.map(({ documentoUrl, ...c }) => ({ ...c, temDocumento: Boolean(documentoUrl) }))
+    };
+}
+
 export function formatarPrestadorPublico(prestador) {
     const p = prestador.toObject ? prestador.toObject() : prestador;
 
@@ -9,7 +19,7 @@ export function formatarPrestadorPublico(prestador) {
         biografia: p.biografia,
         categorias: p.categorias,
         especialidades: p.especialidades,
-        certificacoes: p.certificacoes?.map(c => ({
+        certificacoes: p.certificacoes?.filter(c => !c.rejeitado).map(c => ({
             nome: c.nome,
             verificado: c.verificado
         })),
@@ -38,8 +48,6 @@ export function formatarContratantePublico(contratante) {
         nomeExibicao: c.nomeExibicao,
         fotoPerfilUrl: c.fotoPerfilUrl,
         metricas: {
-            avaliacaoMediaRecebida: c.metricas?.avaliacaoMediaRecebida,
-            totalAvaliacoes: c.metricas?.totalAvaliacoes,
             contratacoesConcluidas: c.metricas?.contratacoesConcluidas
         }
     };

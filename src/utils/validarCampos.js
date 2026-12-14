@@ -22,7 +22,27 @@ export function normalizarTelefone(valor, rotulo = "O telefone", obrigatorio = f
     return digitos;
 }
 
-// Normaliza os telefones do objeto "contato" (telefone obrigatório, whatsapp opcional)
+// E-mail opcional (ex.: e-mail de faturamento): vazio é aceito e devolvido como "";
+// preenchido precisa ter formato válido e é gravado em minúsculas
+export function normalizarEmailOpcional(valor, rotulo = "O e-mail") {
+    if (valor === undefined) {
+        return undefined;
+    }
+
+    if (valor === null || String(valor).trim() === "") {
+        return "";
+    }
+
+    const email = String(valor).trim().toLowerCase();
+
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw new Error(`${rotulo} é inválido`);
+    }
+
+    return email;
+}
+
+// Normaliza o objeto "contato": telefone (obrigatório), whatsapp e e-mails (opcionais)
 export function normalizarContato(contato, exigirTelefone) {
     if (contato === undefined) {
         return undefined;
@@ -39,11 +59,18 @@ export function normalizarContato(contato, exigirTelefone) {
         resultado.whatsapp = normalizarTelefone(contato.whatsapp, "O WhatsApp");
     }
 
+    if (contato.emailFaturamento !== undefined) {
+        resultado.emailFaturamento = normalizarEmailOpcional(contato.emailFaturamento, "O e-mail de faturamento");
+    }
+
+    if (contato.emailComercial !== undefined) {
+        resultado.emailComercial = normalizarEmailOpcional(contato.emailComercial, "O e-mail comercial");
+    }
+
     return resultado;
 }
 
-// Foto de perfil: imagem enviada pelo dispositivo (data URL JPEG, PNG ou WebP) ou endereço https
-const TAMANHO_MAXIMO_FOTO = 700 * 1024; // caracteres da data URL (~500 KB de imagem)
+const TAMANHO_MAXIMO_FOTO = 700 * 1024; // Limite de 700 KB para a Data URL (aproximadamente 500 KB de imagem original)
 
 export function validarFotoPerfil(valor) {
     if (valor === undefined || valor === null || valor === "") {
@@ -68,6 +95,19 @@ export function validarFotoPerfil(valor) {
 
     if (!/^https:\/\/\S+$/.test(valor)) {
         throw new Error("Foto de perfil inválida");
+    }
+
+    return valor;
+}
+
+// Comprovante de certificação: PDF ou imagem enviada pelo dispositivo (data URL, ~500 KB)
+export function validarComprovante(valor) {
+    if (typeof valor !== "string" || !/^data:(application\/pdf|image\/(jpeg|png|webp));base64,[A-Za-z0-9+/]+=*$/.test(valor)) {
+        throw new Error("O comprovante deve ser um arquivo PDF, JPEG, PNG ou WebP");
+    }
+
+    if (valor.length > 700 * 1024) {
+        throw new Error("O comprovante é grande demais (máximo de 500 KB)");
     }
 
     return valor;

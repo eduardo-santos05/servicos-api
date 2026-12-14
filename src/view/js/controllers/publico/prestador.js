@@ -1,11 +1,10 @@
 // Tela 3: perfil público do prestador
 import { rota } from "../../config/api.js";
-import { $, html, avatar } from "../../utils/dom.js";
+import { $, html, vazio, avatar } from "../../utils/dom.js";
 import { esc, param, rotulo, preco, cidadeEstado, data, DIAS_SEMANA } from "../../utils/formatar.js";
 import { montarCabecalho, faixaDemo } from "../../components/cabecalho.js";
 import { iniciarAbas } from "../../components/abas.js";
 import { estrelas } from "../../components/estrelas.js";
-import { toastErro } from "../../components/toast.js";
 import * as prestadorService from "../../services/prestadorService.js";
 import * as servicoService from "../../services/servicoService.js";
 import { obterToken } from "../../services/sessaoService.js";
@@ -21,8 +20,12 @@ async function carregar() {
     try {
         p = await prestadorService.buscarPrestador(id);
     } catch (erro) {
-        $("#p-nome").textContent = "Prestador não encontrado";
-        return toastErro(erro);
+        document.title = "Prestador não encontrado | Encontre Serviços";
+        $(".perfil-capa").classList.add("oculto");
+        vazio($("main"), "Prestador não encontrado", erro.status === 404 || !param("id") ? "O perfil que você procura não existe ou foi removido." : erro.message, "busca");
+        $("main .vazio").classList.add("mt-g");
+        $("main .vazio").insertAdjacentHTML("beforeend", `<div class="mt"><a class="btn btn-primario" href="${rota("pages/publico/pesquisa.html")}">Buscar profissionais</a></div>`);
+        return;
     }
 
     document.title = `${p.nomeExibicao} | Perfil do prestador`;
@@ -90,14 +93,14 @@ async function carregar() {
             ${verificado ? `<div class="item-acoes"><a class="btn btn-p btn-primario" href="${comLogin(`pages/contratante/solicitar.html?prestador=${p._id}&servico=${s._id}`)}">Solicitar</a></div>` : ""}
         </article>`).join("") || '<p class="texto-pequeno">Este prestador ainda não publicou serviços. Você pode descrever o que precisa em "Solicitar contratação".</p>');
 
-    // Comentários: vêm do feedback dos serviços concluídos deste prestador
-    const avaliados = servicoService.avaliados(servicos.filter(s => String(s.prestadorId) === String(p._id)));
+    // Comentários: avaliações dos serviços concluídos (GET /prestadores/:id/avaliacoes)
+    const avaliacoes = await prestadorService.listarAvaliacoes(p._id).catch(() => []);
 
-    html($("#p-comentarios"), avaliados.map(s => `
+    html($("#p-comentarios"), avaliacoes.map(a => `
         <div class="comentario">
-            <div class="linha entre">${estrelas(s.feedback.nota)}<span class="texto-pequeno">${data(s.feedback.criadoEm)}</span></div>
-            <p>${esc(s.feedback.comentario?.texto)}</p>
-            <span class="texto-pequeno">Serviço: ${esc(s.titulo)}</span>
+            <div class="linha entre">${estrelas(a.nota)}<span class="texto-pequeno">${data(a.criadoEm)}</span></div>
+            <p>${esc(a.comentario)}</p>
+            <span class="texto-pequeno">Categoria: ${esc(a.categoria)}</span>
         </div>`).join("") || '<p class="texto-pequeno">Este prestador ainda não recebeu comentários.</p>');
 
     // Botão para solicitar contratação (exige login como contratante e prestador verificado)

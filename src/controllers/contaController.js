@@ -8,8 +8,11 @@ import {
     reenviarConfirmacaoEmail,
     inativarPropriaConta,
     solicitarExclusaoDaConta,
+    obterPreferenciasDaConta,
+    salvarPreferenciasDaConta,
     DIAS_PARA_EXCLUSAO
 } from "../services/contaService.js";
+import { gerarToken } from "../services/authService.js";
 import { formatarUsuarioDetalhado } from "../utils/formatarRespostas.js";
 
 // Controller: recebe req e res, chama o service e responde
@@ -47,7 +50,8 @@ export async function atualizarSenha(req, res) {
             return res.status(404).send({ erro: "Usuário não encontrado" });
         }
 
-        res.send({ mensagem: "Senha alterada" });
+        // As sessões antigas deixam de valer; devolve um token novo para a sessão atual continuar
+        res.send({ mensagem: "Senha alterada", token: gerarToken(usuario) });
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }
@@ -82,7 +86,6 @@ export async function atualizarSituacao(req, res) {
         res.status(400).send({ erro: erro.message });
     }
 }
-
 
 // POST /confirmar-email: 200 ou 400
 export async function confirmar(req, res) {
@@ -143,6 +146,29 @@ export async function solicitarExclusao(req, res) {
             mensagem: `Exclusão agendada. A conta será apagada definitivamente em ${DIAS_PARA_EXCLUSAO} dias. Faça login antes disso para cancelar.`,
             exclusaoAgendadaPara: usuario.exclusaoAgendadaPara
         });
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+export async function buscarPreferencias(req, res) {
+    try {
+        const preferencias = await obterPreferenciasDaConta(req.usuario.id);
+        res.send(preferencias);
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+export async function atualizarPreferencias(req, res) {
+    try {
+        const preferencias = await salvarPreferenciasDaConta(req.usuario.id, req.body);
+
+        if (!preferencias) {
+            return res.status(404).send({ erro: "Usuário não encontrado" });
+        }
+
+        res.send(preferencias);
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atendimentos | Encontre Serviços</title>
+    <link rel="stylesheet" href="../../css/base.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/pages/painel.css">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon/favicon-192.png">
+</head>
+<body class="painel" data-area="admin" data-pagina="atendimentos">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="painel-conteudo">
+        <header class="topbar" id="topbar"></header>
+
+        <main class="painel-main">
+            <div class="pagina-topo">
+                <div>
+                    <h2>Atendimentos</h2>
+                    <p>Supervisione as contratações e registre intervenções excepcionais.</p>
+                </div>
+            </div>
+
+            <div class="abas" id="filtro-status" role="tablist" aria-label="Filtrar por status"></div>
+
+            <form class="filtros" id="form-filtros" role="search">
+                <div class="campo largo">
+                    <label for="texto">Pesquisar</label>
+                    <div class="campo-icone"><i data-icone="busca" data-tamanho="18"></i><input type="search" id="texto" name="texto" placeholder="Buscar por serviço, prestador, contratante ou código"></div>
+                </div>
+            </form>
+
+            <p class="resultado-topo oculto" id="contagem" aria-live="polite"></p>
+            <div class="lista" id="lista" aria-live="polite"></div>
+        </main>
+    </div>
+    <script type="module" src="../../js/components/rotulosFormulario.js"></script>
+    <script type="module" src="../../js/controllers/admin/atendimentos.js"></script>
+</body>
+</html>

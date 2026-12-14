@@ -1,82 +1,71 @@
+import { validarCPF, validarCNPJ } from "../utils/identidade.js";
+
+// Remove a formatação (pontos, traço, barra e espaços) e confere se sobraram só números
+function limparDocumento(valor) {
+    return String(valor).trim().replace(/[.\-/\s]/g, "");
+}
+
+// Valida os documentos do corpo da requisição e deixa em req.body somente os dígitos:
+// - documento: CPF (11) ou CNPJ (14), obrigatório na criação;
+// - cpfResponsavel: CPF do responsável legal (PJ), opcional aqui; o service exige quando o perfil é PJ.
+// O encaixe entre tipo de pessoa e documento (PF = CPF, PJ = CNPJ) é conferido no service.
 export default function validarDocumento(req, res, next) {
-    let documento = req.body.documento
+    const corpo = req.body;
+    let documento = corpo.documento;
 
-    if (req.method === "PUT" && documento === undefined) {
-        return next();
-    }
-
-    if (documento === undefined || documento === null || String(documento).trim() === "") {
-        return res.status(400).json({ error: "Documento não fornecido" })
-    }
-
-    documento = String(documento).trim().replace(/[.\-/\s]/g, "") // Converte para string e remove espaços e caracteres de formatação
-
-    if (!/^\d+$/.test(documento)) { // Verifica se contém apenas números
-        return res.status(400).json({ error: "Documento deve conter apenas números" })
-    }
-
-    function validarCPF(cpf) {
-        if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) { // Verifica se o CPF tem 11 dígitos e não é uma sequência de números iguais
-            return false
-        }
-
-        let soma = 0;
-
-        for (let i = 0; i < 9; i++) {
-            soma += Number(cpf[i]) * (10 - i)
-        }
-
-        let resto = (soma * 10) % 11
-        let digito1 = resto === 10 ? 0 : resto
-
-        if (digito1 !== Number(cpf[9])) {
-            return false
-        }
-
-        soma = 0
-
-        for (let i = 0; i < 10; i++) {
-            soma += Number(cpf[i]) * (11 - i)
-        }
-
-        resto = (soma * 10) % 11;
-        let digito2 = resto === 10 ? 0 : resto
-
-        return digito2 === Number(cpf[10])
-    }
-
-    function validarCNPJ(cnpj) {
-        if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) { // Verifica se o CNPJ tem 14 dígitos e não é uma sequência de números iguais
-            return false
-        }
-
-        function calcularDigito(base, pesos) {
-            const soma = base.split("").reduce((total, numero, index) => { return total + Number(numero) * pesos[index] }, 0)
-            const resto = soma % 11
-            return resto < 2 ? 0 : 11 - resto
-        }
-
-        const base = cnpj.substring(0, 12)
-        const digito1 = calcularDigito(base, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2])
-        const baseCompleta = base + digito1
-        const digito2 = calcularDigito(baseCompleta, [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2])
-
-        return (digito1 === Number(cnpj[12]) && digito2 === Number(cnpj[13]))
-    }
-
-    if (documento.length === 11) {
-        if (!validarCPF(documento)) {
-            return res.status(400).json({ error: "CPF inválido" })
-        }
-    } else if (documento.length === 14) {
-        if (!validarCNPJ(documento)) {
-            return res.status(400).json({ error: "CNPJ inválido" })
-        }
+    if (documento === undefined && req.method === "PUT") {
+        // Atualização parcial sem o documento: valida apenas os campos secundários
     } else {
-        return res.status(400).json({ error: "Documento deve ser um CPF ou CNPJ válido" })
+        if (documento === undefined || documento === null || String(documento).trim() === "") {
+            return res.status(400).json({ error: "Documento não fornecido" });
+        }
+
+        documento = limparDocumento(documento);
+
+        if (!/^\d+$/.test(documento)) {
+            return res.status(400).json({ error: "Documento deve conter apenas números" });
+        }
+
+        if (documento.length === 11) {
+            if (!validarCPF(documento)) {
+                return res.status(400).json({ error: "CPF inválido" });
+            }
+        } else if (documento.length === 14) {
+            if (!validarCNPJ(documento)) {
+                return res.status(400).json({ error: "CNPJ inválido" });
+            }
+        } else {
+            return res.status(400).json({ error: "Documento deve ser um CPF ou CNPJ válido" });
+        }
+
+        corpo.documento = documento;
     }
 
-    req.body.documento = documento // Disponibiliza o documento normalizado
+    // CPF do responsável legal: vazio significa "não informado"
+    for (const [campo, rotulo, tamanho, valido] of [
+        ["cpfResponsavel", "CPF do responsável legal", 11, validarCPF]
+    ]) {
+        if (corpo[campo] === undefined) {
+            continue;
+        }
+
+        if (corpo[campo] === null || String(corpo[campo]).trim() === "") {
+            corpo[campo] = "";
+            continue;
+        }
+
+        const limpo = limparDocumento(corpo[campo]);
+
+        if (!/^\d+$/.test(limpo)) {
+            return res.status(400).json({ error: `${rotulo} deve conter apenas números` });
+        }
+
+        if (limpo.length !== tamanho || !valido(limpo)) {
+            return res.status(400).json({ error: `${rotulo} inválido` });
+        }
+
+        corpo[campo] = limpo;
+    }
 
     next();
 }

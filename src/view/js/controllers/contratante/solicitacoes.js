@@ -5,7 +5,7 @@ await iniciarPaginaLista({
     area: "contratante",
     pagina: "solicitacoes",
     titulo: "Minhas solicitações",
-    status: ["Solicitado", "Aceito", "Concluído", "Cancelado"],
+    status: ["Solicitado", "Aceito", "Em andamento", "Concluído", "Cancelado"],
     urlDetalhe: "contratacao.html",
     vazioTitulo: "Nenhuma solicitação por aqui",
     vazioTexto: "As solicitações que você enviar aparecem nesta lista."

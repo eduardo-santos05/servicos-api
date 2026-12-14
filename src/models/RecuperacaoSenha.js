@@ -1,10 +1,9 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
-// Pedido de redefinição de senha. Guarda apenas o hash do token enviado ao usuário.
 const recuperacaoSenhaSchema = new mongoose.Schema({
     usuarioId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Usuario',
+        ref: "Usuario",
         required: true
     },
 
@@ -26,9 +25,9 @@ const recuperacaoSenhaSchema = new mongoose.Schema({
         default: null
     }
 }, {
-    timestamps: { createdAt: 'criadoEm', updatedAt: false }
-})
+    timestamps: { createdAt: "criadoEm", updatedAt: false }
+});
 
-const RecuperacaoSenha = mongoose.model("RecuperacaoSenha", recuperacaoSenhaSchema)
+const RecuperacaoSenha = mongoose.model("RecuperacaoSenha", recuperacaoSenhaSchema);
 
-export default RecuperacaoSenha
+export default RecuperacaoSenha;

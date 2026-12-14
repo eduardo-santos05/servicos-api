@@ -1,4 +1,4 @@
-// Campos numéricos com quantidade exata de dígitos: telefone e CPF/CNPJ.
+// Campos numéricos com quantidade exata de dígitos: telefone, CPF e CNPJ (documento).
 // Enquanto o campo está em foco, a pessoa digita somente números (qualquer outro caractere é bloqueado
 // e o limite de dígitos é respeitado). Ao sair do campo, o valor é validado e exibido formatado.
 import { somenteDigitos } from "./formatar.js";
@@ -52,6 +52,14 @@ export function formatarDocumento(digitos) {
 }
 
 const TIPOS = {
+    cpf: {
+        maximo: 11,
+        formatar: formatarDocumento,
+        validar(d) {
+            if (d.length < 11) return "CPF incompleto: informe os 11 dígitos.";
+            return cpfValido(d) ? "" : "CPF inválido.";
+        }
+    },
     telefone: {
         maximo: 11,
         formatar: formatarTelefone,
@@ -69,14 +77,27 @@ const TIPOS = {
             if (d.length !== 11 && d.length !== 14) return "Informe um CPF (11 dígitos) ou um CNPJ (14 dígitos).";
             if (d.length === 11 && !cpfValido(d)) return "CPF inválido.";
             if (d.length === 14 && !cnpjValido(d)) return "CNPJ inválido.";
-            if (tipoPessoa === "PF" && d.length !== 11) return "Pessoa física deve informar um CPF (11 dígitos).";
-            if (tipoPessoa === "PJ" && d.length !== 14) return "Pessoa jurídica deve informar um CNPJ (14 dígitos).";
+            if (tipoPessoa === "PF" && d.length !== 11) return "Para pessoa física, informe o CPF (11 dígitos).";
+            if (tipoPessoa === "PJ" && d.length !== 14) return "Para pessoa jurídica, informe o CNPJ (14 dígitos).";
             return "";
         }
     }
 };
 
 /* ---------- Comportamento do campo ---------- */
+
+// O campo "documento" aceita 11 dígitos na pessoa física (CPF) e 14 na jurídica (CNPJ)
+function limiteDe(campo) {
+    const tipo = TIPOS[campo.dataset.mascara];
+
+    if (campo.dataset.mascara === "documento") {
+        const tipoPessoa = campo.form?.elements.tipoPessoa?.value;
+        if (tipoPessoa === "PF") return 11;
+        if (tipoPessoa === "PJ") return 14;
+    }
+
+    return tipo.maximo;
+}
 
 function mensagemDoCampo(campo) {
     let aviso = campo.parentElement.querySelector(".campo-aviso-erro");
@@ -91,6 +112,16 @@ function mensagemDoCampo(campo) {
     return aviso;
 }
 
+// Mostra (ou limpa, com "") a mensagem de erro logo abaixo do campo. Usada também por campos sem máscara.
+export function mostrarErroDoCampo(campo, erro) {
+    campo.setCustomValidity(erro);
+    campo.classList.toggle("entrada-invalida", Boolean(erro));
+    campo.setAttribute("aria-invalid", erro ? "true" : "false");
+    mensagemDoCampo(campo).textContent = erro;
+
+    return erro;
+}
+
 // Valida o campo e mostra a mensagem abaixo dele. Devolve a mensagem de erro ("" quando válido).
 export function validarCampoMascarado(campo) {
     const tipo = TIPOS[campo.dataset.mascara];
@@ -103,17 +134,12 @@ export function validarCampoMascarado(campo) {
         erro = digitos.length ? tipo.validar(digitos, campo) : "Campo obrigatório.";
     }
 
-    campo.setCustomValidity(erro);
-    campo.classList.toggle("entrada-invalida", Boolean(erro));
-    campo.setAttribute("aria-invalid", erro ? "true" : "false");
-    mensagemDoCampo(campo).textContent = erro;
-
-    return erro;
+    return mostrarErroDoCampo(campo, erro);
 }
 
 function exibirFormatado(campo) {
     const tipo = TIPOS[campo.dataset.mascara];
-    const digitos = somenteDigitos(campo.value).slice(0, tipo.maximo);
+    const digitos = somenteDigitos(campo.value).slice(0, limiteDe(campo));
     campo.value = tipo.formatar(digitos);
 }
 
@@ -130,7 +156,7 @@ export function aplicarMascara(campo, nomeTipo) {
         if (!evento.inputType.startsWith("insert") || evento.data == null) return;
 
         const selecionado = campo.selectionEnd - campo.selectionStart;
-        const restantes = tipo.maximo - (somenteDigitos(campo.value).length - selecionado);
+        const restantes = limiteDe(campo) - (somenteDigitos(campo.value).length - selecionado);
 
         if (/\D/.test(evento.data) && evento.inputType !== "insertFromPaste") {
             evento.preventDefault();
@@ -141,7 +167,7 @@ export function aplicarMascara(campo, nomeTipo) {
 
     // Garantia para colar, arrastar ou teclados virtuais: mantém só números, até o limite
     campo.addEventListener("input", () => {
-        const limpo = somenteDigitos(campo.value).slice(0, tipo.maximo);
+        const limpo = somenteDigitos(campo.value).slice(0, limiteDe(campo));
 
         if (campo.value !== limpo) {
             campo.value = limpo;
@@ -165,14 +191,18 @@ export function aplicarMascara(campo, nomeTipo) {
     exibirFormatado(campo);
 }
 
-// Aplica as máscaras aos campos com data-mascara="telefone" ou data-mascara="documento" do formulário
+// Aplica as máscaras aos campos com data-mascara="telefone", "documento" ou "cpf" do formulário
 export function aplicarMascaras(form) {
     form.querySelectorAll("[data-mascara]").forEach(campo => aplicarMascara(campo, campo.dataset.mascara));
 
     // CPF/CNPJ depende do tipo de pessoa
     form.elements.tipoPessoa?.addEventListener("change", () => {
         const documento = form.querySelector("[data-mascara=documento]");
-        if (documento && documento.value) validarCampoMascarado(documento);
+
+        if (documento && documento.value) {
+            exibirFormatado(documento);
+            validarCampoMascarado(documento);
+        }
     });
 }
 
@@ -186,6 +216,10 @@ export function validarMascaras(form) {
     let primeiro = "";
 
     form.querySelectorAll("[data-mascara]").forEach(campo => {
+        if (campo.disabled) {
+            return;
+        }
+
         const erro = validarCampoMascarado(campo);
 
         if (erro && !primeiro) {

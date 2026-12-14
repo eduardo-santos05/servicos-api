@@ -14,8 +14,7 @@ if (!extrasService.DISPONIVEL) {
 }
 
 const tabela = iniciarTabela({
-    carregar: () => extrasService.listarDenuncias(),
-    filtrar: (d, f) => !f.status || d.status === f.status,
+    carregar: filtros => filtros.status ? extrasService.buscarDenunciasPorStatus(filtros.status) : extrasService.listarDenuncias(),
     vazioTitulo: "Nenhuma denúncia registrada",
     linha: (d) => `
         <tr data-id="${d._id}">
@@ -23,16 +22,38 @@ const tabela = iniciarTabela({
             <td><strong>${esc(d.denunciante)}</strong><br><span class="texto-pequeno">contra ${esc(d.denunciado)}</span></td>
             <td>${data(d.criadoEm)}</td>
             <td>${etiquetaStatus(d.status)}</td>
-            <td><div class="acoes">${botaoAcao("providencia", "prancheta", "Registrar providência")}</div></td>
+            <td><div class="acoes">${botaoAcao("detalhes", "olho", "Ver detalhes")}${botaoAcao("providencia", "prancheta", "Registrar providência")}</div></td>
         </tr>`
 });
 
-tabela.aoAgir((acao, denuncia) => {
+tabela.aoAgir(async (acao, denuncia) => {
+    if (acao === "detalhes") {
+        try {
+            const completa = await extrasService.buscarDenuncia(denuncia._id);
+            abrirModal({
+                titulo: "Detalhes da denúncia",
+                conteudo: `
+                    <div class="coluna">
+                        <p><strong>Denunciante:</strong> ${esc(completa.denunciante)}</p>
+                        <p><strong>Denunciado:</strong> ${esc(completa.denunciado)}</p>
+                        <p><strong>Descrição:</strong><br>${esc(completa.descricao).replace(/\n/g, "<br>")}</p>
+                        <p><strong>Serviço relacionado:</strong> ${esc(completa.servicoId || "Não informado")}</p>
+                        <p><strong>Data:</strong> ${data(completa.criadoEm)}</p>
+                        <p><strong>Status:</strong> ${esc(completa.status)}</p>
+                        <p><strong>Providência:</strong><br>${esc(completa.providencia || "Ainda não registrada").replace(/\n/g, "<br>")}</p>
+                    </div>`
+            });
+        } catch (erro) {
+            toast(erro.message, "erro");
+        }
+        return;
+    }
+
     abrirModal({
         titulo: "Registrar providência",
         conteudo: `
             <p class="texto-suave">${esc(denuncia.descricao)}</p>
-            <div class="campo mt"><label for="d-providencia">Providência tomada</label><textarea id="d-providencia">${esc(denuncia.providencia)}</textarea></div>
+            <div class="campo mt"><label for="d-providencia">Providência tomada</label><textarea id="d-providencia" required>${esc(denuncia.providencia)}</textarea></div>
             <p class="form-erro" id="d-erro"></p>`,
         acoes: [
             { texto: "Cancelar" },

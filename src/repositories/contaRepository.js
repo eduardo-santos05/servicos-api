@@ -12,8 +12,9 @@ export async function buscarUsuarioComSenhaPorId(id) {
     return await Usuario.findById(id).select("+senhaHash");
 }
 
-export async function atualizarSenhaHash(id, senhaHash) {
-    return await Usuario.findByIdAndUpdate(id, { $set: { senhaHash } }, { new: true, runValidators: true }).select("-senhaHash");
+// Grava a nova senha e registra o momento: as sessões anteriores deixam de valer
+export async function atualizarSenhaHash(id, senhaHash, camposExtras = {}) {
+    return await Usuario.findByIdAndUpdate(id, { $set: { senhaHash, senhaAlteradaEm: new Date(), ...camposExtras } }, { new: true, runValidators: true }).select("-senhaHash");
 }
 
 export async function salvarRecuperacao(dados) {
@@ -26,11 +27,7 @@ export async function removerRecuperacoesDoUsuario(usuarioId) {
 
 // Marca o pedido como usado na mesma operação, para o token valer uma única vez
 export async function usarRecuperacao(tokenHash) {
-    return await RecuperacaoSenha.findOneAndUpdate(
-        { tokenHash, usadoEm: null, expiraEm: { $gt: new Date() } },
-        { $set: { usadoEm: new Date() } },
-        { new: true }
-    );
+    return await RecuperacaoSenha.findOneAndUpdate({ tokenHash, usadoEm: null, expiraEm: { $gt: new Date() } }, { $set: { usadoEm: new Date() } }, { new: true });
 }
 
 /* Confirmação de e-mail */
@@ -45,6 +42,17 @@ export async function removerConfirmacoesDoUsuario(usuarioId) {
 // Remove o pedido na mesma operação, para o token valer uma única vez
 export async function usarConfirmacaoEmail(tokenHash) {
     return await ConfirmacaoEmail.findOneAndDelete({ tokenHash, expiraEm: { $gt: new Date() } });
+}
+
+/* Situação dos perfis */
+
+// Os perfis de contratante e prestador acompanham a situação da conta: conta inativa não aparece
+// nas pesquisas nem recebe solicitações, e ao reativar a conta os perfis voltam.
+export async function definirSituacaoDosPerfis(usuarioId, ativo) {
+    await Promise.all([
+        Prestador.updateMany({ usuarioId }, { $set: { ativo } }),
+        Contratante.updateMany({ usuarioId }, { $set: { ativo } })
+    ]);
 }
 
 /* Exclusão definitiva */
@@ -74,4 +82,15 @@ export async function excluirContaDefinitivamente(usuario) {
     await ConfirmacaoEmail.deleteMany({ usuarioId: usuario._id });
 
     return await Usuario.deleteOne({ _id: usuario._id });
+}
+
+export async function buscarPreferenciasUsuario(usuarioId) {
+    const usuario = await Usuario.findById(usuarioId).select("preferencias");
+    return usuario?.preferencias ?? null;
+}
+
+export async function atualizarPreferenciasUsuario(usuarioId, preferencias) {
+    const usuario = await Usuario.findByIdAndUpdate(usuarioId, { $set: { preferencias } }, { new: true, runValidators: true }).select("preferencias");
+
+    return usuario?.preferencias ?? null;
 }

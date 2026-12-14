@@ -4,7 +4,7 @@ import { registrarLog } from "./middlewares/registrarLog.js";
 import { usuarioRoutes } from "./routes/usuarioRoutes.js";
 import { servicoRoutes } from "./routes/servicoRoutes.js";
 import { prestadorRoutes } from "./routes/prestadorRoutes.js";
-import { contratanteRoutes } from "./routes/contratanteRoutes.js"
+import { contratanteRoutes } from "./routes/contratanteRoutes.js";
 import { authRoutes } from "./routes/authRoutes.js";
 import { gerarNotificacoes } from "./middlewares/gerarNotificacoes.js";
 import { contaRoutes } from "./routes/contaRoutes.js";
@@ -13,30 +13,48 @@ import { denunciaRoutes } from "./routes/denunciaRoutes.js";
 import { notificacaoRoutes } from "./routes/notificacaoRoutes.js";
 import { meusServicosRoutes } from "./routes/meusServicosRoutes.js";
 
+// Cria a aplicação Express
 let router = express();
 
+// Remove o cabeçalho que identifica o Express
 router.disable("x-powered-by");
 
-// Limite maior para aceitar a foto de perfil enviada pelo dispositivo (imagem em base64)
+// Configura os proxies confiáveis
+if (process.env.TRUST_PROXY) {
+    router.set("trust proxy", Number.isNaN(Number(process.env.TRUST_PROXY)) ? process.env.TRUST_PROXY : Number(process.env.TRUST_PROXY));
+}
+
+// Define os cabeçalhos de segurança
+router.use((req, res, next) => {
+    res.set({
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer"
+    });
+    next();
+});
+
+// Lê JSON de até 1 MB
 router.use(express.json({ limit: "1mb" }));
 
+// Garante que req.body exista
 router.use((req, res, next) => {
     req.body ??= {};
     next();
 });
 
+// Registra o log das requisições
 router.use(registrarLog);
 
-// Cria as notificações depois das respostas de sucesso das rotas de serviço
+// Gera notificações após o sucesso nas rotas de serviço
 router.use(gerarNotificacoes);
 
-// Front end (HTML, CSS e JS): arquivos estáticos da pasta src/view
-// no-cache: o navegador sempre revalida (ETag) e não fica preso a um CSS/JS antigo depois de uma atualização
+// Serve o front end, com revalidação de cache
 router.use(express.static(path.resolve(import.meta.dirname, "view"), {
     setHeaders: res => res.setHeader("Cache-Control", "no-cache")
 }));
 
-// Rotas: cada recurso cadastra as suas
+// Registra as rotas
 usuarioRoutes(router);
 servicoRoutes(router);
 prestadorRoutes(router);
@@ -48,10 +66,12 @@ denunciaRoutes(router);
 notificacaoRoutes(router);
 meusServicosRoutes(router);
 
+// Responde 404 para rotas inexistentes
 router.use((req, res) => {
     res.status(404).send({ erro: "Rota não encontrada" });
 });
 
+// Trata os erros da aplicação
 router.use((erro, req, res, next) => {
     if (res.headersSent) {
         return next(erro);

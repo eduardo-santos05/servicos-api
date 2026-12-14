@@ -5,7 +5,8 @@ import {
     buscarPorStatus,
     buscarPorDenuncianteId,
     salvar,
-    atualizarPorId
+    atualizarPorId,
+    resolverSeAberta
 } from "../repositories/denunciaRepository.js";
 import { criarNotificacao } from "./notificacaoService.js";
 import { buscarPorPerfil as buscarUsuariosPorPerfil } from "../repositories/usuarioRepository.js";
@@ -78,9 +79,18 @@ export async function registrarProvidenciaDenuncia(id, providencia) {
         throw new Error("Descreva a providência tomada");
     }
 
-    const denuncia = await atualizarPorId(id, {
+    const denuncia = await resolverSeAberta(id, {
         $set: { providencia: providencia.trim(), status: "Resolvida", resolvidoEm: new Date() }
     });
+
+    if (!denuncia) {
+        // Não existe ou já foi resolvida: quem chama recebe 404 só se o id for desconhecido
+        if (await buscarPorId(id)) {
+            throw new Error("Esta denúncia já foi resolvida");
+        }
+
+        return null;
+    }
 
     if (denuncia) {
         await criarNotificacao(denuncia.denuncianteId, {

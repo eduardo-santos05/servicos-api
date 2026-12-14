@@ -1,10 +1,10 @@
-import mongoose from 'mongoose'
+import mongoose from "mongoose";
 
 const notificacaoSchema = new mongoose.Schema({
     // Usuário que recebe a notificação
     usuarioId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Usuario',
+        ref: "Usuario",
         required: true
     },
 
@@ -39,11 +39,11 @@ const notificacaoSchema = new mongoose.Schema({
         default: false
     }
 }, {
-    timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' }
-})
+    timestamps: { createdAt: "criadoEm", updatedAt: "atualizadoEm" }
+});
 
 notificacaoSchema.index({ usuarioId: 1, criadoEm: -1 });
 
-const Notificacao = mongoose.model("Notificacao", notificacaoSchema)
+const Notificacao = mongoose.model("Notificacao", notificacaoSchema);
 
-export default Notificacao
+export default Notificacao;

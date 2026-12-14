@@ -6,7 +6,6 @@ export async function buscarPorCategoriaId(id) { return await post("/servicos/fi
 export async function buscarPorCategoriaNome(nome) { return await post("/servicos/filtrar-por-nome-da-categoria", { nome }); }
 export async function buscarPorTags(tags) { return await post("/servicos/filtrar-por-tags", { tags }); }
 export async function buscarPorModalidadeAtendimento(modalidade) { return await post("/servicos/filtrar-por-modalidade-de-atendimento", { modalidade }); }
-export async function buscarPorStatusAtendimento(statusAtendimento) { return await post("/servicos/filtrar-por-status-atendimento", { statusAtendimento }); }
 export async function buscarPorStatusPublicacao(statusPublicacao) { return await post("/servicos/filtrar-por-status-publicacao", { statusPublicacao }); }
 export async function criar(dados) { return await post("/servicos", dados); }
 export async function adicionarFeedback(id, feedback) { return await put(`/servicos/${id}/feedback`, feedback); }

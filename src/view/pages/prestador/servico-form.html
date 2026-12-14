@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="../../css/components.css">
     <link rel="stylesheet" href="../../css/animations.css">
     <link rel="stylesheet" href="../../css/pages/painel.css">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon/favicon-192.png">
 </head>
 <body class="painel" data-area="prestador" data-pagina="servico-form">
     <aside class="sidebar" id="sidebar"></aside>
@@ -44,7 +48,7 @@
                     </div>
                     <div class="campo">
                         <label for="tags">Especialidades relacionadas</label>
-                        <input type="text" id="tags" name="tags" placeholder="Separe por vírgula">
+                        <input type="text" id="tags" name="tags" placeholder="Ex.: instalação, manutenção (separe por vírgula)">
                     </div>
                     <div class="campo">
                         <label for="modalidadeAtendimento">Modalidade de atendimento</label>
@@ -75,6 +79,7 @@
             </form>
         </main>
     </div>
+    <script type="module" src="../../js/components/rotulosFormulario.js"></script>
 
     <script type="module" src="../../js/controllers/prestador/servico-form.js"></script>
 </body>

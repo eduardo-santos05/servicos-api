@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="../../css/components.css">
     <link rel="stylesheet" href="../../css/animations.css">
     <link rel="stylesheet" href="../../css/pages/painel.css">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon/favicon-192.png">
 </head>
 <body class="painel" data-area="contratante" data-pagina="solicitar">
     <aside class="sidebar" id="sidebar"></aside>
@@ -46,7 +50,7 @@
                         </div>
                         <div class="campo total">
                             <label for="descricao">Descrição da necessidade</label>
-                            <textarea id="descricao" name="descricao" placeholder="Explique o que precisa ser feito, medidas, materiais..." required></textarea>
+                            <textarea id="descricao" name="descricao" placeholder="Descreva o serviço necessário, incluindo medidas, materiais e prazos, se houver." required></textarea>
                         </div>
                         <div class="campo">
                             <label for="modalidadeAtendimento">Modalidade de atendimento</label>
@@ -54,12 +58,16 @@
                         </div>
                         <div class="campo">
                             <label for="periodo">Data ou período desejado</label>
-                            <input type="text" id="periodo" name="periodo" placeholder="Ex.: 20/01, pela manhã">
+                            <input type="text" id="periodo" name="periodo" placeholder="Ex.: 20/01, período da manhã">
+                        </div>
+                        <div class="campo total oculto" id="campo-endereco">
+                            <label for="enderecoId">Endereço cadastrado</label>
+                            <select id="enderecoId" name="enderecoId"></select>
                         </div>
                         <div class="campo total" id="campo-local">
                             <label for="local">Local de realização</label>
-                            <input type="text" id="local" name="local" placeholder="Endereço do atendimento">
-                            <small>Usado quando o atendimento é presencial ou híbrido.</small>
+                            <input type="text" id="local" name="local" placeholder="Rua, número, bairro e cidade">
+                            <small id="local-dica">Usado quando o atendimento é presencial ou híbrido. Você pode ajustar o texto antes de enviar.</small>
                         </div>
                         <div class="campo">
                             <label for="modelo">Modelo de precificação</label>
@@ -71,7 +79,7 @@
                         </div>
                         <div class="campo total">
                             <label for="tags">Palavras-chave</label>
-                            <input type="text" id="tags" name="tags" placeholder="Separe por vírgula">
+                            <input type="text" id="tags" name="tags" placeholder="Ex.: instalação, manutenção (separe por vírgula)">
                         </div>
                     </div>
                     <p class="form-erro mt" id="erro" role="alert"></p>
@@ -87,6 +95,7 @@
             </div>
         </main>
     </div>
+    <script type="module" src="../../js/components/rotulosFormulario.js"></script>
 
     <script type="module" src="../../js/controllers/contratante/solicitar.js"></script>
 </body>

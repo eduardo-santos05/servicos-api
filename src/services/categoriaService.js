@@ -5,15 +5,18 @@ import {
     buscarPorNome,
     salvar,
     atualizarPorId,
-    removerPorId
+    removerPorId,
+    existePadrao
 } from "../repositories/categoriaRepository.js";
+import { CATEGORIAS_PADRAO } from "../config/categoriasPadrao.js";
+import { chaveDeTexto, formatarTermo, limparTexto } from "../utils/normalizarTexto.js";
 
 function validarNome(nome) {
-    if (typeof nome !== "string" || !nome.trim()) {
+    if (typeof nome !== "string" || !limparTexto(nome)) {
         throw new Error("O nome da categoria é obrigatório");
     }
 
-    return nome.trim();
+    return formatarTermo(nome);
 }
 
 function validarDescricao(descricao) {
@@ -21,7 +24,43 @@ function validarDescricao(descricao) {
         throw new Error("A descrição da categoria precisa ser um texto");
     }
 
-    return descricao.trim();
+    return limparTexto(descricao);
+}
+
+export async function normalizarCategorias(categorias, jaVinculadas = []) {
+    if (!Array.isArray(categorias)) {
+        throw new Error("As categorias devem ser uma lista");
+    }
+
+    if (!categorias.length) {
+        return [];
+    }
+
+    const catalogo = await buscarTodas();
+    const resultado = new Map();
+
+    for (const item of categorias) {
+        const id = item?.id ? String(item.id) : "";
+        const chave = chaveDeTexto(typeof item === "string" ? item : item?.nome);
+
+        if (!id && !chave) {
+            continue;
+        }
+
+        const combina = (idOutro, nomeOutro) => (id && String(idOutro) === id) || (chave && chaveDeTexto(nomeOutro) === chave);
+        const oficial = catalogo.find(c => id && String(c._id) === id) ?? catalogo.find(c => combina(c._id, c.nome));
+        const anterior = jaVinculadas.find(c => combina(c.id, c.nome) || (oficial && combina(oficial._id, c.nome)));
+
+        if (oficial && (oficial.ativo || anterior)) {
+            resultado.set(String(oficial._id), { id: oficial._id, nome: oficial.nome });
+        } else if (anterior) {
+            resultado.set(chaveDeTexto(anterior.nome), { id: anterior.id, nome: anterior.nome });
+        } else {
+            throw new Error(`Categoria não disponível: "${limparTexto(typeof item === "string" ? item : item?.nome) || id}". Escolha uma da lista`);
+        }
+    }
+
+    return [...resultado.values()];
 }
 
 export async function listarCategorias() {
@@ -52,6 +91,29 @@ export async function criarCategoria(dados) {
     return await salvar(novaCategoria);
 }
 
+// Grava o catálogo inicial uma única vez por banco: depois disso, o que o administrador renomear,
+// desativar ou remover não é recriado. Categorias que já existiam com o mesmo nome são aproveitadas.
+export async function criarCategoriasPadrao() {
+    if (await existePadrao()) {
+        return 0;
+    }
+
+    let criadas = 0;
+
+    for (const categoria of CATEGORIAS_PADRAO) {
+        const existente = await buscarPorNome(categoria.nome);
+
+        if (existente) {
+            await atualizarPorId(existente._id, { $set: { padrao: true } });
+        } else {
+            await salvar({ ...categoria, padrao: true });
+            criadas++;
+        }
+    }
+
+    return criadas;
+}
+
 export async function atualizarCategoria(id, dados) {
     const campos = {};
 
@@ -73,7 +135,14 @@ export async function atualizarCategoria(id, dados) {
         throw new Error("Informe ao menos um campo para atualizar");
     }
 
-    return await atualizarPorId(id, { $set: campos });
+    const atualizada = await atualizarPorId(id, { $set: campos });
+
+    if (atualizada && campos.nome !== undefined) {
+        await renomearCategoriaNosPrestadores(id, atualizada.nome);
+        await renomearCategoriaNosServicos(id, atualizada.nome);
+    }
+
+    return atualizada;
 }
 
 export async function atualizarSituacaoCategoria(id, ativo) {

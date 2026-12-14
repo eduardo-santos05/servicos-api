@@ -5,7 +5,7 @@ import { esc } from "../utils/formatar.js";
 import { avatar } from "../utils/dom.js";
 import { autenticar, somenteAdmin, exigirPerfil } from "../middlewares/autenticar.js";
 import { encerrarSessao, temPerfil } from "../services/sessaoService.js";
-import { listarNotificacoes } from "../services/extrasService.js";
+import { listarNotificacoes, buscarPreferenciasConta, salvarPreferenciasConta } from "../services/extrasService.js";
 import { logo, faixaDemo } from "./cabecalho.js";
 import { toast } from "./toast.js";
 import { iniciarAssistencia } from "./assistencia.js";
@@ -43,8 +43,10 @@ const MENUS = {
             ["dashboard", "Indicadores", "grafico"],
             ["usuarios", "Usuários", "usuarios"],
             ["prestadores", "Prestadores", "escudo"],
+            ["certificacoes", "Certificações", "check"],
             ["contratantes", "Contratantes", "usuario"],
             ["servicos", "Serviços", "maleta"],
+            ["atendimentos", "Atendimentos", "prancheta"],
             ["categorias", "Categorias", "etiqueta"],
             ["denuncias", "Denúncias", "bandeira"]
         ]
@@ -108,13 +110,17 @@ export async function iniciarPainel({ area, pagina, titulo, exigePerfil = true }
     document.querySelector("#topbar").innerHTML = `
         <button class="btn btn-fantasma btn-icone" id="alternar-sidebar" aria-label="Expandir ou recolher o menu">${icone("menu")}</button>
         <h1>${esc(titulo)}</h1>
-        <button class="btn btn-fantasma btn-icone" id="ajuda-topbar" type="button" aria-label="Ajuda desta tela" title="Ajuda (F1 ou Shift + ?)">${icone("ajuda")}</button>
+        <button class="btn btn-fantasma btn-icone" id="ajuda-topbar" type="button" aria-label="Ajuda desta tela" title="Ajuda (F1)">${icone("ajuda")}</button>
         <a class="btn btn-fantasma btn-icone sino" id="sino" href="${rota("pages/conta/notificacoes.html")}" aria-label="Notificações">${icone("sino")}</a>
         <a class="topbar-usuario" href="${rota("pages/conta/configuracoes.html")}">${avatar(usuario.nome, usuario.fotoPerfilUrl, "p")}<span>${esc(usuario.nome)}</span></a>`;
 
-    // Sidebar: expansão e recolhimento suaves (a preferência fica salva)
-    if (localStorage.getItem("sidebarRecolhida") === "1") {
-        document.body.classList.add("sidebar-recolhida");
+    // Sidebar: aplica a preferência sincronizada com a conta
+    try {
+        const preferencias = await buscarPreferenciasConta();
+        localStorage.setItem("sidebarRecolhida", preferencias.sidebarRecolhida ? "1" : "0");
+        document.body.classList.toggle("sidebar-recolhida", Boolean(preferencias.sidebarRecolhida));
+    } catch {
+        document.body.classList.toggle("sidebar-recolhida", localStorage.getItem("sidebarRecolhida") === "1");
     }
 
     document.querySelector("#alternar-sidebar").addEventListener("click", () => {
@@ -123,6 +129,12 @@ export async function iniciarPainel({ area, pagina, titulo, exigePerfil = true }
         } else {
             const recolhida = document.body.classList.toggle("sidebar-recolhida");
             localStorage.setItem("sidebarRecolhida", recolhida ? "1" : "0");
+            buscarPreferenciasConta().then(preferencias => salvarPreferenciasConta({ ...preferencias, sidebarRecolhida: recolhida }))
+                .catch(erro => {
+                    document.body.classList.toggle("sidebar-recolhida", !recolhida);
+                    localStorage.setItem("sidebarRecolhida", !recolhida ? "1" : "0");
+                    toast(erro.message || "Não foi possível salvar a preferência.", "erro");
+                });
         }
     });
 

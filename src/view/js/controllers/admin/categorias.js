@@ -38,7 +38,7 @@ function abrirFormulario(categoria = {}) {
         titulo: categoria._id ? "Editar categoria" : "Nova categoria",
         conteudo: `
             <div class="coluna">
-                <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" value="${esc(categoria.nome)}"></div>
+                <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" required value="${esc(categoria.nome)}"></div>
                 <div class="campo"><label for="c-descricao">Descrição</label><textarea id="c-descricao">${esc(categoria.descricao)}</textarea></div>
                 <p class="form-erro" id="c-erro"></p>
             </div>`,

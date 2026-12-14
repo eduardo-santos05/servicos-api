@@ -83,3 +83,16 @@ export function etiquetaStatus(status, grupo) {
 export function cidadeEstado(endereco) {
     return endereco?.cidade ? `${endereco.cidade}${endereco.estado ? " - " + endereco.estado : ""}` : "Localização não informada";
 }
+
+// Endereço em uma linha: "Rua X, 123 - Apto 4, Bairro, Cidade/UF, CEP 00000-000"
+export function enderecoEmLinha(e) {
+    if (!e) {
+        return "";
+    }
+
+    const rua = [e.logradouro, e.numero].filter(Boolean).join(", ");
+    const ruaComplemento = e.complemento ? `${rua} - ${e.complemento}` : rua;
+    const cidade = [e.cidade, e.estado].filter(Boolean).join("/");
+
+    return [ruaComplemento, e.bairro, cidade, e.cep ? `CEP ${e.cep}` : ""].filter(Boolean).join(", ");
+}

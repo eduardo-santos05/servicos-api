@@ -10,33 +10,22 @@ import {
 } from "../repositories/contratanteRepository.js";
 import { existePorContratanteId } from "../repositories/servicoRepository.js";
 import { atualizarPorId as atualizarUsuarioPorId } from "../repositories/usuarioRepository.js";
+import { documentoEmUsoPorOutraConta } from "../repositories/documentoRepository.js";
 import { normalizarContato, validarFotoPerfil } from "../utils/validarCampos.js";
-
-function validarTipoEDocumento(dados) {
-    if (dados.tipoPessoa === "PF" && dados.documento !== undefined && dados.documento.length !== 11) {
-        throw new Error("Pessoa física (PF) deve informar um CPF");
-    }
-
-    if (dados.tipoPessoa === "PJ" && dados.documento !== undefined && dados.documento.length !== 14) {
-        throw new Error("Pessoa jurídica (PJ) deve informar um CNPJ");
-    }
-}
+import { alteraIdentidade, prepararIdentidade, traduzirErroDeDuplicidade } from "../utils/identidade.js";
 
 const CAMPOS_PERMITIDOS = [
-    "tipoPessoa",
-    "nomeExibicao",
-    "razaoSocialOuNomeCompleto",
-    "documento",
-    "inscricaoEstadualOuMunicipal",
     "fotoPerfilUrl",
     "contato",
     "enderecos"
 ];
 
-function filtrarCampos(dados) {
-    validarTipoEDocumento(dados);
-
+function filtrarCampos(dados, atual) {
     const filtrado = {};
+
+    if (!atual || alteraIdentidade(dados)) {
+        Object.assign(filtrado, prepararIdentidade(dados, atual));
+    }
 
     CAMPOS_PERMITIDOS.forEach(campo => {
         if (dados[campo] !== undefined) {
@@ -113,6 +102,12 @@ export async function buscarContratantesPorTipoPessoa(tipoPessoa) {
     return await buscarPorTipoPessoa(tipoPessoa);
 }
 
+async function garantirDocumentoLivre(documento, usuarioId) {
+    if (documento && await documentoEmUsoPorOutraConta(documento, usuarioId)) {
+        throw new Error("Este CPF/CNPJ já está cadastrado em outra conta");
+    }
+}
+
 export async function criarContratante(dados, usuarioId) {
     if (await buscarPorUsuarioId(usuarioId)) {
         throw new Error("Este usuário já possui um perfil de contratante");
@@ -120,9 +115,17 @@ export async function criarContratante(dados, usuarioId) {
 
     const novo = { ...filtrarCampos(dados), usuarioId };
 
+    await garantirDocumentoLivre(novo.documento, usuarioId);
+
     novo.enderecos = validarEnderecos(novo.enderecos ?? []);
 
-    const contratante = await salvar(novo);
+    let contratante;
+
+    try {
+        contratante = await salvar(novo);
+    } catch (erro) {
+        throw traduzirErroDeDuplicidade(erro);
+    }
 
     await atualizarUsuarioPorId(usuarioId, { $addToSet: { perfis: "contratante" }, $set: { contratanteId: contratante._id } });
 
@@ -130,13 +133,26 @@ export async function criarContratante(dados, usuarioId) {
 }
 
 export async function atualizarContratante(id, usuarioId, dados) {
-    const atualizacao = filtrarCampos(dados);
+    const atual = await buscarPorId(id);
+
+    // Perfil inexistente ou de outra conta: o controller responde 404
+    if (!atual || !atual.ativo || String(atual.usuarioId) !== String(usuarioId)) {
+        return null;
+    }
+
+    const atualizacao = filtrarCampos(dados, atual);
+
+    await garantirDocumentoLivre(atualizacao.documento, usuarioId);
 
     if (atualizacao.enderecos !== undefined) {
         atualizacao.enderecos = validarEnderecos(atualizacao.enderecos);
     }
 
-    return await atualizarPorId(id, usuarioId, atualizacao);
+    try {
+        return await atualizarPorId(id, usuarioId, atualizacao);
+    } catch (erro) {
+        throw traduzirErroDeDuplicidade(erro);
+    }
 }
 
 export async function removerContratante(id) {

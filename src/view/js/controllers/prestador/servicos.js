@@ -34,11 +34,11 @@ function desenhar() {
 
     html($("#linhas"), servicos.map(s => `
         <tr data-id="${s._id}">
-            <td><strong>${esc(s.titulo)}</strong><br><span class="texto-pequeno">${esc(s.descricao.split("\n")[0].slice(0, 70))}</span></td>
+            <td><strong>${esc(s.titulo)}</strong><br><span class="texto-pequeno celula-descricao">${esc(s.descricao.split("\n")[0])}</span></td>
             <td>${servicoService.ehDoCatalogo(s) ? '<span class="etiqueta neutra">Catálogo</span>' : etiquetaStatus(s.statusAtendimento)}</td>
             <td>${esc(s.categoria?.nome)}</td>
             <td>${rotulo("modalidadeAtendimento", s.modalidadeAtendimento)}</td>
-            <td>${rotulo("modelo", s.precificacao?.modelo)}<br><span class="texto-pequeno">${preco(s.precificacao)}</span></td>
+            <td>${rotulo("modelo", s.precificacao?.modelo)}${s.precificacao?.modelo === "sob_orcamento" ? "" : `<br><span class="texto-pequeno">${preco(s.precificacao)}</span>`}</td>
             <td data-celula-status>${etiquetaStatus(s.statusPublicacao, "statusPublicacao")}</td>
             <td>
                 <div class="acoes">

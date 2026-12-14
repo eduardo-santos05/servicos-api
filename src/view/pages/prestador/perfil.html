@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="../../css/components.css">
     <link rel="stylesheet" href="../../css/animations.css">
     <link rel="stylesheet" href="../../css/pages/painel.css">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon/favicon-192.png">
 </head>
 <body class="painel" data-area="prestador" data-pagina="perfil">
     <aside class="sidebar" id="sidebar"></aside>
@@ -26,6 +30,7 @@
             </div>
 
             <div class="aviso oculto" id="aviso-novo"><i data-icone="maleta" data-tamanho="18"></i><span>Crie o seu perfil profissional para oferecer serviços. Após o envio, a equipe fará a verificação.</span></div>
+            <div class="aviso oculto" id="aviso-outro-perfil" role="status"><i data-icone="usuario" data-tamanho="18"></i><span>Preenchemos os campos com os dados do seu perfil de contratante. Confira e ajuste o que for diferente antes de salvar.</span></div>
 
             <!-- Verificação e métricas -->
             <section class="grade grade-3 oculto" id="situacao">
@@ -44,31 +49,40 @@
                         <input type="hidden" id="fotoPerfilUrl" name="fotoPerfilUrl">
                         <div class="linha">
                             <button type="button" class="btn btn-contorno btn-p" id="escolher-foto"><i data-icone="imagem" data-tamanho="16"></i> Escolher do dispositivo</button>
-                            <button type="button" class="btn btn-fantasma btn-p oculto" id="remover-foto">Remover foto</button>
+                            <button type="button" class="btn btn-perigo btn-p oculto" id="remover-foto">Remover foto</button>
                         </div>
                         <small class="texto-pequeno">Use uma foto da galeria ou da câmera. Você pode girar, dar zoom e enquadrar antes de salvar.</small>
                     </div>
                     </div>
                     <div class="form-grade">
-                        <div class="campo">
-                            <label for="nomeExibicao">Nome de exibição</label>
-                            <input type="text" id="nomeExibicao" name="nomeExibicao" required>
+                        <div class="campo total">
+                            <label for="tipoPessoa">Tipo de perfil</label>
+                            <select id="tipoPessoa" name="tipoPessoa" required aria-describedby="tipoPessoa-dica"></select>
+                            <small class="campo-dica" id="tipoPessoa-dica">Escolha primeiro: os campos abaixo mudam conforme o tipo.</small>
                         </div>
-                        <div class="campo">
-                            <label for="razaoSocialOuNomeCompleto">Nome completo ou razão social</label>
-                            <input type="text" id="razaoSocialOuNomeCompleto" name="razaoSocialOuNomeCompleto" required>
+                        <div class="campo" id="campo-documento">
+                            <label for="documento">CPF</label>
+                            <input type="text" id="documento" name="documento" data-mascara="documento" required aria-describedby="documento-dica">
+                            <small class="campo-dica" id="documento-dica"></small>
                         </div>
-                        <div class="campo">
-                            <label for="tipoPessoa">Tipo de pessoa</label>
-                            <select id="tipoPessoa" name="tipoPessoa" required></select>
+                        <div class="campo oculto" id="campo-cpfResponsavel">
+                            <label for="cpfResponsavel">CPF do responsável legal</label>
+                            <input type="text" id="cpfResponsavel" name="cpfResponsavel" data-mascara="cpf" placeholder="Informe os 11 dígitos do CPF" disabled aria-describedby="cpfResponsavel-dica">
+                            <small class="campo-dica" id="cpfResponsavel-dica">CPF da pessoa que responde legalmente pela empresa.</small>
                         </div>
-                        <div class="campo">
-                            <label for="documento">Documento (CPF ou CNPJ)</label>
-                            <input type="text" id="documento" name="documento" data-mascara="documento" placeholder="Somente números: CPF (11) ou CNPJ (14)" required>
+                        <div class="campo total">
+                            <label for="razaoSocialOuNomeCompleto">Nome completo</label>
+                            <input type="text" id="razaoSocialOuNomeCompleto" name="razaoSocialOuNomeCompleto" required autocomplete="off" aria-describedby="razaoSocialOuNomeCompleto-dica">
+                            <small class="campo-dica" id="razaoSocialOuNomeCompleto-dica"></small>
+                        </div>
+                        <div class="campo total">
+                            <label for="nomeExibicao">Nome de exibição<span data-marcador-campo class="campo-opcional"> (opcional)</span></label>
+                            <input type="text" id="nomeExibicao" name="nomeExibicao" maxlength="100" autocomplete="off" aria-describedby="nomeExibicao-dica">
+                            <small class="campo-dica" id="nomeExibicao-dica"></small>
                         </div>
                         <div class="campo total">
                             <label for="biografia">Biografia</label>
-                            <textarea id="biografia" name="biografia" maxlength="1000" placeholder="Conte sua experiência e como você trabalha"></textarea>
+                            <textarea id="biografia" name="biografia" maxlength="1000" placeholder="Descreva sua experiência, áreas de atuação e forma de trabalho"></textarea>
                         </div>
                     </div>
                 </section>
@@ -76,12 +90,16 @@
                 <section class="cartao">
                     <h3>Categorias e especialidades</h3>
                     <div class="form-grade">
-                        <div class="campo">
-                            <label for="categorias">Categorias</label>
-                            <input type="text" id="categorias" name="categorias" placeholder="Ex.: Elétrica, Reformas">
-                            <small>Separe por vírgula.</small>
+                        <div class="campo total">
+                            <label for="busca-categoria">Categorias</label>
+                            <div class="seletor" id="seletor-categorias">
+                                <div class="seletor-escolhidas etiquetas" aria-live="polite"></div>
+                                <input type="text" id="busca-categoria" placeholder="Busque e selecione uma opção" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lista-categorias" aria-autocomplete="list">
+                                <ul class="seletor-lista oculto" id="lista-categorias" role="listbox" aria-label="Categorias disponíveis"></ul>
+                            </div>
+                            <small>Escolha uma ou mais. Clique no × para remover.</small>
                         </div>
-                        <div class="campo">
+                        <div class="campo total">
                             <label for="especialidades">Especialidades</label>
                             <input type="text" id="especialidades" name="especialidades" placeholder="Ex.: Iluminação, Quadros de energia">
                             <small>Separe por vírgula.</small>
@@ -95,15 +113,16 @@
                         <button class="btn btn-p btn-contorno" type="button" id="nova-certificacao"><i data-icone="mais" data-tamanho="14"></i> Adicionar</button>
                     </div>
                     <div id="certificacoes"></div>
+                    <p class="texto-pequeno">Informe o nome da certificação e, se houver, o código de registro. Anexe um comprovante em PDF ou imagem para que a equipe possa analisar e verificar a informação. Fotos grandes são reduzidas automaticamente; arquivos PDF devem ter até 500 KB.</p>
                 </section>
 
                 <section class="cartao">
                     <h3>Contato e localização</h3>
                     <div class="form-grade">
-                        <div class="campo"><label for="telefone">Telefone</label><input type="tel" id="telefone" name="telefone" data-mascara="telefone" placeholder="DDD + número, só números" required></div>
-                        <div class="campo"><label for="whatsapp">WhatsApp</label><input type="tel" id="whatsapp" name="whatsapp" data-mascara="telefone" placeholder="DDD + número, só números"></div>
+                        <div class="campo"><label for="telefone">Telefone</label><input type="tel" id="telefone" name="telefone" data-mascara="telefone" placeholder="DDD + número" required></div>
+                        <div class="campo"><label for="whatsapp">WhatsApp</label><input type="tel" id="whatsapp" name="whatsapp" data-mascara="telefone" placeholder="DDD + número"></div>
                         <div class="campo total"><label for="emailComercial">E-mail comercial</label><input type="email" id="emailComercial" name="emailComercial"></div>
-                        <div class="campo"><label for="cep">CEP</label><input type="text" id="cep" name="cep" required></div>
+                        <div class="campo"><label for="cep">CEP</label><input type="text" id="cep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" required aria-describedby="cep-aviso"><small id="cep-aviso" role="status">Digite o CEP para preencher o endereço.</small></div>
                         <div class="campo"><label for="logradouro">Logradouro</label><input type="text" id="logradouro" name="logradouro" required></div>
                         <div class="campo"><label for="numero">Número</label><input type="text" id="numero" name="numero"></div>
                         <div class="campo"><label for="bairro">Bairro</label><input type="text" id="bairro" name="bairro" required></div>
@@ -118,6 +137,7 @@
             </form>
         </main>
     </div>
+    <script type="module" src="../../js/components/rotulosFormulario.js"></script>
 
     <script type="module" src="../../js/controllers/prestador/perfil.js"></script>
 </body>

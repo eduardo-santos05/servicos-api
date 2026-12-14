@@ -16,7 +16,11 @@ import {
 
 import { buscarPorPrestadorId, existePorPrestadorId } from "../repositories/servicoRepository.js";
 import { atualizarPorId as atualizarUsuarioPorId } from "../repositories/usuarioRepository.js";
+import { documentoEmUsoPorOutraConta } from "../repositories/documentoRepository.js";
 import { normalizarContato, validarFotoPerfil } from "../utils/validarCampos.js";
+import { chaveDeTexto, limparTexto, normalizarTermos } from "../utils/normalizarTexto.js";
+import { normalizarCategorias } from "./categoriaService.js";
+import { alteraIdentidade, prepararIdentidade, traduzirErroDeDuplicidade } from "../utils/identidade.js";
 
 export async function listarPrestadores() {
     return await buscarTodos();
@@ -24,6 +28,25 @@ export async function listarPrestadores() {
 
 export async function buscarPrestadorPorId(id) {
     return await buscarPublicoPorId(id);
+}
+
+// Nota, comentário, data e categoria das avaliações; null quando o prestador não está ativo
+export async function listarAvaliacoesDoPrestador(id) {
+    if (!await buscarPublicoPorId(id)) {
+        return null;
+    }
+
+    const servicos = await buscarPorPrestadorId(id);
+
+    return servicos
+        .filter(s => typeof s.feedback?.nota === "number")
+        .map(s => ({
+            nota: s.feedback.nota,
+            comentario: s.feedback.comentario?.texto,
+            criadoEm: s.feedback.criadoEm,
+            categoria: s.categoria?.nome
+        }))
+        .sort((a, b) => b.criadoEm - a.criadoEm);
 }
 
 export async function buscarPrestadorDoUsuario(usuarioId) {
@@ -74,21 +97,105 @@ function normalizarCamposDeContato(dados) {
     }
 }
 
-function validarTipoEDocumento(dados) {
-    if (dados.tipoPessoa === "PF" && dados.documento !== undefined && dados.documento.length !== 11) {
-        throw new Error("Pessoa física (PF) deve informar um CPF");
+// Campos que não fazem parte da identificação (essa é tratada por prepararIdentidade)
+const camposPermitidos = ["biografia", "fotoPerfilUrl", "contato", "endereco", "categorias", "especialidades", "certificacoes", "portfolio", "disponibilidade"];
+
+// "verificado" é definido pela plataforma, nunca pelo prestador: só permanece em uma certificação
+// já salva cujo nome e código não mudaram
+function normalizarCertificacoes(lista, atuais = []) {
+    if (!Array.isArray(lista)) {
+        throw new Error("As certificações devem ser uma lista");
     }
 
-    if (dados.tipoPessoa === "PJ" && dados.documento !== undefined && dados.documento.length !== 14) {
-        throw new Error("Pessoa jurídica (PJ) deve informar um CNPJ");
+    const chave = (c) => `${chaveDeTexto(c.nome)}|${chaveDeTexto(c.codigoRegistro)}`;
+    const resultado = new Map();
+    const usados = new Set();
+
+    for (const item of lista) {
+        const nome = limparTexto(item?.nome);
+        const codigoRegistro = limparTexto(item?.codigoRegistro);
+
+        if (!nome && !codigoRegistro) {
+            continue;
+        }
+
+        if (!nome) {
+            throw new Error("Informe o nome da certificação");
+        }
+
+        if (nome.length > 150 || codigoRegistro.length > 60) {
+            throw new Error("A certificação aceita até 150 caracteres no nome e 60 no código de registro");
+        }
+
+        const certificacao = { nome, codigoRegistro };
+        const livre = (c) => !usados.has(String(c._id));
+        const igual = atuais.find(c => livre(c) && chave(c) === chave(certificacao));
+        // Nome ou código alterado: mantém o registro e o comprovante, mas volta para análise
+        const anterior = igual ?? atuais.find(c => livre(c) && item?._id && String(c._id) === String(item._id));
+        if (anterior) usados.add(String(anterior._id));
+
+        resultado.set(chave(certificacao), {
+            ...certificacao,
+            ...(anterior?._id ? { _id: anterior._id } : {}),
+            // O comprovante só entra pela rota de envio de documento, nunca pelo perfil
+            documentoUrl: anterior?.documentoUrl,
+            documentoEnviadoEm: anterior?.documentoEnviadoEm,
+            verificado: igual?.verificado === true,
+            rejeitado: igual?.rejeitado === true,
+            motivoRejeicao: igual?.motivoRejeicao
+        });
+    }
+
+    if (resultado.size > 10) {
+        throw new Error("São aceitas até 10 certificações");
+    }
+
+    return [...resultado.values()];
+}
+
+// Categorias saem do catálogo; especialidades são texto livre padronizado
+async function normalizarClassificacao(campos, atual) {
+    if (campos.categorias !== undefined) {
+        campos.categorias = await normalizarCategorias(campos.categorias, atual?.categorias);
+    }
+
+    if (campos.especialidades !== undefined) {
+        campos.especialidades = normalizarTermos(campos.especialidades);
+    }
+
+    if (campos.certificacoes !== undefined) {
+        campos.certificacoes = normalizarCertificacoes(campos.certificacoes, atual?.certificacoes);
+    }
+
+    return campos;
+}
+
+async function garantirDocumentoLivre(documento, usuarioId) {
+    if (documento && await documentoEmUsoPorOutraConta(documento, usuarioId)) {
+        throw new Error("Este CPF/CNPJ já está cadastrado em outra conta");
     }
 }
 
-const camposPermitidos = ["tipoPessoa", "nomeExibicao", "razaoSocialOuNomeCompleto", "documento", "biografia", "fotoPerfilUrl", "contato", "endereco", "categorias", "especialidades", "certificacoes", "portfolio", "disponibilidade"];
+// "atual" é o perfil já salvo (na atualização). A identificação (tipo, documentos, nomes) só é
+// revalidada quando a requisição mexe nela, para não bloquear edições parciais (portfólio, disponibilidade...).
+function montarCampos(dados, atual) {
+    const campos = {};
+
+    if (!atual || alteraIdentidade(dados)) {
+        Object.assign(campos, prepararIdentidade(dados, atual));
+    }
+
+    camposPermitidos.forEach(c => {
+        if (dados[c] !== undefined) {
+            campos[c] = dados[c];
+        }
+    });
+
+    return campos;
+}
 
 export async function criarPrestador(dados) {
     validarBloqueioMetricas(dados);
-    validarTipoEDocumento(dados);
     normalizarCamposDeContato(dados);
 
     const usuarioId = dados.usuarioId;
@@ -101,15 +208,17 @@ export async function criarPrestador(dados) {
         throw new Error("Este usuário já possui um perfil de prestador");
     }
 
-    const novo = { usuarioId };
+    const novo = { usuarioId, ...await normalizarClassificacao(montarCampos(dados)) };
 
-    camposPermitidos.forEach(c => {
-        if (dados[c] !== undefined) {
-            novo[c] = dados[c];
-        }
-    });
+    await garantirDocumentoLivre(novo.documento, usuarioId);
 
-    const p = await salvar(novo);
+    let p;
+
+    try {
+        p = await salvar(novo);
+    } catch (erro) {
+        throw traduzirErroDeDuplicidade(erro);
+    }
 
     await atualizarUsuarioPorId(usuarioId, {
         $addToSet: { perfis: "prestador" },
@@ -121,18 +230,24 @@ export async function criarPrestador(dados) {
 
 export async function atualizarPrestador(id, usuarioId, dados) {
     validarBloqueioMetricas(dados);
-    validarTipoEDocumento(dados);
     normalizarCamposDeContato(dados);
 
-    const atualizacao = {};
+    const atual = await buscarPorId(id);
 
-    camposPermitidos.forEach(c => {
-        if (dados[c] !== undefined) {
-            atualizacao[c] = dados[c];
-        }
-    });
+    // Perfil inexistente ou de outra conta: o controller responde 404
+    if (!atual || !atual.ativo || String(atual.usuarioId) !== String(usuarioId)) {
+        return null;
+    }
 
-    return await atualizarPorUsuarioId(id, usuarioId, { $set: atualizacao });
+    const atualizacao = await normalizarClassificacao(montarCampos(dados, atual), atual);
+
+    await garantirDocumentoLivre(atualizacao.documento, usuarioId);
+
+    try {
+        return await atualizarPorUsuarioId(id, usuarioId, { $set: atualizacao });
+    } catch (erro) {
+        throw traduzirErroDeDuplicidade(erro);
+    }
 }
 
 export async function calcularMediaAvaliacaoPrestador(prestadorId, session = null) {

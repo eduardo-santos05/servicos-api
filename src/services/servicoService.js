@@ -6,18 +6,35 @@ import {
     buscarPorTags,
     buscarPorTipo,
     buscarPorModalidadeAtendimento,
-    buscarPorStatusAtendimento,
     buscarPorStatusPublicacao,
     salvar,
     adicionarFeedbackPorId,
     atualizarPorId,
+    atualizarStatusSe,
     inativarPorId,
-    removerPorId
+    removerPorId,
+    listarAtendimentosAdmin,
+    atualizarStatusAdminSe
 } from "../repositories/servicoRepository.js";
 
-import { buscarPorId as buscarPrestadorPorId, buscarPorUsuarioId as buscarPrestadorDoUsuario, atualizarPorId as atualizarPrestadorPorId } from "../repositories/prestadorRepository.js";
+import { 
+    buscarPorId as buscarPrestadorPorId, 
+    buscarPorUsuarioId as buscarPrestadorDoUsuario, 
+    atualizarPorId as atualizarPrestadorPorId 
+} from "../repositories/prestadorRepository.js";
+
 import { calcularMediaAvaliacaoPrestador } from "./prestadorService.js";
-import { buscarPorId as buscarContratantePorId, buscarPorUsuarioId, incrementarContratacoesConcluidas } from "../repositories/contratanteRepository.js";
+
+import { 
+    buscarPorId as buscarContratantePorId, 
+    buscarPorUsuarioId, 
+    incrementarContratacoesConcluidas, 
+    incrementarCancelamentos 
+} from "../repositories/contratanteRepository.js";
+
+import { normalizarCategorias } from "./categoriaService.js";
+import { normalizarTermos } from "../utils/normalizarTexto.js";
+
 import mongoose from "mongoose";
 
 export async function listarServicos() {
@@ -60,14 +77,6 @@ export async function buscarServicosPorModalidadeAtendimento(modalidade) {
     return await buscarPorModalidadeAtendimento(modalidade);
 }
 
-export async function buscarServicosPorStatusAtendimento(status) {
-    if (typeof status !== "string" || !["Solicitado", "Aceito", "Concluído", "Cancelado"].includes(status)) {
-        throw new Error("Status de atendimento inválido");
-    }
-
-    return await buscarPorStatusAtendimento(status);
-}
-
 export async function buscarServicosPorStatusPublicacao(status) {
     if (typeof status !== "string" || !["rascunho", "ativo", "pausado", "arquivado"].includes(status)) {
         throw new Error("Status de publicação inválido");
@@ -88,9 +97,25 @@ function copiarCamposEditaveis(dados, destino) {
     return destino;
 }
 
-// Um mesmo POST /servicos atende a dois casos:
-// - o contratante solicita um serviço a um prestador verificado (gera um atendimento);
-// - o prestador cadastra um serviço no próprio catálogo (sem contratante e sem atendimento).
+// Categoria oficial do catálogo e tags padronizadas
+async function normalizarClassificacao(campos, jaVinculadas) {
+    if (campos.categoria !== undefined) {
+        const [categoria] = await normalizarCategorias([campos.categoria], jaVinculadas);
+
+        if (!categoria) {
+            throw new Error("Informe a categoria do serviço");
+        }
+
+        campos.categoria = { ...campos.categoria, ...categoria };
+    }
+
+    if (campos.tags !== undefined) {
+        campos.tags = normalizarTermos(campos.tags, "As tags");
+    }
+
+    return campos;
+}
+
 export async function criarServico(dados, usuarioId) {
     if (dados.avaliacao != null || dados.feedback != null) {
         throw new Error("Não é possível criar um serviço com avaliação ou feedback");
@@ -99,11 +124,11 @@ export async function criarServico(dados, usuarioId) {
     const meuPrestador = await buscarPrestadorDoUsuario(usuarioId);
 
     if (meuPrestador && (dados.prestadorId == null || String(dados.prestadorId) === String(meuPrestador._id))) {
-        return await salvar(copiarCamposEditaveis(dados, {
+        return await salvar(await normalizarClassificacao(copiarCamposEditaveis(dados, {
             prestadorId: meuPrestador._id,
             contratanteId: null,
             statusAtendimento: "Solicitado"
-        }));
+        }), meuPrestador.categorias));
     }
 
     if (dados.prestadorId == null) {
@@ -130,11 +155,11 @@ export async function criarServico(dados, usuarioId) {
         throw new Error("Prestador ainda não foi verificado");
     }
 
-    return await salvar(copiarCamposEditaveis(dados, {
+    return await salvar(await normalizarClassificacao(copiarCamposEditaveis(dados, {
         contratanteId: contratante._id,
         prestadorId: prestador._id,
         statusAtendimento: "Solicitado"
-    }));
+    }), prestador.categorias));
 }
 
 export async function atualizarServico(id, dados) {
@@ -148,13 +173,17 @@ export async function atualizarServico(id, dados) {
         throw new Error("Só é possível alterar um serviço que ainda está como Solicitado");
     }
 
-    return await atualizarPorId(id, copiarCamposEditaveis(dados, {}));
+    const prestador = await buscarPrestadorPorId(servicoAtual.prestadorId);
+    const jaVinculadas = [servicoAtual.categoria, ...(prestador?.categorias ?? [])];
+
+    return await atualizarPorId(id, await normalizarClassificacao(copiarCamposEditaveis(dados, {}), jaVinculadas));
 }
 
 const TRANSICOES_POR_PAPEL = {
     prestador: {
         "Solicitado": ["Aceito", "Cancelado"],
-        "Aceito": ["Concluído", "Cancelado"]
+        "Aceito": ["Em andamento", "Cancelado"],
+        "Em andamento": ["Concluído"]
     },
     contratante: {
         "Solicitado": ["Cancelado"],
@@ -185,7 +214,7 @@ export async function atualizarStatusServico(id, statusAtendimento, usuarioId) {
         throw new Error("Você não participa deste serviço");
     }
 
-    if (typeof statusAtendimento !== "string" || !["Solicitado", "Aceito", "Concluído", "Cancelado"].includes(statusAtendimento)) {
+    if (typeof statusAtendimento !== "string" || !["Solicitado", "Aceito", "Em andamento", "Concluído", "Cancelado"].includes(statusAtendimento)) {
         throw new Error("Status de atendimento inválido");
     }
 
@@ -193,12 +222,86 @@ export async function atualizarStatusServico(id, statusAtendimento, usuarioId) {
         throw new Error(`O ${papel} não pode mudar o serviço de "${servico.statusAtendimento}" para "${statusAtendimento}"`);
     }
 
-    const atualizado = await atualizarPorId(id, { $set: { statusAtendimento } });
+    // Transição condicional: se outra requisição já mudou o status, esta não aplica nada (nem os contadores)
+    const atualizado = await atualizarStatusSe(id, servico.statusAtendimento, statusAtendimento, { statusAnterior: servico.statusAtendimento, statusNovo: statusAtendimento, alteradoPor: usuarioId, papel, criadoEm: new Date() });
 
-    // Só chega aqui uma vez por serviço (Aceito -> Concluído), então o contador não duplica
-    if (atualizado && statusAtendimento === "Concluído") {
+    if (!atualizado) {
+        throw new Error("O status deste serviço acabou de ser alterado. Atualize a página e confira a situação atual");
+    }
+
+    // Cada transição só é aplicada uma vez por serviço, então os contadores não duplicam
+    if (statusAtendimento === "Concluído") {
         await atualizarPrestadorPorId(servico.prestadorId, { $inc: { "metricas.servicosConcluidos": 1 } });
         await incrementarContratacoesConcluidas(servico.contratanteId);
+    }
+
+    if (statusAtendimento === "Cancelado" && papel === "contratante") {
+        await incrementarCancelamentos(servico.contratanteId);
+    }
+
+    return atualizado;
+}
+
+export async function listarAtendimentosAdministracao(statusAtendimento) {
+    const permitidos = ["Solicitado", "Aceito", "Em andamento", "Concluído", "Cancelado"];
+
+    if (statusAtendimento && !permitidos.includes(statusAtendimento)) {
+        throw new Error("Status de atendimento inválido");
+    }
+
+    const filtro = statusAtendimento ? { statusAtendimento } : {};
+
+    return await listarAtendimentosAdmin(filtro);
+}
+
+export async function intervirAtendimento(id, statusNovo, justificativa, adminId) {
+    const permitidos = ["Solicitado", "Aceito", "Em andamento", "Concluído", "Cancelado"];
+    const finalizados = ["Concluído", "Cancelado"];
+
+    if (!permitidos.includes(statusNovo)) {
+        throw new Error("Status de atendimento inválido");
+    }
+
+    if (typeof justificativa !== "string" || justificativa.trim().length < 10) {
+        throw new Error("Informe uma justificativa com pelo menos 10 caracteres");
+    }
+
+    const servico = await buscarPorId(id);
+
+    if (!servico || !servico.ativo || !servico.contratanteId) {
+        throw new Error("Atendimento não encontrado");
+    }
+
+    if (finalizados.includes(servico.statusAtendimento)) {
+        throw new Error("Atendimentos finalizados não podem ser alterados");
+    }
+
+    if (servico.statusAtendimento === statusNovo) {
+        throw new Error("O atendimento já está neste status");
+    }
+
+    const historico = {
+        statusAnterior: servico.statusAtendimento,
+        statusNovo,
+        alteradoPor: adminId,
+        papel: "admin",
+        justificativa: justificativa.trim(),
+        criadoEm: new Date()
+    };
+
+    const atualizado = await atualizarStatusAdminSe(id, servico.statusAtendimento, statusNovo, historico);
+
+    if (!atualizado) {
+        throw new Error("O atendimento foi alterado por outra operação. Atualize a página");
+    }
+
+    if (statusNovo === "Concluído") {
+        await atualizarPrestadorPorId(servico.prestadorId, { $inc: { "metricas.servicosConcluidos": 1 } });
+        await incrementarContratacoesConcluidas(servico.contratanteId);
+    }
+
+    if (statusNovo === "Cancelado") {
+        await incrementarCancelamentos(servico.contratanteId);
     }
 
     return atualizado;

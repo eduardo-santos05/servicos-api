@@ -1,10 +1,11 @@
 // Tela 8: solicitar contratação  ->  POST /servicos
 import { $, html, dadosFormulario, comBotaoOcupado } from "../../utils/dom.js";
-import { esc, param, opcoes, rotulo, moeda } from "../../utils/formatar.js";
+import { esc, param, opcoes, rotulo, moeda, enderecoEmLinha } from "../../utils/formatar.js";
 import { iniciarPainel } from "../../components/painel.js";
 import { toast } from "../../components/toast.js";
 import * as prestadorService from "../../services/prestadorService.js";
 import * as servicoService from "../../services/servicoService.js";
+import * as contratanteService from "../../services/contratanteService.js";
 
 await iniciarPainel({ area: "contratante", pagina: "encontrar", titulo: "Solicitar contratação" });
 
@@ -34,6 +35,7 @@ function atualizarResumo() {
     const d = dadosFormulario(form);
 
     $("#campo-local").classList.toggle("oculto", d.modalidadeAtendimento === "remoto");
+    $("#campo-endereco").classList.toggle("oculto", d.modalidadeAtendimento === "remoto" || !enderecosSalvos.length);
     $("#campo-preco").classList.toggle("oculto", d.modelo === "sob_orcamento");
 
     html($("#resumo"), `
@@ -49,6 +51,30 @@ function atualizarResumo() {
 campos.prestadorId.addEventListener("change", atualizarCategorias);
 form.addEventListener("input", atualizarResumo);
 atualizarCategorias();
+
+// Endereços cadastrados no perfil: o principal já vem escolhido e preenche o local (texto editável).
+// O serviço guarda o texto no momento da solicitação, então mudar o endereço depois não altera o histórico.
+const enderecosSalvos = (await contratanteService.buscarMeuPerfil().catch(() => null))?.enderecos ?? [];
+
+if (enderecosSalvos.length) {
+    const principal = Math.max(0, enderecosSalvos.findIndex(e => e.principal));
+
+    $("#campo-endereco").classList.remove("oculto");
+    campos.enderecoId.innerHTML = enderecosSalvos.map((e, i) => `<option value="${i}">${esc(e.apelido || "Endereço")} — ${esc(enderecoEmLinha(e))}</option>`).join("") + '<option value="outro">Outro endereço</option>';
+    campos.enderecoId.value = String(principal);
+    campos.local.value = enderecoEmLinha(enderecosSalvos[principal]);
+
+    campos.enderecoId.addEventListener("change", () => {
+        campos.local.value = campos.enderecoId.value === "outro" ? "" : enderecoEmLinha(enderecosSalvos[Number(campos.enderecoId.value)]);
+        atualizarResumo();
+
+        if (campos.enderecoId.value === "outro") {
+            campos.local.focus();
+        }
+    });
+} else {
+    $("#local-dica").innerHTML = 'Usado quando o atendimento é presencial ou híbrido. Dica: cadastre seus endereços no <a href="perfil.html">perfil</a> para escolher aqui.';
+}
 
 if (modelo) {
     campos.titulo.value = modelo.titulo;

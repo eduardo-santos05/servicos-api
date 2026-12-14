@@ -5,7 +5,8 @@ import * as servicoRepository from "../repositories/servicoRepository.js";
 export const TRANSICOES_POR_PAPEL = {
     prestador: {
         "Solicitado": ["Aceito", "Cancelado"],
-        "Aceito": ["Concluído", "Cancelado"]
+        "Aceito": ["Em andamento", "Cancelado"],
+        "Em andamento": ["Concluído"]
     },
     contratante: {
         "Solicitado": ["Cancelado"],
@@ -66,9 +67,7 @@ async function listarComConhecidos() {
 
     publicados.forEach(s => { mapa[s._id] = s; });
 
-    return Object.values(mapa)
-        .filter(s => s.ativo !== false)
-        .sort((a, b) => new Date(b.criadoEm ?? 0) - new Date(a.criadoEm ?? 0));
+    return Object.values(mapa).filter(s => s.ativo !== false).sort((a, b) => new Date(b.criadoEm ?? 0) - new Date(a.criadoEm ?? 0));
 }
 
 const maisRecentesPrimeiro = (servicos) => [...servicos].sort((a, b) => new Date(b.criadoEm ?? 0) - new Date(a.criadoEm ?? 0));

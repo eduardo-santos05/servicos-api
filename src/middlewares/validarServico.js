@@ -3,7 +3,6 @@ import mongoose from "mongoose";
 export default function validarServico(req, res, next) {
     const { prestadorId, descricao, titulo, categoria, modalidadeAtendimento, precificacao } = req.body;
 
-    // O prestador pode omitir o prestadorId ao cadastrar um serviço no próprio catálogo
     if (prestadorId != null && !mongoose.isValidObjectId(prestadorId)) {
         return res.status(400).send({ erro: "Informe um prestador válido" });
     }
@@ -28,7 +27,7 @@ export default function validarServico(req, res, next) {
         return res.status(400).send({ erro: "Informe o modelo de precificação" });
     }
 
-    if (req.body.feedback !== undefined || req.body.avaliacao !== undefined || req.body.comentarios !== undefined) {
+    if (req.body.feedback !== undefined) {
         return res.status(400).send({ erro: "Não é permitido enviar avaliações na criação do serviço" });
     }
 

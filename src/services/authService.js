@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import { buscarPorEmail, buscarPorEmailComSenha, salvar, atualizarPorId } from "../repositories/usuarioRepository.js";
+import { definirSituacaoDosPerfis } from "../repositories/contaRepository.js";
 import { enviarConfirmacaoEmail } from "./contaService.js";
 
 // Erro com status HTTP e código para o front end decidir o que mostrar
@@ -13,29 +14,43 @@ export class ErroDeAcesso extends Error {
     }
 }
 
+function validarNovaSenha(senha) {
+    if (typeof senha !== "string" || senha.length < 8) {
+        throw new Error("A senha precisa ter pelo menos 8 caracteres");
+    }
+
+    if (!/\p{Lu}/u.test(senha)) {
+        throw new Error("A senha precisa ter pelo menos uma letra maiúscula");
+    }
+
+    if (!/\p{N}/u.test(senha)) {
+        throw new Error("A senha precisa ter pelo menos um número");
+    }
+
+    if (!/[^\p{L}\p{N}\s]/u.test(senha)) {
+        throw new Error("A senha precisa ter pelo menos um caractere especial");
+    }
+}
+
 export async function cadastrarUsuario(dados) {
 
     if (typeof dados.nome !== "string" || !dados.nome.trim()) {
         throw new Error("O nome é obrigatório");
     }
-        
+
     if (typeof dados.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email.trim())) {
         throw new Error("Informe um e-mail válido");
     }
-        
-    if (typeof dados.senha !== "string" || dados.senha.length < 8) {
-        throw new Error("A senha precisa ter pelo menos 8 caracteres");
-    }
-        
+
+    validarNovaSenha(dados.senha);
+
     const email = dados.email.trim().toLowerCase();
 
     const existente = await buscarPorEmail(email);
     const senhaHash = await bcrypt.hash(dados.senha, 10);
 
-    // Cadastro anterior que nunca teve o e-mail confirmado (ex.: o link não chegou): quem refaz o cadastro
-    // só ativa a conta se tiver acesso à caixa de entrada, então os dados são atualizados e o link é reenviado.
     if (existente && existente.emailConfirmado === false) {
-        const usuario = await atualizarPorId(existente._id, { $set: { nome: dados.nome.trim(), senhaHash } });
+        const usuario = await atualizarPorId(existente._id, { $set: { nome: dados.nome.trim(), senhaHash, senhaAlteradaEm: new Date() } });
         const envio = await enviarConfirmacaoEmail(usuario);
 
         return { usuario, emailEnviado: envio.enviado };
@@ -84,22 +99,21 @@ export async function fazerLogin(email, senha) {
     let aviso = null;
 
     if (!usuario.ativo || usuario.exclusaoAgendadaPara) {
-        aviso = usuario.exclusaoAgendadaPara
-            ? "A exclusão da sua conta foi cancelada e ela está ativa novamente."
-            : "A sua conta foi reativada.";
+        aviso = usuario.exclusaoAgendadaPara ? "A exclusão da sua conta foi cancelada e ela está ativa novamente." : "A sua conta foi reativada.";
 
         await atualizarPorId(usuario._id, { $set: { ativo: true, inativadoPor: null, inativadoEm: null, exclusaoAgendadaPara: null } });
+        await definirSituacaoDosPerfis(usuario._id, true);
         usuario = await buscarPorEmailComSenha(email);
     }
 
     return { usuario: usuario.toJSON(), token: gerarToken(usuario), aviso };
 }
 
-function gerarToken(usuario) {
+export function gerarToken(usuario) {
     return jwt.sign(
         { id: usuario._id.toString(), nome: usuario.nome, email: usuario.email, perfis: usuario.perfis ?? [] },
         process.env.JWT_SECRET,
-        { algorithm: "HS256", expiresIn: process.env.JWT_EXPIRES_IN || "8h" }
+        { algorithm: "HS256", expiresIn: process.env.JWT_EXPIRES_IN || "1h" }
     );
 }
 
@@ -143,7 +157,6 @@ export async function entrarComGoogle(credencial) {
     let aviso = null;
 
     if (!usuario) {
-        // Senha aleatória: a conta entra pelo Google e pode definir uma senha em "Esqueci minha senha"
         const senhaHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
         await salvar({ nome: google.nome, email: google.email, senhaHash, googleId: google.googleId, emailConfirmado: true });
         novo = true;
@@ -158,14 +171,21 @@ export async function entrarComGoogle(credencial) {
 
         const alteracoes = { googleId: google.googleId, emailConfirmado: true };
 
+        if (usuario.emailConfirmado === false) {
+            alteracoes.senhaHash = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 10);
+            alteracoes.senhaAlteradaEm = new Date();
+        }
+
         if (!usuario.ativo || usuario.exclusaoAgendadaPara) {
-            aviso = usuario.exclusaoAgendadaPara
-                ? "A exclusão da sua conta foi cancelada e ela está ativa novamente."
-                : "A sua conta foi reativada.";
+            aviso = usuario.exclusaoAgendadaPara ? "A exclusão da sua conta foi cancelada e ela está ativa novamente." : "A sua conta foi reativada.";
             Object.assign(alteracoes, { ativo: true, inativadoPor: null, inativadoEm: null, exclusaoAgendadaPara: null });
         }
 
         await atualizarPorId(usuario._id, { $set: alteracoes });
+
+        if (alteracoes.ativo === true) {
+            await definirSituacaoDosPerfis(usuario._id, true);
+        }
     }
 
     usuario = await buscarPorEmailComSenha(google.email);

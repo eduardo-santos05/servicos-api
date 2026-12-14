@@ -6,7 +6,6 @@ import {
 import { buscarPorUsuarioId as buscarContratanteDoUsuario } from "../repositories/contratanteRepository.js";
 import { buscarPorUsuarioId as buscarPrestadorDoUsuario } from "../repositories/prestadorRepository.js";
 
-// Serviços em que o usuário logado é o contratante (em qualquer status de publicação)
 export async function listarMeusServicosComoContratante(usuarioId) {
     const contratante = await buscarContratanteDoUsuario(usuarioId);
 
@@ -17,7 +16,6 @@ export async function listarMeusServicosComoContratante(usuarioId) {
     return await buscarPorContratanteId(contratante._id);
 }
 
-// Serviços em que o usuário logado é o prestador (em qualquer status de publicação)
 export async function listarMeusServicosComoPrestador(usuarioId) {
     const prestador = await buscarPrestadorDoUsuario(usuarioId);
 
@@ -30,7 +28,6 @@ export async function listarMeusServicosComoPrestador(usuarioId) {
     return servicos.filter(servico => servico.ativo);
 }
 
-// Um serviço do qual o usuário logado participa, mesmo que ainda não esteja publicado
 export async function buscarMeuServico(id, usuarioId) {
     const servico = await buscarPorId(id);
 

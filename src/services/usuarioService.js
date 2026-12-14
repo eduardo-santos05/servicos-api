@@ -1,4 +1,7 @@
 import { cadastrarUsuario } from "./authService.js";
+import { conferirSenha, solicitarTrocaDeEmail } from "./contaService.js";
+import { buscarPorUsuarioId as buscarPrestadorDoUsuario } from "../repositories/prestadorRepository.js";
+import { buscarPorUsuarioId as buscarContratanteDoUsuario } from "../repositories/contratanteRepository.js";
 import {
     buscarTodos,
     buscarPorId,
@@ -11,6 +14,15 @@ import {
 
 export async function listarUsuarios() {
     return await buscarTodos();
+}
+
+export async function buscarFotoDaConta(usuarioId) {
+    const [prestador, contratante] = await Promise.all([
+        buscarPrestadorDoUsuario(usuarioId),
+        buscarContratanteDoUsuario(usuarioId)
+    ]);
+
+    return prestador?.fotoPerfilUrl || contratante?.fotoPerfilUrl || null;
 }
 
 export async function buscarUsuarioPorId(id) {
@@ -66,11 +78,49 @@ export async function atualizarUsuario(id, dados, solicitante) {
         }
     }
 
-    if (Object.keys(campos).length === 0) {
+    // O próprio usuário não troca o e-mail direto: precisa da senha e de confirmar o novo endereço por link.
+    let trocaDeEmail = null;
+
+    if (campos.email !== undefined && ehProprioUsuario && !ehAdmin) {
+        const atual = await buscarPorId(id);
+
+        if (!atual) {
+            return null;
+        }
+
+        if (campos.email !== atual.email) {
+            if (!await conferirSenha(id, dados.senhaAtual)) {
+                return null;
+            }
+
+            trocaDeEmail = { usuario: atual, novoEmail: campos.email };
+        }
+
+        delete campos.email;
+    }
+
+    if (Object.keys(campos).length === 0 && !trocaDeEmail) {
+        if (dados.email !== undefined) {
+            return { usuario: await buscarPorId(id), trocaDeEmail: null };
+        }
+
         throw new Error("Informe ao menos um campo para atualizar");
     }
 
-    return await atualizarPorId(id, { $set: campos });
+    const usuario = Object.keys(campos).length ? await atualizarPorId(id, { $set: campos }) : await buscarPorId(id);
+
+    if (!usuario) {
+        return null;
+    }
+
+    let resultadoTroca = null;
+
+    if (trocaDeEmail) {
+        const envio = await solicitarTrocaDeEmail(trocaDeEmail.usuario, trocaDeEmail.novoEmail);
+        resultadoTroca = { novoEmail: trocaDeEmail.novoEmail, enviado: envio.enviado };
+    }
+
+    return { usuario, trocaDeEmail: resultadoTroca };
 }
 
 export async function removerUsuario(id, solicitante) {

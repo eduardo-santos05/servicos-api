@@ -43,23 +43,19 @@ export function abrirAjudaDaTela(chave = chaveDaTela()) {
     observador.observe(document.body, { childList: true });
 }
 
-function campoDeTexto(elemento) {
-    return elemento.closest("input, textarea, select, [contenteditable=true]");
-}
-
 export function iniciarAjuda(dock) {
     const botao = document.createElement("button");
     botao.type = "button";
     botao.id = "botao-ajuda";
     botao.className = "assistencia-botao";
     botao.setAttribute("aria-label", "Ajuda desta tela");
-    botao.title = "Ajuda (F1 ou Shift + ?)";
+    botao.title = "Ajuda (F1)";
     botao.innerHTML = `<i data-icone="ajuda" data-tamanho="22"></i>`;
     botao.addEventListener("click", () => abrirAjudaDaTela());
     dock.append(botao);
 
     document.addEventListener("keydown", evento => {
-        if ((evento.key === "?" && !campoDeTexto(evento.target)) || evento.key === "F1") {
+        if (evento.key === "F1") {
             evento.preventDefault();
             if (evento.repeat) return;
             abrirAjudaDaTela();

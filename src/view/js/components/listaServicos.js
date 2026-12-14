@@ -9,7 +9,7 @@ import { seletorEstrelas } from "./estrelas.js";
 import { toast, toastErro } from "./toast.js";
 
 const TEXTO_ACAO = {
-    prestador: { "Solicitado>Aceito": "Aceitar", "Solicitado>Cancelado": "Recusar", "Aceito>Concluído": "Concluir", "Aceito>Cancelado": "Cancelar" },
+    prestador: { "Solicitado>Aceito": "Aceitar", "Solicitado>Cancelado": "Recusar", "Aceito>Em andamento": "Iniciar atendimento", "Em andamento>Concluído": "Concluir", "Aceito>Cancelado": "Cancelar", "Solicitado>Cancelado": "Recusar" },
     contratante: { "Solicitado>Cancelado": "Cancelar solicitação", "Aceito>Cancelado": "Cancelar contratação" }
 };
 
@@ -73,7 +73,7 @@ export function abrirAvaliacao(servico, aoSalvar) {
             <div id="nota-avaliacao" class="mt"></div>
             <div class="campo mt">
                 <label for="texto-avaliacao">Comentário</label>
-                <textarea id="texto-avaliacao" placeholder="Conte como foi a experiência"></textarea>
+                <textarea id="texto-avaliacao" required placeholder="Descreva sua experiência com o serviço"></textarea>
             </div>
             <p class="form-erro" id="erro-avaliacao"></p>`,
         acoes: [

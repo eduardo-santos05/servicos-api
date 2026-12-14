@@ -1,3 +1,6 @@
+import { enviarEmail, enderecoDoSite } from "../utils/enviarEmail.js";
+import { emailNotificacao } from "../utils/modelosEmail.js";
+import { buscarPorId as buscarUsuarioPorId } from "../repositories/usuarioRepository.js";
 import {
     buscarPorUsuarioId,
     salvar,
@@ -26,8 +29,28 @@ export async function removerNotificacao(id, usuarioId) {
     return await removerPorId(id, usuarioId);
 }
 
-export async function criarNotificacao(usuarioId, { titulo, texto, evento, link }) {
-    return await salvar({ usuarioId, titulo, texto, evento, link });
+export async function criarNotificacao(usuarioId, { titulo, texto, evento, link }, { novaSolicitacao = false } = {}) {
+    const usuario = await buscarUsuarioPorId(usuarioId);
+
+    if (!usuario) {
+        return null;
+    }
+
+    const preferencias = usuario.preferencias ?? {};
+
+    if (novaSolicitacao && preferencias.avisosSolicitacoes === false) {
+        return null;
+    }
+
+    const notificacao = await salvar({ usuarioId, titulo, texto, evento, link });
+
+    if (preferencias.avisosEmail !== false && usuario.email) {
+        const destino = `${enderecoDoSite()}/${link || "pages/conta/notificacoes.html"}`;
+        const email = emailNotificacao(titulo, texto, destino);
+        await enviarEmail({ para: usuario.email, assunto: email.assunto, texto: email.texto, html: email.html });
+    }
+
+    return notificacao;
 }
 
 // Rotas que geram notificação quando terminam com sucesso (usado pelo middleware gerarNotificacoes)
@@ -36,7 +59,28 @@ const ROTA_STATUS = /^\/servicos\/([^/]+)\/status\/?$/;
 const ROTA_FEEDBACK = /^\/servicos\/([^/]+)\/feedback\/?$/;
 const ROTA_VERIFICACAO = /^\/prestadores\/([^/]+)\/verificacao\/?$/;
 
+const ROTA_CERTIFICACAO = /^\/prestadores\/([^/]+)\/certificacoes\/([^/]+)\/?$/;
+
 export async function notificarEvento(metodo, caminho, usuarioId) {
+    if (metodo === "PUT" && ROTA_CERTIFICACAO.test(caminho)) {
+        const [, prestadorId, certificacaoId] = caminho.match(ROTA_CERTIFICACAO);
+        const prestador = await buscarPrestadorPorId(prestadorId);
+        const c = prestador?.certificacoes.id(certificacaoId);
+
+        if (c) {
+            const resultado = c.verificado ? "foi aprovada." : c.rejeitado ? `foi rejeitada: ${c.motivoRejeicao}` : "voltou para análise.";
+
+            await criarNotificacao(prestador.usuarioId, {
+                titulo: "Certificação analisada",
+                texto: `A certificação "${c.nome}" ${resultado}`,
+                evento: "Conta",
+                link: "pages/prestador/perfil.html"
+            });
+        }
+
+        return;
+    }
+
     if (metodo === "PUT" && ROTA_VERIFICACAO.test(caminho)) {
         const prestador = await buscarPrestadorPorId(caminho.match(ROTA_VERIFICACAO)[1]);
 
@@ -131,7 +175,7 @@ export async function notificarNovaSolicitacao(servico) {
             texto: `Você recebeu a solicitação "${servico.titulo}".`,
             evento: "Solicitação",
             link: "pages/prestador/solicitacoes.html"
-        });
+        }, { novaSolicitacao: true });
     }
 }
 

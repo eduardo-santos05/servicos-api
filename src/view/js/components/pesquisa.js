@@ -23,9 +23,18 @@ export async function iniciarPesquisa() {
     form.elements.categoria.innerHTML += prestadorService.listarCategorias(todos).map(c => `<option>${esc(c)}</option>`).join("");
 
     form.elements.texto.value = param("q") ?? "";
-    form.elements.categoria.value = param("categoria") ?? "";
+    // Categoria vinda da URL que ainda não tem profissionais: mantém a opção para o filtro valer (resultado vazio, não "todos")
+    const categoriaInicial = param("categoria") ?? "";
+
+    if (categoriaInicial && ![...form.elements.categoria.options].some(o => o.value === categoriaInicial)) {
+        form.elements.categoria.add(new Option(categoriaInicial, categoriaInicial));
+    }
+
+    form.elements.categoria.value = categoriaInicial;
+    let versao = 0; // descarta respostas de buscas antigas que terminem depois da mais recente
 
     async function aplicar() {
+        const minha = ++versao;
         const filtros = {
             texto: form.elements.texto.value,
             cidade: form.elements.cidade.value,
@@ -37,12 +46,18 @@ export async function iniciarPesquisa() {
         resultados.classList.add("atualizando");
 
         // Com categoria escolhida, usa a rota POST /prestadores/filtrar-por-nome-da-categoria
-        const base = filtros.categoria
-            ? await prestadorService.listarPorCategoriaNome(filtros.categoria).catch(() => todos)
-            : todos;
+        const base = filtros.categoria ? await prestadorService.listarPorCategoriaNome(filtros.categoria).catch(() => todos) : todos;
+        if (minha !== versao) {
+            return;
+        }
+
         const lista = prestadorService.verificadosPrimeiro(prestadorService.filtrarPrestadores(base, filtros));
 
         setTimeout(() => {
+            if (minha !== versao) {
+                return;
+            }
+
             contagem.textContent = `${lista.length} profissiona${lista.length === 1 ? "l encontrado" : "is encontrados"}`;
 
             if (lista.length) {

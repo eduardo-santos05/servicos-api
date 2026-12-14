@@ -9,7 +9,7 @@ export class ErroApi extends Error {
     }
 }
 
-function tratarResposta(status, corpo, caminho) {
+function tratarResposta(status, corpo, caminho, semRedirecionar = false) {
     if (status >= 200 && status < 300) {
         return corpo;
     }
@@ -20,19 +20,23 @@ function tratarResposta(status, corpo, caminho) {
     if (status === 401 && !caminho.startsWith("/login")) {
         localStorage.removeItem(CONFIG.CHAVE_TOKEN);
         localStorage.removeItem(CONFIG.CHAVE_USUARIO);
-        location.replace(rota("pages/publico/login.html"));
+
+        // Páginas públicas (ex.: cabeçalho da home) só tratam a sessão como encerrada, sem mandar ao login
+        if (!semRedirecionar) {
+            location.replace(rota("pages/publico/login.html"));
+        }
     }
 
     throw new ErroApi(mensagem, status, corpo?.codigo);
 }
 
-export async function requisicao(metodo, caminho, corpo) {
+export async function requisicao(metodo, caminho, corpo, { semRedirecionar = false } = {}) {
     const token = localStorage.getItem(CONFIG.CHAVE_TOKEN);
 
     if (CONFIG.MODO_DEMO) {
         const { responderDemo } = await import("../mocks/servidorDemo.js");
         const resposta = await responderDemo(metodo, caminho, corpo ?? {}, token);
-        return tratarResposta(resposta.status, resposta.corpo, caminho);
+        return tratarResposta(resposta.status, resposta.corpo, caminho, semRedirecionar);
     }
 
     const headers = {};
@@ -59,10 +63,10 @@ export async function requisicao(metodo, caminho, corpo) {
 
     const dados = await resposta.json().catch(() => null);
 
-    return tratarResposta(resposta.status, dados, caminho);
+    return tratarResposta(resposta.status, dados, caminho, semRedirecionar);
 }
 
-export const get = (caminho) => requisicao("GET", caminho);
+export const get = (caminho, opcoes) => requisicao("GET", caminho, undefined, opcoes);
 export const post = (caminho, corpo = {}) => requisicao("POST", caminho, corpo);
 export const put = (caminho, corpo = {}) => requisicao("PUT", caminho, corpo);
 export const del = (caminho) => requisicao("DELETE", caminho);

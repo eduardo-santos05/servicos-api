@@ -4,7 +4,6 @@ import { esc, rotulo } from "../../utils/formatar.js";
 import { iniciarPainel } from "../../components/painel.js";
 import { iniciarTabela, botaoAcao } from "../../components/tabela.js";
 import { abrirModal, confirmar } from "../../components/modal.js";
-import { estrelas } from "../../components/estrelas.js";
 import { toast, toastErro } from "../../components/toast.js";
 import * as contratanteService from "../../services/contratanteService.js";
 
@@ -18,7 +17,6 @@ const tabela = iniciarTabela({
         <tr data-id="${c._id}">
             <td><div class="linha" style="flex-wrap:nowrap">${avatar(c.nomeExibicao, c.fotoPerfilUrl, "p")}<strong>${esc(c.nomeExibicao)}</strong></div></td>
             <td>${rotulo("tipoPessoa", c.tipoPessoa)}</td>
-            <td>${estrelas(c.metricas?.avaliacaoMediaRecebida ?? 0, c.metricas?.totalAvaliacoes ?? 0)}</td>
             <td>${c.metricas?.contratacoesConcluidas ?? 0}</td>
             <td><div class="acoes">
                 ${botaoAcao("ver", "olho", "Consultar informações")}
@@ -36,8 +34,6 @@ tabela.aoAgir(async (acao, contratante) => {
                 <div><dt>Tipo de pessoa</dt><dd>${rotulo("tipoPessoa", contratante.tipoPessoa)}</dd></div>
                 <div><dt>Identificador</dt><dd>${esc(contratante._id)}</dd></div>
                 <div><dt>Contratações concluídas</dt><dd>${contratante.metricas?.contratacoesConcluidas ?? 0}</dd></div>
-                <div><dt>Avaliação média recebida</dt><dd>${contratante.metricas?.avaliacaoMediaRecebida ?? 0}</dd></div>
-                <div><dt>Total de avaliações</dt><dd>${contratante.metricas?.totalAvaliacoes ?? 0}</dd></div>
             </dl>`,
             acoes: [{ texto: "Fechar" }]
         });

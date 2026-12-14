@@ -6,7 +6,7 @@ import * as notificacaoRepository from "../repositories/notificacaoRepository.js
 import * as categoriaRepository from "../repositories/categoriaRepository.js";
 import * as denunciaRepository from "../repositories/denunciaRepository.js";
 import * as contaRepository from "../repositories/contaRepository.js";
-import { obterUsuario } from "./sessaoService.js";
+import { obterUsuario, atualizarToken } from "./sessaoService.js";
 
 // Todas as telas desta camada já possuem rota na API
 export const DISPONIVEL = true;
@@ -31,20 +31,25 @@ export async function listarNotificacoes() {
 }
 
 export async function marcarNotificacaoLida(id) {
-    return DEMO
-        ? await alterarDemo(d => { d.notificacoes.find(n => n._id === id).lida = true; })
-        : await notificacaoRepository.marcarComoLida(id);
+    return DEMO ? await alterarDemo(d => { d.notificacoes.find(n => n._id === id).lida = true; }) : await notificacaoRepository.marcarComoLida(id);
 }
 
 export async function marcarTodasLidas() {
-    return DEMO
-        ? await alterarDemo(d => { d.notificacoes.forEach(n => { n.lida = true; }); })
-        : await notificacaoRepository.marcarTodasComoLidas();
+    return DEMO ? await alterarDemo(d => { d.notificacoes.forEach(n => { n.lida = true; }); }) : await notificacaoRepository.marcarTodasComoLidas();
+}
+
+export async function removerNotificacao(id) {
+    return DEMO ? await alterarDemo(d => { d.notificacoes = d.notificacoes.filter(n => n._id !== id); }) : await notificacaoRepository.remover(id);
 }
 
 /* Categorias: GET /categorias/todas, POST /categorias, PUT /categorias/:id, PUT /categorias/:id/situacao */
 export async function listarCategorias() {
     return DEMO ? await lerDemo("categorias") : await categoriaRepository.listarTodas();
+}
+
+// GET /categorias: somente as ativas, usadas na escolha do prestador
+export async function listarCategoriasAtivas() {
+    return DEMO ? (await lerDemo("categorias")).filter(c => c.ativo) : await categoriaRepository.listar();
 }
 
 export async function salvarCategoria(categoria) {
@@ -62,9 +67,7 @@ export async function salvarCategoria(categoria) {
 
     const dados = { nome: categoria.nome, descricao: categoria.descricao ?? "" };
 
-    return categoria._id
-        ? await categoriaRepository.atualizar(categoria._id, dados)
-        : await categoriaRepository.criar(dados);
+    return categoria._id ? await categoriaRepository.atualizar(categoria._id, dados) : await categoriaRepository.criar(dados);
 }
 
 export async function alternarCategoria(id) {
@@ -83,6 +86,14 @@ export async function alternarCategoria(id) {
 /* Denúncias (administração): GET /denuncias, PUT /denuncias/:id/providencia */
 export async function listarDenuncias() {
     return DEMO ? await lerDemo("denuncias") : await denunciaRepository.listar();
+}
+
+export async function buscarDenuncia(id) {
+    return DEMO ? (await lerDemo("denuncias")).find(d => d._id === id) : await denunciaRepository.buscarPorId(id);
+}
+
+export async function buscarDenunciasPorStatus(status) {
+    return DEMO ? (await lerDemo("denuncias")).filter(d => d.status === status) : await denunciaRepository.buscarPorStatus(status);
 }
 
 export async function registrarProvidencia(id, providencia) {
@@ -121,9 +132,7 @@ export async function registrarDenuncia({ denunciado, descricao, servicoId }) {
 
 /* Situação da conta: PUT /usuarios/:id/situacao */
 export async function alterarSituacaoUsuario(id, ativo) {
-    return DEMO
-        ? await alterarDemo(d => { d.usuarios.find(u => u._id === id).ativo = ativo; })
-        : await contaRepository.atualizarSituacao(id, ativo);
+    return DEMO ? await alterarDemo(d => { d.usuarios.find(u => u._id === id).ativo = ativo; }) : await contaRepository.atualizarSituacao(id, ativo);
 }
 
 /* Senha: POST /recuperar-senha, POST /redefinir-senha, PUT /usuarios/:id/senha */
@@ -147,17 +156,23 @@ export async function redefinirSenha(novaSenha) {
 }
 
 export async function alterarSenha(senhaAtual, novaSenha) {
-    return DEMO
-        ? Boolean(senhaAtual && novaSenha)
-        : await contaRepository.alterarSenha(obterUsuario()._id, senhaAtual, novaSenha);
+    return DEMO ? Boolean(senhaAtual && novaSenha) : await trocarSenhaNaApi(senhaAtual, novaSenha);
 }
 
-// Mesma regra do back end: senha com pelo menos 8 caracteres
+// A troca de senha encerra as outras sessões; a API devolve um token novo para esta continuar
+async function trocarSenhaNaApi(senhaAtual, novaSenha) {
+    const resposta = await contaRepository.alterarSenha(obterUsuario()._id, senhaAtual, novaSenha);
+    atualizarToken(resposta?.token);
+    return resposta;
+}
+
+// Requisitos de senha aplicados também pela API
 export function requisitosSenha(senha) {
     return [
         { texto: "Pelo menos 8 caracteres", ok: senha.length >= 8 },
-        { texto: "Uma letra maiúscula", ok: /[A-Z]/.test(senha) },
-        { texto: "Um número", ok: /\d/.test(senha) }
+        { texto: "Pelo menos uma letra maiúscula", ok: /\p{Lu}/u.test(senha) },
+        { texto: "Pelo menos um número", ok: /\p{N}/u.test(senha) },
+        { texto: "Pelo menos um caractere especial", ok: /[^\p{L}\p{N}\s]/u.test(senha) }
     ];
 }
 
@@ -184,15 +199,35 @@ export async function reenviarConfirmacao(email) {
 export async function inativarMinhaConta(senha) {
     const usuario = obterUsuario();
 
-    return DEMO
-        ? await alterarDemo(d => { d.usuarios.find(u => u._id === usuario._id).ativo = false; })
-        : await contaRepository.inativarConta(usuario._id, senha);
+    return DEMO ? await alterarDemo(d => { d.usuarios.find(u => u._id === usuario._id).ativo = false; }) : await contaRepository.inativarConta(usuario._id, senha);
 }
 
 export async function solicitarExclusaoDaConta(senha) {
     const usuario = obterUsuario();
 
-    return DEMO
-        ? await alterarDemo(d => { d.usuarios.find(u => u._id === usuario._id).ativo = false; })
-        : await contaRepository.solicitarExclusao(usuario._id, senha);
+    return DEMO ? await alterarDemo(d => { d.usuarios.find(u => u._id === usuario._id).ativo = false; }) : await contaRepository.solicitarExclusao(usuario._id, senha);
+}
+
+/* Preferências da conta: GET /conta/preferencias, PUT /conta/preferencias */
+export async function buscarPreferenciasConta() {
+    if (DEMO) {
+        const usuario = obterUsuario();
+        return JSON.parse(localStorage.getItem(`preferenciasConta:${usuario?._id}`) || "null") ?? {
+            avisosEmail: false,
+            avisosSolicitacoes: true,
+            sidebarRecolhida: false
+        };
+    }
+
+    return await contaRepository.buscarPreferencias();
+}
+
+export async function salvarPreferenciasConta(preferencias) {
+    if (DEMO) {
+        const usuario = obterUsuario();
+        localStorage.setItem(`preferenciasConta:${usuario?._id}`, JSON.stringify(preferencias));
+        return preferencias;
+    }
+
+    return await contaRepository.atualizarPreferencias(preferencias);
 }

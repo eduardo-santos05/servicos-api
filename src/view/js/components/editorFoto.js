@@ -242,4 +242,3 @@ export function ligarSeletorDeFoto({ campo, botaoEscolher, botaoRemover, aoMudar
     atualizarRemover();
     return atualizarRemover;
 }
-

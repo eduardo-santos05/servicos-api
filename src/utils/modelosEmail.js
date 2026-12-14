@@ -32,6 +32,30 @@ export function emailConfirmacaoCadastro(nome, link, horas) {
     };
 }
 
+export function emailTrocaDeEmail(nome, link, horas) {
+    return {
+        assunto: "Confirme o seu novo e-mail",
+        texto: `Olá, ${nome}. Recebemos um pedido para usar este endereço como e-mail da sua conta. Para confirmar, abra o link abaixo em até ${horas} horas:\n${link}\nSe você não fez este pedido, ignore esta mensagem: nada será alterado.`,
+        html: layout("Confirme o seu novo e-mail", [
+            `Olá, ${esc(nome)}.`,
+            `Recebemos um pedido para usar este endereço como e-mail da sua conta. Para confirmar, use o botão abaixo em até ${horas} horas.`,
+            "Se você não fez este pedido, ignore esta mensagem: nada será alterado."
+        ], { texto: "Confirmar novo e-mail", link })
+    };
+}
+
+export function emailAvisoTrocaDeEmail(nome, novoEmail) {
+    return {
+        assunto: "Pedido de troca do e-mail da sua conta",
+        texto: `Olá, ${nome}. Foi pedido que o e-mail da sua conta passe a ser ${novoEmail}. A troca só acontece se o link enviado a esse endereço for confirmado. Se não foi você, altere a sua senha agora.`,
+        html: layout("Pedido de troca de e-mail", [
+            `Olá, ${esc(nome)}.`,
+            `Foi pedido que o e-mail da sua conta passe a ser <strong>${esc(novoEmail)}</strong>. A troca só acontece se o link enviado a esse endereço for confirmado.`,
+            "Se não foi você, altere a sua senha agora."
+        ])
+    };
+}
+
 export function emailRecuperacaoSenha(nome, link, minutos) {
     return {
         assunto: "Redefinição de senha",
@@ -76,5 +100,18 @@ export function emailContaExcluida(nome) {
             `Olá, ${esc(nome)}.`,
             "Conforme solicitado, a sua conta e os seus dados foram excluídos definitivamente da plataforma."
         ])
+    };
+}
+
+export function emailNotificacao(titulo, texto, link) {
+    const url = link;
+    return {
+        assunto: `Encontre Serviços: ${titulo}`,
+        texto: `${texto}\n\nAcesse a plataforma para mais detalhes: ${url}\n\nPara deixar de receber avisos por e-mail, altere suas preferências nas configurações da conta.`,
+        html: layout(titulo, [
+            esc(texto),
+            "Acesse a plataforma para consultar os detalhes desta atualização.",
+            "Para deixar de receber avisos por e-mail, altere suas preferências nas configurações da conta."
+        ], { texto: "Ver notificação", link: url })
     };
 }

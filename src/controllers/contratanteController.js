@@ -25,7 +25,7 @@ export async function listar(req, res) {
 
 // GET por id: 200, 404 ou 400
 // Qualquer usuário logado pode consultar, mas a resposta traz somente os dados públicos
-// (sem documento, contato, endereços e dados de pagamento)
+// (sem documento, contato e endereços)
 export async function buscarPorId(req, res) {
     try {
         let contratante = await buscarContratantePorId(req.params.id);

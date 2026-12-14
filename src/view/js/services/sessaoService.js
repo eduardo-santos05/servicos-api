@@ -15,6 +15,13 @@ export function obterUsuario() {
     }
 }
 
+// Guarda o token novo que a API devolve quando a sessão antiga é substituída (ex.: depois de trocar a senha)
+export function atualizarToken(token) {
+    if (token) {
+        localStorage.setItem(CONFIG.CHAVE_TOKEN, token);
+    }
+}
+
 function salvarUsuario(usuario) {
     localStorage.setItem(CONFIG.CHAVE_USUARIO, JSON.stringify(usuario));
 }
@@ -60,10 +67,36 @@ export async function cadastrar({ nome, email, senha }) {
 }
 
 // Atualiza os dados (e os perfis) do usuário logado: GET /usuarios/meu-perfil
-export async function atualizarUsuarioDaSessao() {
-    const usuario = await usuarioRepository.buscarMeuPerfil();
-    salvarUsuario(usuario);
-    return usuario;
+// Com { silencioso: true } (páginas públicas), uma sessão recusada pela API só é encerrada: não redireciona ao
+// login e devolve null. Qualquer outra falha (ex.: sem conexão) mantém a sessão como está e também devolve null.
+export async function atualizarUsuarioDaSessao({ silencioso = false } = {}) {
+    try {
+        const usuario = await usuarioRepository.buscarMeuPerfil({ semRedirecionar: silencioso });
+        salvarUsuario(usuario);
+        return usuario;
+    } catch (erro) {
+        if (silencioso) {
+            return null;
+        }
+
+        throw erro;
+    }
+}
+
+// O token é um JWT: confere o vencimento sem chamar a API (o servidor continua sendo quem decide)
+export function sessaoExpirada() {
+    const token = obterToken();
+
+    if (!token) {
+        return false;
+    }
+
+    try {
+        const corpo = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        return Boolean(corpo.exp) && corpo.exp * 1000 <= Date.now();
+    } catch {
+        return false;
+    }
 }
 
 export function temPerfil(usuario, perfil) {

@@ -31,9 +31,19 @@ export async function listarUsuarios({ perfil = "", situacao = "" } = {}) {
     return await usuarioRepository.listar();
 }
 
-export async function atualizarMinhaConta(id, { nome, email }) {
-    await usuarioRepository.atualizar(id, { nome, email });
-    return await atualizarUsuarioDaSessao();
+// Trocar o e-mail exige a senha atual; o novo e-mail só passa a valer quando o link enviado a ele for confirmado.
+// Devolve { usuario, emailPendente, mensagem }.
+export async function atualizarMinhaConta(id, { nome, email, senhaAtual }) {
+    const dados = { nome, email };
+
+    if (senhaAtual) {
+        dados.senhaAtual = senhaAtual;
+    }
+
+    const resposta = await usuarioRepository.atualizar(id, dados);
+    const usuario = await atualizarUsuarioDaSessao();
+
+    return { usuario, emailPendente: resposta?.emailPendente ?? null, mensagem: resposta?.mensagem };
 }
 
 export async function removerUsuario(id) {

@@ -24,13 +24,13 @@ if (perfil && perfil.statusVerificacao !== "verificado") {
 
 html($("#indicadores"), [
     indicador("caixa", total["Solicitado"], "Solicitações recebidas", "ambar"),
-    indicador("prancheta", total["Aceito"], "Atendimentos em andamento", "azul"),
+    indicador("prancheta", (total["Aceito"] + total["Em andamento"]), "Atendimentos em andamento", "azul"),
     indicador("check", total["Concluído"], "Serviços concluídos"),
     indicador("estrela", perfil?.metricas?.mediaAvaliacoes ?? 0, "Média de avaliações", "", 1)
 ].join(""));
 animarContadores();
 
-const proximos = servicos.filter(s => s.statusAtendimento === "Aceito").slice(0, 5);
+const proximos = servicos.filter(s => ["Aceito", "Em andamento"].includes(s.statusAtendimento)).slice(0, 5);
 const nomes = await contratanteService.mapaDeNomes(proximos);
 
 if (proximos.length) {

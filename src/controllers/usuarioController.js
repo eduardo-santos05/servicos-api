@@ -1,6 +1,7 @@
 import {
     listarUsuarios,
     buscarUsuarioPorId,
+    buscarFotoDaConta,
     buscarUsuariosAtivos,
     buscarUsuariosPorPerfil,
     criarUsuario,
@@ -31,7 +32,7 @@ export async function buscarMeuPerfil(req, res) {
             return res.status(404).send({ erro: "Usuário não encontrado" });
         }
 
-        res.send(usuario);
+        res.send({ ...usuario.toJSON(), fotoPerfilUrl: await buscarFotoDaConta(req.usuario.id) });
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
     }
@@ -104,10 +105,22 @@ export async function atualizar(req, res) {
             return res.status(403).send({ erro: "Você não pode alterar outra conta" });
         }
 
-        let usuario = await atualizarUsuario(req.params.id, req.body, req.usuario);
+        let resultado = await atualizarUsuario(req.params.id, req.body, req.usuario);
 
-        if (!usuario) {
+        if (!resultado) {
             return res.status(404).send({ erro: "Usuário não encontrado" });
+        }
+
+        const { trocaDeEmail } = resultado;
+
+        if (trocaDeEmail) {
+            return res.send({
+                mensagem: trocaDeEmail.enviado
+                    ? `Dados atualizados. Enviamos um link para ${trocaDeEmail.novoEmail}: o e-mail da conta só muda depois que você confirmar.`
+                    : "Dados atualizados, mas não conseguimos enviar o link de confirmação do novo e-mail agora. Tente novamente em instantes.",
+                emailPendente: trocaDeEmail.novoEmail,
+                emailEnviado: trocaDeEmail.enviado
+            });
         }
 
         res.send({ mensagem: "Usuário atualizado" });
@@ -119,7 +132,7 @@ export async function atualizar(req, res) {
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
-        
+
         let usuario = await removerUsuario(req.params.id, req.usuario);
 
         if (!usuario) {

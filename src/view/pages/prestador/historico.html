@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="../../css/components.css">
     <link rel="stylesheet" href="../../css/animations.css">
     <link rel="stylesheet" href="../../css/pages/painel.css">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon/favicon-192.png">
 </head>
 <body class="painel" data-area="prestador" data-pagina="historico">
     <aside class="sidebar" id="sidebar"></aside>
@@ -22,13 +26,14 @@
                     <h2>Histórico de serviços</h2>
                     <p>Serviços concluídos e cancelados.</p>
                 </div>
-                
+
             </div>
 
             <div class="abas" id="filtro-status" role="tablist"></div>
             <div class="lista" id="lista" aria-live="polite"></div>
         </main>
     </div>
+    <script type="module" src="../../js/components/rotulosFormulario.js"></script>
 
     <script type="module" src="../../js/controllers/prestador/historico.js"></script>
 </body>

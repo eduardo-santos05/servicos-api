@@ -5,14 +5,15 @@ import {
     buscarServicosPorCategoriaNome,
     buscarServicosPorTags,
     buscarServicosPorModalidadeAtendimento,
-    buscarServicosPorStatusAtendimento,
     buscarServicosPorStatusPublicacao,
     criarServico,
     adicionarFeedbackServico,
     atualizarServico,
     atualizarStatusServico,
     atualizarPublicacaoServico,
-    removerServico
+    removerServico,
+    listarAtendimentosAdministracao,
+    intervirAtendimento
 } from "../services/servicoService.js";
 
 // Controller: recebe req e res, chama o service e responde
@@ -96,20 +97,6 @@ export async function buscarPorModalidadeAtendimento(req, res) {
     }
 }
 
-export async function buscarPorStatusAtendimento(req, res) {
-    try {
-        let servicos = await buscarServicosPorStatusAtendimento(req.body.statusAtendimento);
-
-        if (servicos.length === 0) {
-            return res.status(404).send({ erro: "Não há serviços cadastrados para o filtro informado" });
-        }
-
-        res.send(servicos);
-    } catch (erro) {
-        res.status(400).send({ erro: erro.message });
-    }
-}
-
 export async function buscarPorStatusPublicacao(req, res) {
     try {
         let servicos = await buscarServicosPorStatusPublicacao(req.body.statusPublicacao);
@@ -127,24 +114,24 @@ export async function buscarPorStatusPublicacao(req, res) {
 // POST: 201 ou 400
 export async function criar(req, res) {
     try {
-        const dados = { ...req.body }
+        const dados = { ...req.body };
 
-        delete dados.contratanteId
+        delete dados.contratanteId;
 
-        const servico = await criarServico(dados, req.usuario.id)
+        const servico = await criarServico(dados, req.usuario.id);
 
-        res.status(201).send(servico)
+        res.status(201).send(servico);
     } catch (erro) {
-        res.status(400).send({ erro: erro.message })
+        res.status(400).send({ erro: erro.message });
     }
 }
 
 export async function adicionarFeedback(req, res) {
     try {
-        const servico = await adicionarFeedbackServico(req.params.id, req.body)
+        const servico = await adicionarFeedbackServico(req.params.id, req.body);
 
         if (!servico) {
-            return res.status(404).send({ erro: "Serviço não encontrado" })
+            return res.status(404).send({ erro: "Serviço não encontrado" });
         }
 
         res.status(200).send(servico);
@@ -173,16 +160,16 @@ export async function atualizar(req, res) {
 // DELETE: 200, 404 ou 400
 export async function remover(req, res) {
     try {
-        const resultado = await removerServico(req.params.id, { peloAdmin: req.remocaoPeloAdmin === true })
+        const resultado = await removerServico(req.params.id, { peloAdmin: req.remocaoPeloAdmin === true });
 
         if (resultado.inativado) {
-            return res.status(200).send({ mensagem: "Serviço inativado com sucesso", servico: resultado.servico })
+            return res.status(200).send({ mensagem: "Serviço inativado com sucesso", servico: resultado.servico });
         }
 
-        res.status(200).send({ mensagem: "Serviço removido permanentemente" })
+        res.status(200).send({ mensagem: "Serviço removido permanentemente" });
     } catch (erro) {
-        const status = erro.message === "Serviço não encontrado" ? 404 : 400
-        res.status(status).send({ erro: erro.message })
+        const status = erro.message === "Serviço não encontrado" ? 404 : 400;
+        res.status(status).send({ erro: erro.message });
     }
 }
 export async function atualizarStatus(req, res) {
@@ -208,6 +195,23 @@ export async function atualizarPublicacao(req, res) {
         res.status(200).send(servico);
     } catch (erro) {
         const status = erro.message === "Serviço não encontrado" ? 404 : 400;
+        res.status(status).send({ erro: erro.message });
+    }
+}
+
+export async function listarAtendimentosAdmin(req, res) {
+    try {
+        res.send(await listarAtendimentosAdministracao(req.query.status));
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+export async function intervirAtendimentoAdmin(req, res) {
+    try {
+        res.send(await intervirAtendimento(req.params.id, req.body.statusAtendimento, req.body.justificativa, req.usuario.id));
+    } catch (erro) {
+        const status = erro.message === "Atendimento não encontrado" ? 404 : 400;
         res.status(status).send({ erro: erro.message });
     }
 }

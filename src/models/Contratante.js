@@ -1,9 +1,10 @@
-import mongoose from 'mongoose'
+import { linha, local, uf, cep, REGRA_CEP, REGRA_UF } from "../utils/normalizarTexto.js";
+import mongoose from "mongoose";
 
 const enderecoSchema = new mongoose.Schema({
     apelido: {
-        type: String,
-        default: 'Principal'
+        type: String, set: linha,
+        default: "Principal"
     },
 
     principal: {
@@ -12,80 +13,84 @@ const enderecoSchema = new mongoose.Schema({
     },
 
     cep: {
-        type: String,
+        type: String, set: cep, match: REGRA_CEP,
         required: true
     },
 
     logradouro: {
-        type: String,
+        type: String, set: local,
         required: true
     },
 
     numero: {
-        type: String,
+        type: String, set: linha,
         required: true
     },
 
     complemento: {
-        type: String
+        type: String, set: linha,
     },
 
     bairro: {
-        type: String,
+        type: String, set: local,
         required: true
     },
 
     cidade: {
-        type: String,
+        type: String, set: local,
         required: true
     },
 
     estado: {
-        type: String,
+        type: String, set: uf, enum: REGRA_UF,
         required: true,
         maxlength: 2
     },
 
     pontoReferencia: {
-        type: String
+        type: String, set: linha,
     }
-})
+});
 
 let contratanteSchema = new mongoose.Schema({
     usuarioId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Usuario',
+        ref: "Usuario",
         required: true,
         unique: true
     },
 
     tipoPessoa: {
         type: String,
-        enum: ['PF', 'PJ'],
+        enum: ["PF", "PJ"],
         required: [true, "O tipo de pessoa é obrigatório"]
     },
 
+    // Nome público (apelido ou nome fantasia). Opcional para a pessoa: o service copia o nome formal quando vem vazio
     nomeExibicao: {
         type: String,
         required: [true, "O nome de exibição é obrigatório"],
         trim: true
     },
 
+    // Nome formal: nome completo (PF) ou razão social (PJ)
     razaoSocialOuNomeCompleto: {
         type: String,
         required: [true, "O nome completo ou razão social é obrigatório"],
         trim: true
     },
 
+    // Documento titular único: CPF (PF) ou CNPJ (PJ)
     documento: {
         type: String,
         required: [true, "O documento de CPF ou CNPJ é obrigatório"],
         unique: true
     },
-    
-    inscricaoEstadualOuMunicipal: {
+
+    // PJ: CPF do responsável legal
+    cpfResponsavel: {
         type: String,
-        trim: true
+        default: null
     },
 
     fotoPerfilUrl: {
@@ -104,37 +109,16 @@ let contratanteSchema = new mongoose.Schema({
         validate: {
             validator: function (enderecos) {
                 if (!enderecos || enderecos.length === 0) {
-                    return true
+                    return true;
                 }
-                const principais = enderecos.filter(endereco => endereco.principal === true)
-                return principais.length === 1
+                const principais = enderecos.filter(endereco => endereco.principal === true);
+                return principais.length === 1;
             },
-            message: 'Deve existir exatamente um endereço principal.'
+            message: "Deve existir exatamente um endereço principal."
         }
     },
 
-    dadosPagamento: {
-        idClienteGateway: { type: String },
-        cartoesSalvos: [{
-            idCartaoGateway: String,
-            bandeira: String,
-            ultimosDigitos: String
-        }]
-    },
-
-    prestadoresFavoritos: [{
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Prestador'
-    }],
-
-    servicosFavoritos: [{
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Servico'
-    }],
-
     metricas: {
-        avaliacaoMediaRecebida: { type: Number, default: 0, min: 0, max: 5 },
-        totalAvaliacoes: { type: Number, default: 0 },
         contratacoesConcluidas: { type: Number, default: 0 },
         cancelamentos: { type: Number, default: 0 }
     },
@@ -144,11 +128,11 @@ let contratanteSchema = new mongoose.Schema({
         default: true
     }
 }, {
-    timestamps: { createdAt: 'criadoEm', updatedAt: 'atualizadoEm' }
-})
+    timestamps: { createdAt: "criadoEm", updatedAt: "atualizadoEm" }
+});
 
-contratanteSchema.index({ 'enderecos.cidade': 1, 'enderecos.estado': 1 })
+contratanteSchema.index({ 'enderecos.cidade': 1, 'enderecos.estado': 1 });
 
-let Contratante = mongoose.model("Contratante", contratanteSchema)
+let Contratante = mongoose.model("Contratante", contratanteSchema);
 
-export default Contratante
+export default Contratante;

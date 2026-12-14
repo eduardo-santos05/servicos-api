@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="../../css/components.css">
     <link rel="stylesheet" href="../../css/animations.css">
     <link rel="stylesheet" href="../../css/pages/auth.css">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon/favicon-192.png">
 </head>
 <body class="auth">
     <aside class="auth-lado">
@@ -41,7 +45,7 @@
                     <label for="email">E-mail</label>
                     <div class="campo-icone">
                         <i data-icone="email" data-tamanho="18"></i>
-                        <input type="email" id="email" name="email" autocomplete="email" placeholder="voce@email.com" required>
+                        <input type="email" id="email" name="email" autocomplete="email" placeholder="Informe seu e-mail (ex.: nome@exemplo.com.br)" required>
                     </div>
                 </div>
                 <div class="campo">
@@ -51,7 +55,7 @@
                     </div>
                     <div class="campo-icone">
                         <i data-icone="cadeado" data-tamanho="18"></i>
-                        <input type="password" id="senha" name="senha" autocomplete="current-password" placeholder="Sua senha" required>
+                        <input type="password" id="senha" name="senha" autocomplete="current-password" placeholder="Digite sua senha" required>
                         <button type="button" class="btn btn-fantasma btn-icone btn-olho" data-ver-senha="senha" aria-label="Mostrar ou ocultar a senha"><i data-icone="olho" data-tamanho="18"></i></button>
                     </div>
                 </div>
@@ -62,6 +66,7 @@
             <p class="auth-rodape">Ainda não tem conta? <a href="cadastro.html"><strong>Cadastre-se</strong></a></p>
         </div>
     </main>
+    <script type="module" src="../../js/components/rotulosFormulario.js"></script>
 
     <script type="module" src="../../js/controllers/publico/login.js"></script>
 </body>

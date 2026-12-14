@@ -1,7 +1,8 @@
+import mongoose from "mongoose";
 import Prestador from "../models/Prestador.js";
 
 // As listagens devolvem todos os prestadores ativos; a resposta indica quem está verificado
-const OCULTAR_NO_PUBLICO = "-documento -usuarioId -dadosRecebimento -__v";
+const OCULTAR_NO_PUBLICO = "-documento -cpfResponsavel -razaoSocialOuNomeCompleto -usuarioId -__v -certificacoes.documentoUrl";
 
 export async function buscarTodos() {
     return await Prestador.find({ ativo: true }).select(OCULTAR_NO_PUBLICO);
@@ -59,4 +60,26 @@ export async function atualizarPorUsuarioId(id, usuarioId, dados) {
 
 export async function removerPorId(id) {
     return await Prestador.findByIdAndDelete(id);
+}
+
+export async function buscarComCertificacoes() {
+    return await Prestador.find({ ativo: true, "certificacoes.0": { $exists: true } }).select("nomeExibicao certificacoes");
+}
+
+// Atualiza uma única certificação. "condicao" restringe o registro (ex.: comprovante que o administrador analisou)
+export async function atualizarCertificacao(id, certificacaoId, campos, condicao = {}) {
+    const $set = Object.fromEntries(Object.entries(campos).map(([campo, valor]) => [`certificacoes.$.${campo}`, valor]));
+
+    return await Prestador.findOneAndUpdate(
+        { _id: id, ativo: true, certificacoes: { $elemMatch: { _id: certificacaoId, ...condicao } } },
+        { $set },
+        { new: true, runValidators: true }
+    );
+}
+
+// O nome da categoria é copiado em cada prestador; ao renomear no catálogo, a cópia acompanha
+export async function renomearCategoriaNosPrestadores(id, nome) {
+    const categoriaId = new mongoose.Types.ObjectId(String(id));
+
+    return await Prestador.updateMany({ "categorias.id": categoriaId }, { $set: { "categorias.$[c].nome": nome } }, { arrayFilters: [{ "c.id": categoriaId }] });
 }

@@ -28,3 +28,51 @@
   .dia-config { grid-template-columns: 44px 1fr; }
   .linha-editavel { grid-template-columns: 1fr; }
 }
+
+.certificacao { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--cinza-200); }
+.certificacao .linha { flex-wrap: wrap; }
+
+/* Atendimentos (administração) */
+.atendimento {
+  position: relative; display: flex; flex-direction: column; gap: 14px; overflow: hidden;
+  padding: 18px 20px 18px 24px; background: var(--branco); border: 1px solid var(--cinza-200); border-radius: var(--raio);
+  transition: box-shadow var(--transicao), border-color var(--transicao);
+}
+.atendimento::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--cinza-300); }
+.atendimento[data-status="solicitado"]::before { background: var(--alerta); }
+.atendimento[data-status="aceito"]::before, .atendimento[data-status="em_andamento"]::before { background: var(--azul-500); }
+.atendimento[data-status="concluido"]::before { background: var(--sucesso); }
+.atendimento[data-status="cancelado"]::before { background: var(--erro); }
+.atendimento:hover { box-shadow: var(--sombra); }
+.atendimento-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.atendimento-titulo { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; min-width: 0; }
+.atendimento-titulo h3 { overflow-wrap: anywhere; }
+.atendimento-trava { display: inline-flex; align-items: center; gap: 6px; padding: 5px 0; font-size: 13px; color: var(--cinza-500); }
+.atendimento .item-meta { margin-top: 0; }
+.atendimento-codigo { padding: 0 7px; border-radius: 4px; background: var(--cinza-100); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--cinza-500); }
+.atendimento-partes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.atendimento-parte { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: var(--raio-p); background: var(--cinza-100); }
+.atendimento-parte > div { min-width: 0; }
+.atendimento-parte small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--cinza-500); }
+.atendimento-parte strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.historico-atendimento { padding-top: 12px; border-top: 1px solid var(--cinza-200); }
+.historico-atendimento summary { display: flex; align-items: center; gap: 8px; width: fit-content; list-style: none; cursor: pointer; font-size: 14px; font-weight: bold; color: var(--azul-800); }
+.historico-atendimento summary::-webkit-details-marker { display: none; }
+.historico-atendimento summary::before { content: ""; width: 7px; height: 7px; margin: 0 4px 2px 2px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--transicao); }
+.historico-atendimento[open] summary::before { transform: rotate(45deg); margin-bottom: 4px; }
+.historico-atendimento .linha-tempo { margin: 18px 0 4px 4px; }
+.historico-troca { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; color: var(--cinza-500); }
+.historico-justificativa { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--cinza-300); border-radius: 0 var(--raio-p) var(--raio-p) 0; background: var(--cinza-100); font-size: 14px; color: var(--cinza-700); overflow-wrap: anywhere; }
+.atendimento-sem-historico { display: flex; align-items: center; gap: 6px; padding-top: 12px; border-top: 1px solid var(--cinza-200); font-size: 13px; color: var(--cinza-500); }
+.status-atual { margin-top: 6px; }
+@media (max-width: 640px) {
+  .atendimento { padding: 16px 16px 16px 20px; }
+  .atendimento-partes { grid-template-columns: 1fr; }
+  .atendimento-topo > .btn { width: 100%; }
+}
+
+/* Meus serviços: coluna do título legível e ações sem quebrar de linha */
+.tabela-servicos th, .tabela-servicos td { padding-left: 12px; padding-right: 12px; }
+.tabela-servicos td:first-child { min-width: 200px; max-width: 260px; }
+.tabela-servicos .acoes { flex-wrap: nowrap; }

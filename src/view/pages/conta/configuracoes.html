@@ -9,6 +9,10 @@
     <link rel="stylesheet" href="../../css/components.css">
     <link rel="stylesheet" href="../../css/animations.css">
     <link rel="stylesheet" href="../../css/pages/painel.css">
+    <link rel="icon" type="image/x-icon" href="/assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/favicon/favicon-192.png">
 </head>
 <body class="painel" data-area="conta" data-pagina="configuracoes">
     <aside class="sidebar" id="sidebar"></aside>
@@ -28,17 +32,18 @@
                 <form class="cartao coluna" id="form-conta" novalidate>
                     <h3>Dados da conta</h3>
                     <div class="campo"><label for="nome">Nome</label><input type="text" id="nome" name="nome" required></div>
-                    <div class="campo"><label for="email">E-mail</label><input type="email" id="email" name="email" required></div>
+                    <div class="campo"><label for="email">E-mail</label><input type="email" id="email" name="email" required autocomplete="email" aria-describedby="email-dica"><small class="campo-dica" id="email-dica">Ao trocar o e-mail, enviamos um link ao novo endereço. O e-mail da conta só muda depois que você confirmar.</small></div>
+                    <div class="campo oculto" id="campo-senha-conta"><label for="senhaConta">Senha atual</label><input type="password" id="senhaConta" name="senhaAtual" autocomplete="current-password" aria-describedby="senhaConta-dica"><small class="campo-dica" id="senhaConta-dica">Necessária para trocar o e-mail da conta.</small></div>
                     <p class="form-erro" id="erro-conta" role="alert"></p>
                     <div><button class="btn btn-primario" type="submit">Salvar dados</button></div>
                 </form>
 
                 <form class="cartao coluna" id="form-senha" novalidate>
                     <h3>Alteração de senha</h3>
-                    <div class="campo"><label for="senhaAtual">Senha atual</label><input type="password" id="senhaAtual" name="senhaAtual" autocomplete="current-password"></div>
-                    <div class="campo"><label for="novaSenha">Nova senha</label><input type="password" id="novaSenha" name="novaSenha" autocomplete="new-password"></div>
+                    <div class="campo"><label for="senhaAtual">Senha atual</label><input type="password" id="senhaAtual" name="senhaAtual" autocomplete="current-password" required></div>
+                    <div class="campo"><label for="novaSenha">Nova senha</label><input type="password" id="novaSenha" name="novaSenha" autocomplete="new-password" required></div>
                     <ul class="requisitos" id="requisitos"></ul>
-                    <div class="campo"><label for="confirmacao">Confirmar nova senha</label><input type="password" id="confirmacao" name="confirmacao" autocomplete="new-password"></div>
+                    <div class="campo"><label for="confirmacao">Confirmar nova senha</label><input type="password" id="confirmacao" name="confirmacao" autocomplete="new-password" required></div>
                     <p class="form-erro" id="erro-senha" role="alert"></p>
                     <div><button class="btn btn-primario" type="submit">Alterar senha</button></div>
                 </form>
@@ -48,7 +53,7 @@
                     <label class="linha entre" style="flex-wrap:nowrap"><span>Receber avisos por e-mail</span><span class="interruptor"><input type="checkbox" data-preferencia="avisosEmail"><i></i></span></label>
                     <label class="linha entre" style="flex-wrap:nowrap"><span>Avisar sobre novas solicitações</span><span class="interruptor"><input type="checkbox" data-preferencia="avisosSolicitacoes"><i></i></span></label>
                     <label class="linha entre" style="flex-wrap:nowrap"><span>Manter o menu lateral recolhido</span><span class="interruptor"><input type="checkbox" data-preferencia="sidebarRecolhida"><i></i></span></label>
-                    <p class="texto-pequeno">As preferências ficam salvas neste navegador.</p>
+                    <p class="texto-pequeno">As preferências ficam vinculadas à sua conta e são sincronizadas entre dispositivos.</p>
                 </section>
 
                 <section class="cartao coluna">
@@ -75,7 +80,7 @@
                     <div class="coluna" style="gap:6px">
                         <strong>Inativar conta</strong>
                         <p class="texto-pequeno">O seu perfil deixa de aparecer na plataforma e a sessão é encerrada. Os seus dados são mantidos: para reativar, basta fazer login novamente.</p>
-                        <div><button class="btn btn-contorno" type="button" id="inativar-conta">Inativar conta</button></div>
+                        <div><button class="btn btn-inativar" type="button" id="inativar-conta">Inativar conta</button></div>
                     </div>
                     <div class="coluna" style="gap:6px">
                         <strong>Excluir conta definitivamente</strong>
@@ -86,6 +91,7 @@
             </div>
         </main>
     </div>
+    <script type="module" src="../../js/components/rotulosFormulario.js"></script>
 
     <script type="module" src="../../js/controllers/conta/configuracoes.js"></script>
 </body>

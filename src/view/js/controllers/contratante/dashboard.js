@@ -22,7 +22,7 @@ const nomes = Object.fromEntries(prestadores.map(p => [p._id, p.nomeExibicao]));
 
 html($("#indicadores"), [
     indicador("caixa", servicos.length, "Solicitações enviadas", "azul"),
-    indicador("maleta", total["Aceito"], "Contratações em andamento"),
+    indicador("maleta", (total["Aceito"] + total["Em andamento"]), "Contratações em andamento"),
     indicador("check", total["Concluído"], "Serviços concluídos"),
     indicador("relogio", total["Solicitado"], "Aguardando resposta", "ambar")
 ].join(""));

@@ -4,8 +4,9 @@ import { $, dadosFormulario, comBotaoOcupado } from "../../utils/dom.js";
 import { param } from "../../utils/formatar.js";
 import { iniciarPaginaAuth } from "../../components/formAuth.js";
 import { cadastrar, entrar, entrarComGoogle, areaInicial } from "../../services/sessaoService.js";
-import { reenviarConfirmacao } from "../../services/extrasService.js";
+import { requisitosSenha, reenviarConfirmacao } from "../../services/extrasService.js";
 import { toast } from "../../components/toast.js";
+import { icone } from "../../utils/icones.js";
 import { montarBotaoGoogle } from "../../components/botaoGoogle.js";
 
 iniciarPaginaAuth();
@@ -40,6 +41,16 @@ montarBotaoGoogle({
     }
 });
 
+function validarSenha() {
+    const requisitos = requisitosSenha(form.elements.senha.value);
+    const lista = $("#requisitos-senha");
+    lista.innerHTML = requisitos.map(r => `<li class="${r.ok ? "ok" : ""}">${icone(r.ok ? "check" : "x", 14)}${r.texto}</li>`).join("");
+    return requisitos.every(r => r.ok);
+}
+
+form.elements.senha.addEventListener("input", validarSenha);
+validarSenha();
+
 form.addEventListener("submit", async evento => {
     evento.preventDefault();
     erro.textContent = "";
@@ -51,8 +62,8 @@ form.addEventListener("submit", async evento => {
         return;
     }
 
-    if (dados.senha.length < 8) {
-        erro.textContent = "A senha precisa ter pelo menos 8 caracteres.";
+    if (!validarSenha()) {
+        erro.textContent = "A senha ainda não atende a todos os requisitos.";
         return;
     }
 

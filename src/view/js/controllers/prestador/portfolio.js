@@ -54,9 +54,9 @@ function abrirFormulario(indice) {
         titulo: indice === undefined ? "Adicionar trabalho" : "Editar trabalho",
         conteudo: `
             <div class="coluna">
-                <div class="campo"><label for="pf-titulo">Título</label><input id="pf-titulo" value="${esc(item.titulo)}"></div>
+                <div class="campo"><label for="pf-titulo">Título</label><input id="pf-titulo" required value="${esc(item.titulo)}"></div>
                 <div class="campo"><label for="pf-descricao">Descrição</label><textarea id="pf-descricao">${esc(item.descricao)}</textarea></div>
-                <div class="campo"><label for="pf-imagem">Imagem (endereço)</label><input id="pf-imagem" type="url" value="${esc(item.imagemUrl)}" placeholder="https://..."><small>Informação complementar opcional.</small></div>
+                <div class="campo"><label for="pf-imagem">Imagem (endereço)</label><input id="pf-imagem" type="url" value="${esc(item.imagemUrl)}" placeholder="https://www.exemplo.com.br/projeto"><small>Informação complementar opcional.</small></div>
                 <p class="form-erro" id="pf-erro"></p>
             </div>`,
         acoes: [

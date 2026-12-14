@@ -26,8 +26,7 @@ const tabela = iniciarTabela({
         return f.tipoPessoa ? await prestadorService.listarPorTipoPessoa(f.tipoPessoa) : await prestadorService.listarPrestadores();
     },
     // A API devolve todos os prestadores; o status de verificação é filtrado aqui
-    filtrar: (p, f) => (!f.tipoPessoa || p.tipoPessoa === f.tipoPessoa)
-        && (!f.statusVerificacao || p.statusVerificacao === f.statusVerificacao)
+    filtrar: (p, f) => (!f.tipoPessoa || p.tipoPessoa === f.tipoPessoa) && (!f.statusVerificacao || p.statusVerificacao === f.statusVerificacao)
         && [p.nomeExibicao, ...(p.especialidades ?? [])].join(" ").toLowerCase().includes(f.texto.toLowerCase()),
     vazioTitulo: "Nenhum prestador encontrado",
     linha: (p) => `
@@ -64,7 +63,7 @@ tabela.aoAgir(async (acao, prestador) => {
             titulo: "Status de verificação",
             conteudo: `
                 <p class="texto-suave">${esc(prestador.nomeExibicao)}</p>
-                <div class="campo mt"><label for="m-status">Novo status</label><select id="m-status">${opcoes("statusVerificacao", "verificado")}</select></div>
+                <div class="campo mt"><label for="m-status">Novo status</label><select id="m-status" required>${opcoes("statusVerificacao", "verificado")}</select></div>
                 <p class="texto-pequeno mt">Status atual: ${rotulo("statusVerificacao", prestador.statusVerificacao)}. Prestadores fora do status "Verificado" aparecem como não verificados e não podem receber solicitações nem publicar serviços.</p>`,
             acoes: [
                 { texto: "Cancelar" },

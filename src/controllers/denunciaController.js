@@ -47,10 +47,6 @@ export async function buscarPorStatus(req, res) {
     try {
         let denuncias = await buscarDenunciasPorStatus(req.body.status);
 
-        if (denuncias.length === 0) {
-            return res.status(404).send({ erro: "Não há denúncias cadastradas para o filtro informado" });
-        }
-
         res.send(denuncias);
     } catch (erro) {
         res.status(400).send({ erro: erro.message });
