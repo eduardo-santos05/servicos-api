@@ -30,6 +30,11 @@ export function abrirModal({ titulo, conteudo, acoes = [] }) {
     }
 
     function aoTeclar(evento) {
+        // Com um modal sobre outro (ex.: confirmação), só o de cima responde ao teclado
+        if (fundo !== [...document.querySelectorAll(".modal-fundo")].at(-1)) {
+            return;
+        }
+
         if (evento.key === "Escape") {
             fechar();
         } else if (evento.key === "Tab") {

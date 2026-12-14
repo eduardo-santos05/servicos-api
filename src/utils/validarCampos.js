@@ -112,3 +112,35 @@ export function validarComprovante(valor) {
 
     return valor;
 }
+
+// Portfólio: até 10 trabalhos, com imagem enviada pelo dispositivo (data URL).
+// Imagens já salvas (ex.: endereços antigos) são mantidas sem nova validação.
+export function validarPortfolio(lista, atuais = []) {
+    if (!Array.isArray(lista)) {
+        throw new Error("O portfólio deve ser uma lista");
+    }
+
+    if (lista.length > 10) {
+        throw new Error("O portfólio aceita até 10 trabalhos");
+    }
+
+    const salvas = new Set(atuais.map(item => item.imagemUrl));
+
+    for (const item of lista) {
+        const imagem = item?.imagemUrl;
+
+        if (!imagem || salvas.has(imagem)) {
+            continue;
+        }
+
+        if (typeof imagem !== "string" || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(imagem)) {
+            throw new Error("A imagem do portfólio deve ser JPEG, PNG ou WebP");
+        }
+
+        if (imagem.length > 300_000) {
+            throw new Error("A imagem do portfólio é grande demais");
+        }
+    }
+
+    return lista;
+}

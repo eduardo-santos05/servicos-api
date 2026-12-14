@@ -34,6 +34,9 @@ router.use((req, res, next) => {
     next();
 });
 
+// O perfil do prestador leva as imagens do portfólio (até 10), por isso aceita um corpo maior
+router.put("/prestadores/:id", express.json({ limit: "4mb" }));
+
 // Lê JSON de até 1 MB
 router.use(express.json({ limit: "1mb" }));
 

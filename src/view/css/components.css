@@ -197,6 +197,7 @@
 .portfolio-item { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
 .portfolio-imagem { aspect-ratio: 4 / 3; background: linear-gradient(135deg, var(--azul-100), var(--verde-100)); display: grid; place-items: center; color: var(--azul-500); }
 .portfolio-imagem img { width: 100%; height: 100%; object-fit: cover; }
+.portfolio-previa { max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; }
 .portfolio-texto { display: flex; flex: 1; flex-direction: column; padding: 16px; }
 .portfolio-texto > .linha { margin-top: auto; padding-top: 16px; }
 

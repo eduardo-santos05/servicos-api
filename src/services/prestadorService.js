@@ -17,7 +17,7 @@ import {
 import { buscarPorPrestadorId, existePorPrestadorId } from "../repositories/servicoRepository.js";
 import { atualizarPorId as atualizarUsuarioPorId } from "../repositories/usuarioRepository.js";
 import { documentoEmUsoPorOutraConta } from "../repositories/documentoRepository.js";
-import { normalizarContato, validarFotoPerfil } from "../utils/validarCampos.js";
+import { normalizarContato, validarFotoPerfil, validarPortfolio } from "../utils/validarCampos.js";
 import { chaveDeTexto, limparTexto, normalizarTermos } from "../utils/normalizarTexto.js";
 import { normalizarCategorias } from "./categoriaService.js";
 import { alteraIdentidade, prepararIdentidade, traduzirErroDeDuplicidade } from "../utils/identidade.js";
@@ -155,6 +155,10 @@ function normalizarCertificacoes(lista, atuais = []) {
 
 // Categorias saem do catálogo; especialidades são texto livre padronizado
 async function normalizarClassificacao(campos, atual) {
+    if (campos.portfolio !== undefined) {
+        campos.portfolio = validarPortfolio(campos.portfolio, atual?.portfolio);
+    }
+
     if (campos.categorias !== undefined) {
         campos.categorias = await normalizarCategorias(campos.categorias, atual?.categorias);
     }

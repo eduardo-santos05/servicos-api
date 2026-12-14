@@ -3,9 +3,11 @@ import Prestador from "../models/Prestador.js";
 
 // As listagens devolvem todos os prestadores ativos; a resposta indica quem está verificado
 const OCULTAR_NO_PUBLICO = "-documento -cpfResponsavel -razaoSocialOuNomeCompleto -usuarioId -__v -certificacoes.documentoUrl";
+// Nas listagens o portfólio fica de fora: as imagens só são carregadas na página do prestador
+const OCULTAR_NA_LISTA = `${OCULTAR_NO_PUBLICO} -portfolio`;
 
 export async function buscarTodos() {
-    return await Prestador.find({ ativo: true }).select(OCULTAR_NO_PUBLICO);
+    return await Prestador.find({ ativo: true }).select(OCULTAR_NA_LISTA);
 }
 
 export async function buscarPublicoPorId(id) {
@@ -27,7 +29,7 @@ export async function buscarPorUsuarioId(usuarioId) {
 }
 
 export async function buscarAtivos() {
-    return await Prestador.find({ ativo: true }).select(OCULTAR_NO_PUBLICO);
+    return await Prestador.find({ ativo: true }).select(OCULTAR_NA_LISTA);
 }
 
 export async function buscarInativos() {
@@ -35,15 +37,15 @@ export async function buscarInativos() {
 }
 
 export async function buscarPorTipoPessoa(tipoPessoa) {
-    return await Prestador.find({ tipoPessoa, ativo: true }).select(OCULTAR_NO_PUBLICO);
+    return await Prestador.find({ tipoPessoa, ativo: true }).select(OCULTAR_NA_LISTA);
 }
 
 export async function buscarPorCategoriaId(id) {
-    return await Prestador.find({ "categorias.id": id, ativo: true }).select(OCULTAR_NO_PUBLICO);
+    return await Prestador.find({ "categorias.id": id, ativo: true }).select(OCULTAR_NA_LISTA);
 }
 
 export async function buscarPorCategoriaNome(nome) {
-    return await Prestador.find({ "categorias.nome": nome, ativo: true }).select(OCULTAR_NO_PUBLICO);
+    return await Prestador.find({ "categorias.nome": nome, ativo: true }).select(OCULTAR_NA_LISTA);
 }
 
 export async function salvar(dados) {
