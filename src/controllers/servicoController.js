@@ -8,6 +8,9 @@ import {
     buscarServicosPorStatusPublicacao,
     criarServico,
     adicionarFeedbackServico,
+    editarFeedbackServico,
+    buscarFeedbackServico,
+    ocultarComentarioServico,
     atualizarServico,
     atualizarStatusServico,
     atualizarPublicacaoServico,
@@ -214,4 +217,31 @@ export async function intervirAtendimentoAdmin(req, res) {
         const status = erro.message === "Atendimento não encontrado" ? 404 : 400;
         res.status(status).send({ erro: erro.message });
     }
+}
+
+// Edição da avaliação e moderação do comentário: 200, 404 ou 400
+async function responder(res, operacao) {
+    try {
+        const resultado = await operacao();
+
+        if (!resultado) {
+            return res.status(404).send({ erro: "Serviço não encontrado" });
+        }
+
+        res.send(resultado);
+    } catch (erro) {
+        res.status(400).send({ erro: erro.message });
+    }
+}
+
+export async function editarFeedback(req, res) {
+    await responder(res, () => editarFeedbackServico(req.params.id, req.body));
+}
+
+export async function buscarFeedback(req, res) {
+    await responder(res, () => buscarFeedbackServico(req.params.id));
+}
+
+export async function ocultarComentario(req, res) {
+    await responder(res, () => ocultarComentarioServico(req.params.id, req.body?.motivo, req.usuario.id));
 }

@@ -46,7 +46,7 @@ function desenhar() {
                     ${servicoService.ehDoCatalogo(s)
                         ? `<a class="btn btn-p btn-fantasma" href="servico-form.html?id=${s._id}" aria-label="Editar" title="Editar"><i data-icone="editar" data-tamanho="16"></i></a>`
                         : `<a class="btn btn-p btn-fantasma" href="solicitacao.html?id=${s._id}" aria-label="Ver atendimento" title="Ver atendimento"><i data-icone="olho" data-tamanho="16"></i></a>`}
-                    <button class="btn btn-p btn-fantasma" data-remover aria-label="Remover" title="Remover"><i data-icone="lixeira" data-tamanho="16"></i></button>
+                    ${s.contratanteId && s.statusAtendimento === "Concluído" ? "" : '<button class="btn btn-p btn-fantasma" data-remover aria-label="Remover" title="Remover"><i data-icone="lixeira" data-tamanho="16"></i></button>'}
                 </div>
             </td>
         </tr>`).join(""));

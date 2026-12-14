@@ -196,7 +196,7 @@ R("GET", "/prestadores/:id", "publico", ({ d, id }) => {
 R("GET", "/prestadores/:id/avaliacoes", "publico", ({ d, id }) => {
     if (!visiveis(d).some(x => x._id === id)) return erro("Prestador não encontrado", 404);
     return ok(d.servicos.filter(s => s.prestadorId === id && typeof s.feedback?.nota === "number")
-        .map(s => ({ nota: s.feedback.nota, comentario: s.feedback.comentario?.texto, criadoEm: s.feedback.criadoEm, categoria: s.categoria?.nome }))
+        .map(s => ({ nota: s.feedback.nota, comentario: s.feedback.comentario?.texto, criadoEm: s.feedback.criadoEm, editadoEm: s.feedback.editadoEm, ocultadoEm: s.feedback.ocultadoEm, categoria: s.categoria?.nome }))
         .sort((a, b) => new Date(b.criadoEm) - new Date(a.criadoEm)));
 });
 R("POST", "/prestadores/ativos", "publico", ({ d }) => lista(visiveis(d).map(prestadorPublico), "prestadores"));
@@ -378,6 +378,32 @@ R("PUT", "/servicos/:id/feedback", "auth", ({ d, id, corpo }) => {
     p.metricas.mediaAvaliacoes = Number((avaliados.reduce((t, x) => t + x.feedback.nota, 0) / avaliados.length).toFixed(2));
     return ok(s);
 });
+const recalcularMedia = (d, prestadorId) => {
+    const avaliados = d.servicos.filter(x => x.prestadorId === prestadorId && typeof x.feedback?.nota === "number");
+    d.prestadores.find(x => x._id === prestadorId).metricas.mediaAvaliacoes =
+        Number((avaliados.reduce((t, x) => t + x.feedback.nota, 0) / avaliados.length).toFixed(2));
+};
+R("PUT", "/servicos/:id/feedback/edicao", "auth", ({ d, id, corpo, usuario }) => {
+    const s = d.servicos.find(x => x._id === id && x.ativo);
+    if (!s) return erro("Serviço não encontrado", 404);
+    if (d.contratantes.find(c => c._id === s.contratanteId)?.usuarioId !== usuario._id) return erro("Você não tem permissão para acessar este serviço", 403);
+    if (typeof corpo.nota !== "number" || corpo.nota < 1 || corpo.nota > 5) return erro("A nota precisa ser um número entre 1 e 5");
+    if (!s.feedback || s.feedback.ocultadoEm || Date.now() - new Date(s.feedback.criadoEm) > 7 * 86400000) return erro("A avaliação só pode ser alterada em até 7 dias e se não tiver sido moderada");
+    s.feedback = { ...s.feedback, nota: corpo.nota, comentario: { texto: String(corpo.comentario?.texto ?? "").trim() }, editadoEm: agora() };
+    recalcularMedia(d, s.prestadorId);
+    return ok(s);
+});
+R("GET", "/servicos/:id/feedback", "admin", ({ d, id }) => {
+    const s = d.servicos.find(x => x._id === id);
+    return s ? ok({ titulo: s.titulo, feedback: s.feedback ?? null }) : erro("Serviço não encontrado", 404);
+});
+R("PUT", "/servicos/:id/feedback/moderacao", "admin", ({ d, id, corpo }) => {
+    const s = d.servicos.find(x => x._id === id);
+    if (!s?.feedback?.comentario?.texto) return erro("Este serviço não possui comentário para ocultar");
+    if (String(corpo.motivo ?? "").trim().length < 10) return erro("Informe o motivo com pelo menos 10 caracteres");
+    s.feedback = { ...s.feedback, comentario: { texto: "" }, ocultadoEm: agora() };
+    return ok(s);
+});
 R("PUT", "/servicos/:id/status", "auth", ({ d, id, corpo, usuario }) => {
     const s = d.servicos.find(x => x._id === id && x.ativo);
     if (!s) return erro("Serviço não encontrado", 404);
@@ -432,6 +458,8 @@ R("DELETE", "/servicos/:id", "auth", ({ d, id, usuario }) => {
         if (d.prestadores.find(p => p._id === s.prestadorId)?.usuarioId !== usuario._id) return erro("Você não tem permissão para acessar este serviço", 403);
         if (s.contratanteId && ["Solicitado", "Aceito"].includes(s.statusAtendimento)) return erro("Este serviço possui um atendimento em aberto. Recuse, cancele ou conclua o atendimento antes de remover");
     }
+
+    if (s.contratanteId && s.statusAtendimento === "Concluído") return erro("Um serviço concluído não pode ser removido");
 
     if (s.statusAtendimento !== "Solicitado" || s.feedback?.nota != null) {
         s.ativo = false;

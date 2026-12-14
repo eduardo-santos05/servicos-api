@@ -8,14 +8,20 @@ let feedbackSchema = new mongoose.Schema({
         max: [5, "A nota máxima é 5"]
     },
     comentario: {
-        texto: {
-            type: String,
-            required: [true, "O comentário precisa ser um texto"]
-        }
+        // Vazio quando o contratante apaga o comentário ou a moderação o oculta
+        texto: { type: String }
     },
     criadoEm: {
         type: Date,
         default: Date.now
+    },
+    editadoEm: { type: Date },
+    ocultadoEm: { type: Date },
+    // Registro interno da moderação: nunca é devolvido pelas consultas
+    moderacao: {
+        motivo: { type: String, select: false },
+        adminId: { type: mongoose.Schema.Types.ObjectId, ref: "Usuario", select: false },
+        textoOriginal: { type: String, select: false }
     }
 }, { _id: false });
 

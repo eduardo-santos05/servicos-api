@@ -141,3 +141,12 @@ export async function listarAtendimentosAdmin(filtros = {}) {
 export async function atualizarStatusAdminSe(id, statusAtual, statusNovo, registro) {
     return await Servico.findOneAndUpdate({ _id: id, ativo: true, contratanteId: { $ne: null }, statusAtendimento: statusAtual }, { $set: { statusAtendimento: statusNovo }, $push: { historicoAtendimento: registro } }, { new: true, runValidators: true });
 }
+
+// Altera a avaliação somente se o serviço ainda atender ao filtro informado
+export async function atualizarFeedbackSe(id, filtro, dados, session = null) {
+    return await Servico.findOneAndUpdate(
+        { _id: id, ...filtro },
+        { $set: dados },
+        { new: true, runValidators: true, session }
+    );
+}

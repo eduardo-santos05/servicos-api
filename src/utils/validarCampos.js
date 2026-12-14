@@ -114,7 +114,7 @@ export function validarComprovante(valor) {
 }
 
 // Portfólio: até 10 trabalhos, com imagem enviada pelo dispositivo (data URL).
-// Imagens já salvas (ex.: endereços antigos) são mantidas sem nova validação.
+// Imagens já salvas no perfil são mantidas sem nova validação.
 export function validarPortfolio(lista, atuais = []) {
     if (!Array.isArray(lista)) {
         throw new Error("O portfólio deve ser uma lista");

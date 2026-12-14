@@ -168,6 +168,18 @@ export async function avaliarServico(id, nota, texto) {
     return lembrar(await servicoRepository.adicionarFeedback(id, { nota, comentario: { texto } }));
 }
 
+export async function editarAvaliacao(id, nota, texto) {
+    return lembrar(await servicoRepository.editarFeedback(id, { nota, comentario: { texto } }));
+}
+
+export async function buscarAvaliacao(id) {
+    return await servicoRepository.buscarFeedback(id);
+}
+
+export async function ocultarComentario(id, motivo) {
+    return await servicoRepository.ocultarComentario(id, motivo);
+}
+
 export async function removerServico(id) {
     const resposta = await servicoRepository.remover(id);
     esquecer(id);

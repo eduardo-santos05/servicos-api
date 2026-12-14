@@ -6,6 +6,7 @@ import { rota } from "../config/api.js";
 import { buscarContratante } from "../services/contratanteService.js";
 import { urlPerfilPrestador } from "./cardPrestador.js";
 import { nomeDaParte, nomesDasPartes, botoesDeStatus, podeAvaliar, mudarStatus, abrirAvaliacao } from "./listaServicos.js";
+import { textoAvaliacao, dataAvaliacao } from "./avaliacao.js";
 import { estrelas } from "./estrelas.js";
 import { toastErro } from "./toast.js";
 
@@ -86,7 +87,7 @@ export async function montarDetalhe({ papel }) {
         html($("#d-historico"), linhaDoTempo(servico));
 
         html($("#d-avaliacao"), servico.feedback?.nota != null
-            ? `${estrelas(servico.feedback.nota)}<p class="texto-suave mt">${esc(servico.feedback.comentario?.texto)}</p><p class="texto-pequeno">${data(servico.feedback.criadoEm)}</p>`
+            ? `${estrelas(servico.feedback.nota)}<p class="texto-suave mt">${textoAvaliacao(servico.feedback)}</p><p class="texto-pequeno">${dataAvaliacao(servico.feedback)}</p>`
             : '<p class="texto-pequeno">Este serviço ainda não foi avaliado.</p>');
 
         const acoes = botoesDeStatus(servico, papel) + (podeAvaliar(servico, papel) ? '<button class="btn btn-p btn-escuro" data-avaliar>Avaliar serviço</button>' : "");

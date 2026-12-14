@@ -44,6 +44,8 @@ export async function listarAvaliacoesDoPrestador(id) {
             nota: s.feedback.nota,
             comentario: s.feedback.comentario?.texto,
             criadoEm: s.feedback.criadoEm,
+            editadoEm: s.feedback.editadoEm,
+            ocultadoEm: s.feedback.ocultadoEm,
             categoria: s.categoria?.nome
         }))
         .sort((a, b) => b.criadoEm - a.criadoEm);

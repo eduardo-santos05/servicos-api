@@ -4,6 +4,7 @@ import { esc, data } from "../../utils/formatar.js";
 import { iniciarPainel } from "../../components/painel.js";
 import { animarContadores } from "../../components/contador.js";
 import { estrelas } from "../../components/estrelas.js";
+import { textoAvaliacao, dataAvaliacao } from "../../components/avaliacao.js";
 import { nomeDaParte } from "../../components/listaServicos.js";
 import * as prestadorService from "../../services/prestadorService.js";
 import * as servicoService from "../../services/servicoService.js";
@@ -34,8 +35,8 @@ if (resumo.lista.length) {
     html($("#comentarios"), resumo.lista.map(s => `
         <article class="item entrar">
             <div>
-                <div class="linha entre">${estrelas(s.feedback.nota)}<span class="texto-pequeno">${data(s.feedback.criadoEm)}</span></div>
-                <p class="texto-suave" style="margin-top:6px">${esc(s.feedback.comentario?.texto)}</p>
+                <div class="linha entre">${estrelas(s.feedback.nota)}<span class="texto-pequeno">${dataAvaliacao(s.feedback)}</span></div>
+                <p class="texto-suave" style="margin-top:6px">${textoAvaliacao(s.feedback)}</p>
                 <div class="item-meta"><span><i data-icone="maleta" data-tamanho="14"></i>${esc(s.titulo)}</span><span>${esc(nomeDaParte(s, "prestador", nomes))}</span></div>
             </div>
         </article>`).join(""));

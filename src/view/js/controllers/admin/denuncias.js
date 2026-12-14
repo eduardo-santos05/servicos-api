@@ -6,6 +6,7 @@ import { iniciarTabela, botaoAcao } from "../../components/tabela.js";
 import { abrirModal } from "../../components/modal.js";
 import { toast } from "../../components/toast.js";
 import * as extrasService from "../../services/extrasService.js";
+import * as servicoService from "../../services/servicoService.js";
 
 await iniciarPainel({ area: "admin", pagina: "denuncias", titulo: "Denúncias" });
 
@@ -30,6 +31,12 @@ tabela.aoAgir(async (acao, denuncia) => {
     if (acao === "detalhes") {
         try {
             const completa = await extrasService.buscarDenuncia(denuncia._id);
+            // Denúncia sobre um serviço: mostra o comentário da avaliação para moderação
+            const avaliacao = completa.servicoId
+                ? await servicoService.buscarAvaliacao(completa.servicoId).catch(() => null)
+                : null;
+            const comentario = avaliacao?.feedback?.comentario?.texto;
+
             abrirModal({
                 titulo: "Detalhes da denúncia",
                 conteudo: `
@@ -41,7 +48,12 @@ tabela.aoAgir(async (acao, denuncia) => {
                         <p><strong>Data:</strong> ${data(completa.criadoEm)}</p>
                         <p><strong>Status:</strong> ${esc(completa.status)}</p>
                         <p><strong>Providência:</strong><br>${esc(completa.providencia || "Ainda não registrada").replace(/\n/g, "<br>")}</p>
-                    </div>`
+                        ${comentario ? `<p><strong>Comentário da avaliação:</strong><br>${esc(comentario)}</p>` : ""}
+                    </div>`,
+                acoes: comentario ? [
+                    { texto: "Fechar" },
+                    { texto: "Ocultar comentário", classe: "btn-perigo", aoClicar: () => { pedirMotivo(completa.servicoId); } }
+                ] : []
             });
         } catch (erro) {
             toast(erro.message, "erro");
@@ -82,3 +94,29 @@ tabela.aoAgir(async (acao, denuncia) => {
         ]
     });
 });
+
+function pedirMotivo(servicoId) {
+    abrirModal({
+        titulo: "Ocultar comentário?",
+        conteudo: `
+            <p class="texto-suave">O texto deixará de ser exibido e a nota continuará valendo. O autor receberá o motivo.</p>
+            <div class="campo mt"><label for="d-motivo">Motivo</label><textarea id="d-motivo" required></textarea></div>
+            <p class="form-erro" id="d-erro-motivo"></p>`,
+        acoes: [
+            { texto: "Voltar" },
+            {
+                texto: "Sim, ocultar",
+                classe: "btn-perigo",
+                aoClicar: async (modal) => {
+                    try {
+                        await servicoService.ocultarComentario(servicoId, modal.querySelector("#d-motivo").value.trim());
+                        toast("Comentário ocultado.", "sucesso");
+                    } catch (erro) {
+                        modal.querySelector("#d-erro-motivo").textContent = erro.message;
+                        return false;
+                    }
+                }
+            }
+        ]
+    });
+}

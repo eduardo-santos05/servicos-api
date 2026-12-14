@@ -9,6 +9,7 @@ import {
     buscarPorStatusPublicacao,
     salvar,
     adicionarFeedbackPorId,
+    atualizarFeedbackSe,
     atualizarPorId,
     atualizarStatusSe,
     inativarPorId,
@@ -36,6 +37,7 @@ import { normalizarCategorias } from "./categoriaService.js";
 import { normalizarTermos } from "../utils/normalizarTexto.js";
 
 import mongoose from "mongoose";
+import { criarNotificacao } from "./notificacaoService.js";
 
 export async function listarServicos() {
     return await buscarTodos();
@@ -389,6 +391,11 @@ export async function removerServico(id, { peloAdmin = false } = {}) {
         throw new Error("Serviço não encontrado");
     }
 
+    // Serviço realizado faz parte do histórico das duas partes: ninguém remove
+    if (servico.contratanteId && servico.statusAtendimento === "Concluído") {
+        throw new Error("Um serviço concluído não pode ser removido");
+    }
+
     const atendimentoEmAberto = servico.contratanteId && ["Solicitado", "Aceito"].includes(servico.statusAtendimento);
 
     if (!peloAdmin && atendimentoEmAberto) {
@@ -414,4 +421,103 @@ export async function removerServico(id, { peloAdmin = false } = {}) {
     }
 
     return { servico: servicoRemovido, inativado: false };
+}
+
+const PRAZO_EDICAO_AVALIACAO = 7 * 24 * 60 * 60 * 1000; // 7 dias, contados da avaliação original
+
+// Uma falha ao notificar não desfaz a alteração já gravada
+async function avisar(usuarioId, dados) {
+    try {
+        await criarNotificacao(usuarioId, dados);
+    } catch (erro) {
+        console.error("Não foi possível gerar a notificação:", erro.message);
+    }
+}
+
+export async function editarFeedbackServico(id, { nota, comentario }) {
+    const session = await mongoose.startSession();
+    let servico;
+
+    try {
+        await session.withTransaction(async () => {
+            servico = await atualizarFeedbackSe(id, {
+                ativo: true,
+                "feedback.criadoEm": { $gte: new Date(Date.now() - PRAZO_EDICAO_AVALIACAO) },
+                "feedback.ocultadoEm": null
+            }, {
+                "feedback.nota": nota,
+                "feedback.comentario.texto": comentario.texto.trim(),
+                "feedback.editadoEm": new Date()
+            }, session);
+
+            if (!servico) {
+                throw new Error("A avaliação só pode ser alterada em até 7 dias e se não tiver sido moderada");
+            }
+
+            await calcularMediaAvaliacaoPrestador(servico.prestadorId, session);
+        });
+    } finally {
+        await session.endSession();
+    }
+
+    const prestador = await buscarPrestadorPorId(servico.prestadorId);
+
+    if (prestador) {
+        await avisar(prestador.usuarioId, {
+            titulo: "Avaliação atualizada",
+            texto: `A avaliação do serviço "${servico.titulo}" foi alterada.`,
+            evento: "Avaliação",
+            link: "pages/prestador/avaliacoes.html"
+        });
+    }
+
+    return servico;
+}
+
+// Para o administrador conferir a avaliação citada em uma denúncia
+export async function buscarFeedbackServico(id) {
+    const servico = await buscarPorId(id);
+    return servico ? { titulo: servico.titulo, feedback: servico.feedback ?? null } : null;
+}
+
+export async function ocultarComentarioServico(id, motivo, adminId) {
+    if (typeof motivo !== "string" || motivo.trim().length < 10) {
+        throw new Error("Informe o motivo com pelo menos 10 caracteres");
+    }
+
+    const atual = await buscarPorId(id);
+
+    if (!atual) {
+        return null;
+    }
+
+    const texto = atual.feedback?.comentario?.texto;
+
+    if (!texto) {
+        throw new Error("Este serviço não possui comentário para ocultar");
+    }
+
+    // A nota permanece: somente o texto deixa de ser exibido
+    const servico = await atualizarFeedbackSe(id, { "feedback.comentario.texto": texto }, {
+        "feedback.comentario.texto": "",
+        "feedback.ocultadoEm": new Date(),
+        "feedback.moderacao": { motivo: motivo.trim(), adminId, textoOriginal: texto }
+    });
+
+    if (!servico) {
+        throw new Error("O comentário foi alterado. Confira novamente antes de ocultar");
+    }
+
+    const contratante = await buscarContratantePorId(servico.contratanteId);
+
+    if (contratante) {
+        await avisar(contratante.usuarioId, {
+            titulo: "Comentário ocultado pela moderação",
+            texto: `O seu comentário sobre "${servico.titulo}" foi ocultado. Motivo: ${motivo.trim()}`,
+            evento: "Conta",
+            link: "pages/contratante/avaliacoes.html"
+        });
+    }
+
+    return servico;
 }

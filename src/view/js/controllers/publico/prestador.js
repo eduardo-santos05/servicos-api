@@ -1,4 +1,5 @@
 // Tela 3: perfil público do prestador
+import { textoAvaliacao, dataAvaliacao } from "../../components/avaliacao.js";
 import { rota } from "../../config/api.js";
 import { $, html, vazio, avatar } from "../../utils/dom.js";
 import { esc, param, rotulo, preco, cidadeEstado, data, DIAS_SEMANA } from "../../utils/formatar.js";
@@ -100,8 +101,8 @@ async function carregar() {
 
     html($("#p-comentarios"), avaliacoes.map(a => `
         <div class="comentario">
-            <div class="linha entre">${estrelas(a.nota)}<span class="texto-pequeno">${data(a.criadoEm)}</span></div>
-            <p>${esc(a.comentario)}</p>
+            <div class="linha entre">${estrelas(a.nota)}<span class="texto-pequeno">${dataAvaliacao(a)}</span></div>
+            <p>${textoAvaliacao(a, a.comentario)}</p>
             <span class="texto-pequeno">Categoria: ${esc(a.categoria)}</span>
         </div>`).join("") || '<p class="texto-pequeno">Este prestador ainda não recebeu comentários.</p>');
 

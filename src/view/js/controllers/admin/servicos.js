@@ -26,7 +26,7 @@ const tabela = iniciarTabela({
             <td>${data(s.criadoEm)}</td>
             <td><div class="acoes">
                 ${botaoAcao("ver", "olho", "Consultar detalhes")}
-                ${botaoAcao("remover", "lixeira", "Remover serviço")}
+                ${s.contratanteId && s.statusAtendimento === "Concluído" ? "" : botaoAcao("remover", "lixeira", "Remover serviço")}
             </div></td>
         </tr>`
 });

@@ -18,3 +18,6 @@ export async function remover(id) { return await del(`/servicos/${id}`); }
 export async function listarMeusComoContratante() { return await get("/meus-servicos/contratante"); }
 export async function listarMeusComoPrestador() { return await get("/meus-servicos/prestador"); }
 export async function buscarMeu(id) { return await get(`/meus-servicos/${id}`); }
+export async function editarFeedback(id, feedback) { return await put(`/servicos/${id}/feedback/edicao`, feedback); }
+export async function buscarFeedback(id) { return await get(`/servicos/${id}/feedback`); }
+export async function ocultarComentario(id, motivo) { return await put(`/servicos/${id}/feedback/moderacao`, { motivo }); }

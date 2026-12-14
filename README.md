@@ -75,13 +75,13 @@ Com `MODO_DEMO: true` em `src/view/js/config/api.js`, o front end funciona sem A
 | `Aceito` | Iniciar (`Em andamento`) ou cancelar | Cancelar |
 | `Em andamento` | Concluir | Nenhuma ação |
 
-A avaliação é feita pelo contratante após `Concluído`. O administrador pode intervir em atendimentos não encerrados, com justificativa de ao menos 10 caracteres.
+A avaliação é feita pelo contratante após `Concluído`. Em até 7 dias ele pode editá-la ou apagar o comentário (a nota permanece). O administrador pode ocultar um comentário, informando o motivo, a partir de uma denúncia sobre o serviço. O administrador pode intervir em atendimentos não encerrados, com justificativa de ao menos 10 caracteres.
 
 ### Prestadores e serviços
 
 - Prestadores ativos aparecem nas pesquisas como "Verificado" ou "Não verificado". Os rejeitados não recebem solicitações nem publicam serviços.
 - O modelo `Servico` guarda o catálogo do prestador (sem `contratanteId`) e as solicitações (com `contratanteId`). Solicitar um serviço publicado cria um novo registro.
-- O prestador não remove serviços `Solicitado` ou `Aceito`.
+- O prestador não remove serviços `Solicitado` ou `Aceito`. Serviços `Concluído` não podem ser removidos por ninguém.
 
 ### Identificação dos perfis (PF e PJ)
 
@@ -207,10 +207,13 @@ Níveis de acesso utilizados nas tabelas:
 | `POST /servicos/filtrar-por-status-publicacao` | admin | Recebe `{ statusPublicacao: "rascunho" \| "ativo" \| "pausado" \| "arquivado" }`. |
 | `POST /servicos` | contratante ou prestador | O contratante solicita um serviço a um prestador não rejeitado (aceita `localAtendimento` e `periodoDesejado`). O prestador, ao omitir `prestadorId` ou informar o próprio, cadastra um serviço no seu catálogo: sem contratante, sem atendimento e como rascunho. |
 | `PUT /servicos/:id` | contratante do serviço ou prestador dono do serviço de catálogo | O contratante altera a própria solicitação enquanto está como `Solicitado`; o prestador altera os serviços do próprio catálogo. |
-| `PUT /servicos/:id/status` | participantes do serviço | Recebe `{ statusAtendimento }`. Segue o [fluxo de atendimento](#fluxo-de-atendimento). Não se aplica a serviços de catálogo. |
+| `PUT /servicos/:id/status` | participantes do serviço | Recebe `{ statusAtendimento }`. Segue o [fluxo de atendimento](#atendimento). Não se aplica a serviços de catálogo. |
 | `PUT /servicos/:id/publicacao` | prestador do serviço | Recebe `{ statusPublicacao: "ativo" \| "pausado" \| "arquivado" }`. |
 | `PUT /servicos/:id/feedback` | contratante do serviço | Avalia um serviço concluído com `{ nota, comentario: { texto } }`. |
-| `DELETE /servicos/:id` | admin ou prestador do serviço | Remove o serviço ou o inativa, caso já possua histórico. O prestador não remove um serviço com atendimento em aberto (`Solicitado` ou `Aceito`): antes é preciso recusar, cancelar ou concluir. |
+| `PUT /servicos/:id/feedback/edicao` | contratante do serviço | Altera a avaliação em até 7 dias; `comentario.texto` vazio apaga o comentário. |
+| `GET /servicos/:id/feedback` | admin | Consulta a avaliação de um serviço. |
+| `PUT /servicos/:id/feedback/moderacao` | admin | Recebe `{ motivo }` (mínimo de 10 caracteres) e oculta o comentário. |
+| `DELETE /servicos/:id` | admin ou prestador do serviço | Remove o serviço ou o inativa, caso já possua histórico. O prestador não remove um serviço com atendimento em aberto (`Solicitado` ou `Aceito`): antes é preciso recusar ou cancelar. Serviço `Concluído` não pode ser removido. |
 | `GET /meus-servicos/contratante` | logado | Serviços em que o usuário é contratante, em qualquer status de publicação. |
 | `GET /meus-servicos/prestador` | logado | Serviços em que o usuário é prestador, em qualquer status de publicação. |
 | `GET /meus-servicos/:id` | participantes do serviço | Um serviço do próprio usuário, mesmo que ainda não publicado. |
@@ -268,3 +271,4 @@ As preferências ficam vinculadas ao usuário no MongoDB e são sincronizadas en
 
 - Não há processamento de pagamentos; apenas o valor do serviço é registrado.
 - O campo `denunciado` é texto livre, sem vínculo com uma conta.
+- Não há testes automatizados.

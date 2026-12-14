@@ -64,35 +64,41 @@ export async function mudarStatus(servico, destino) {
 
 // Modal de avaliação: estrelas + comentário -> PUT /servicos/:id/feedback
 export function abrirAvaliacao(servico, aoSalvar) {
+    // Com avaliação já enviada, o mesmo formulário serve para editá-la
+    const anterior = servico.feedback?.nota != null ? servico.feedback : null;
     let nota = 0;
 
     abrirModal({
-        titulo: "Avaliar serviço",
+        titulo: anterior ? "Editar avaliação" : "Avaliar serviço",
         conteudo: `
             <p class="texto-suave">Como foi o serviço <strong>${esc(servico.titulo)}</strong>?</p>
             <div id="nota-avaliacao" class="mt"></div>
             <div class="campo mt">
                 <label for="texto-avaliacao">Comentário</label>
-                <textarea id="texto-avaliacao" required placeholder="Descreva sua experiência com o serviço"></textarea>
+                <textarea id="texto-avaliacao" required placeholder="Descreva sua experiência com o serviço">${esc(anterior?.comentario?.texto ?? "")}</textarea>
             </div>
             <p class="form-erro" id="erro-avaliacao"></p>`,
         acoes: [
             { texto: "Voltar" },
             {
-                texto: "Enviar avaliação",
+                texto: anterior ? "Salvar alterações" : "Enviar avaliação",
                 classe: "btn-primario",
                 aoClicar: async (modal) => {
                     const texto = modal.querySelector("#texto-avaliacao").value.trim();
                     const erro = modal.querySelector("#erro-avaliacao");
 
-                    if (nota < 1 || !texto) {
+                    // Quem já apagou o comentário pode alterar só a nota
+                    const textoOpcional = anterior && !anterior.comentario?.texto;
+
+                    if (nota < 1 || (!texto && !textoOpcional)) {
                         erro.textContent = "Escolha uma nota de 1 a 5 e escreva um comentário.";
                         return false;
                     }
 
                     try {
-                        const atualizado = await servicoService.avaliarServico(servico._id, nota, texto);
-                        toast("Avaliação enviada. Obrigado!", "sucesso");
+                        const enviar = anterior ? servicoService.editarAvaliacao : servicoService.avaliarServico;
+                        const atualizado = await enviar(servico._id, nota, texto);
+                        toast(anterior ? "Avaliação atualizada." : "Avaliação enviada. Obrigado!", "sucesso");
                         aoSalvar?.(atualizado);
                     } catch (falha) {
                         erro.textContent = falha.message;
@@ -103,7 +109,12 @@ export function abrirAvaliacao(servico, aoSalvar) {
         ]
     });
 
-    seletorEstrelas(document.querySelector("#nota-avaliacao"), valor => { nota = valor; });
+    const seletor = document.querySelector("#nota-avaliacao");
+    seletorEstrelas(seletor, valor => { nota = valor; });
+
+    if (anterior) {
+        seletor.querySelector(`[data-nota="${Math.round(anterior.nota)}"]`)?.click();
+    }
 }
 
 function itemServico(servico, { papel, nomes, urlDetalhe }, indice) {
