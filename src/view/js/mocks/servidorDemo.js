@@ -348,7 +348,7 @@ R("POST", "/servicos", "auth", ({ d, corpo, usuario }) => {
     if (!doCatalogo) {
         if (!contratante) return erro("Contratante não encontrado ou inativo");
         if (!prestador) return erro("Prestador não encontrado");
-        if (prestador.statusVerificacao !== "verificado") return erro("Prestador ainda não foi verificado");
+        if (prestador.statusVerificacao === "rejeitado") return erro("Prestador não está disponível para receber solicitações");
     }
 
     const s = {
@@ -401,7 +401,8 @@ R("PUT", "/servicos/:id/status", "auth", ({ d, id, corpo, usuario }) => {
 R("PUT", "/servicos/:id/publicacao", "auth", ({ d, id, corpo }) => {
     const s = d.servicos.find(x => x._id === id && x.ativo);
     if (!s) return erro("Serviço não encontrado", 404);
-    if (d.prestadores.find(p => p._id === s.prestadorId)?.statusVerificacao !== "verificado") return erro("Somente prestadores ativos e verificados podem publicar serviços");
+    const dono = d.prestadores.find(p => p._id === s.prestadorId);
+    if (!dono || dono.statusVerificacao === "rejeitado") return erro("Somente prestadores ativos e não rejeitados podem publicar serviços");
     if (!["ativo", "pausado", "arquivado"].includes(corpo.statusPublicacao)) return erro("Status de publicação inválido");
     if (s.statusPublicacao === "arquivado") return erro("Serviço arquivado não pode ser reativado");
     s.statusPublicacao = corpo.statusPublicacao;

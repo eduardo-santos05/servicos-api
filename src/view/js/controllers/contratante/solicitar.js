@@ -11,8 +11,8 @@ await iniciarPainel({ area: "contratante", pagina: "encontrar", titulo: "Solicit
 
 const form = $("#form-solicitar");
 const campos = form.elements;
-// Somente prestadores verificados podem receber solicitações
-const prestadores = prestadorService.verificados(await prestadorService.listarPrestadores().catch(() => []));
+// Prestadores rejeitados não recebem solicitações; os verificados aparecem primeiro
+const prestadores = prestadorService.verificadosPrimeiro(prestadorService.aceitamSolicitacoes(await prestadorService.listarPrestadores().catch(() => [])));
 // Solicitação iniciada a partir de um serviço publicado no perfil do prestador (?servico=...)
 const modelo = param("servico") ? await servicoService.buscarServico(param("servico")).catch(() => null) : null;
 

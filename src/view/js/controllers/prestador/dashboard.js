@@ -19,6 +19,11 @@ const total = servicoService.contarPorStatus(servicos);
 
 if (perfil && perfil.statusVerificacao !== "verificado") {
     $("#status-verificacao").textContent = rotulo("statusVerificacao", perfil.statusVerificacao).toLowerCase();
+    // Só prestadores rejeitados ficam impedidos de publicar serviços e receber solicitações
+    if (perfil.statusVerificacao === "rejeitado") {
+        $("#aviso-detalhe").textContent = "Por isso, você não pode publicar serviços nem receber solicitações.";
+    }
+
     $("#aviso-verificacao").classList.remove("oculto");
 }
 

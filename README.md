@@ -24,7 +24,7 @@ A aplicação é composta por uma **API REST** em Node.js, Express e MongoDB e p
 
 - **Contas e acesso:** cadastro com confirmação de e-mail, login com e-mail e senha ou com a conta Google, autenticação por token JWT, recuperação e redefinição de senha, alteração de senha, edição dos dados da conta, inativação e exclusão da própria conta.
 - **Perfis:** uma mesma conta pode reunir os perfis de contratante, prestador e administrador. Contratantes e prestadores podem ser pessoa física ou jurídica, com CPF ou CNPJ validado. Ao criar o segundo perfil da conta, o formulário já vem preenchido com os dados do primeiro (documento, nome, telefone, WhatsApp, foto e, no prestador, o endereço principal do contratante), para que a pessoa só confira e ajuste.
-- **Prestadores:** perfil profissional com foto, categorias, especialidades, certificações, portfólio e disponibilidade. Todos os prestadores ativos aparecem nas pesquisas, com a indicação de verificado ou não verificado; somente os verificados recebem solicitações e publicam serviços.
+- **Prestadores:** perfil profissional com foto, categorias, especialidades, certificações, portfólio e disponibilidade. Todos os prestadores ativos aparecem nas pesquisas, com a indicação de verificado ou não verificado; prestadores não rejeitados (verificados ou não) recebem solicitações e publicam serviços; os rejeitados ficam impedidos.
 - **Serviços:** cadastro de serviços pelo prestador no próprio catálogo, solicitação de contratação pelo contratante (com local e período desejado; o local pode ser escolhido entre os endereços cadastrados no perfil, e o texto é copiado para a solicitação), aceite ou recusa, início e conclusão do atendimento, cancelamento, publicação e remoção pelo prestador e avaliação pelo contratante, que atualiza a média de notas do prestador.
 - **Denúncias:** qualquer usuário logado registra denúncias, acompanha a situação e recebe a providência registrada pelo administrador.
 - **Notificações:** avisos automáticos ao receber uma solicitação, quando o status de um serviço muda, ao receber uma avaliação, quando a verificação do perfil é atualizada, quando uma denúncia é registrada (para os administradores) e quando ela é resolvida.
@@ -77,7 +77,7 @@ A API não expõe uma rota pública para criar administradores. Para obter o pri
 
 ### Verificação de prestadores
 
-Todos os prestadores ativos aparecem nas pesquisas, identificados como "Verificado" ou "Não verificado". Somente prestadores verificados podem receber solicitações e publicar serviços. O administrador vê todos os perfis em **Prestadores**, filtra pelo status de verificação e atualiza a verificação diretamente na tabela.
+Todos os prestadores ativos aparecem nas pesquisas, identificados como "Verificado" ou "Não verificado". Prestadores verificados e não verificados podem receber solicitações e publicar serviços; somente os rejeitados ficam impedidos. O administrador vê todos os perfis em **Prestadores**, filtra pelo status de verificação e atualiza a verificação diretamente na tabela.
 
 ## Configuração
 
@@ -346,7 +346,7 @@ Níveis de acesso utilizados nas tabelas:
 | `POST /servicos/filtrar-por-tags` | público | Recebe `{ tags: [...] }`. |
 | `POST /servicos/filtrar-por-modalidade-de-atendimento` | público | Recebe `{ modalidade: "presencial" \| "remoto" \| "hibrido" }`. |
 | `POST /servicos/filtrar-por-status-publicacao` | admin | Recebe `{ statusPublicacao: "rascunho" \| "ativo" \| "pausado" \| "arquivado" }`. |
-| `POST /servicos` | contratante ou prestador | O contratante solicita um serviço a um prestador verificado (aceita `localAtendimento` e `periodoDesejado`). O prestador, ao omitir `prestadorId` ou informar o próprio, cadastra um serviço no seu catálogo: sem contratante, sem atendimento e como rascunho. |
+| `POST /servicos` | contratante ou prestador | O contratante solicita um serviço a um prestador não rejeitado (aceita `localAtendimento` e `periodoDesejado`). O prestador, ao omitir `prestadorId` ou informar o próprio, cadastra um serviço no seu catálogo: sem contratante, sem atendimento e como rascunho. |
 | `PUT /servicos/:id` | contratante do serviço ou prestador dono do serviço de catálogo | O contratante altera a própria solicitação enquanto está como `Solicitado`; o prestador altera os serviços do próprio catálogo. |
 | `PUT /servicos/:id/status` | participantes do serviço | Recebe `{ statusAtendimento }`. Segue o [fluxo de atendimento](#fluxo-de-atendimento). Não se aplica a serviços de catálogo. |
 | `PUT /servicos/:id/publicacao` | prestador do serviço | Recebe `{ statusPublicacao: "ativo" \| "pausado" \| "arquivado" }`. |
@@ -458,7 +458,7 @@ Pontos a considerar ao implantar ou evoluir a plataforma:
 
 - **Serviços de catálogo e atendimentos:** o mesmo modelo `Servico` guarda os serviços cadastrados pelo prestador (sem `contratanteId`) e as solicitações de contratantes (com `contratanteId`). Ao solicitar a partir de um serviço publicado, o front end cria uma nova solicitação com os mesmos dados; o serviço do catálogo permanece inalterado.
 - **Remoção de serviços pelo prestador:** serviços com atendimento em aberto (`Solicitado` ou `Aceito`) não podem ser removidos pelo prestador; o administrador não tem essa restrição.
-- **Prestadores não verificados:** aparecem nas listagens e têm perfil público, mas não recebem solicitações nem publicam serviços.
+- **Prestadores não verificados:** aparecem nas listagens com a indicação "Não verificado", têm perfil público e podem receber solicitações e publicar serviços. Prestadores rejeitados não recebem solicitações nem publicam.
 - **Contas inativas:** ao inativar a conta (pelo usuário ou por um administrador) ou agendar a exclusão, os perfis de contratante e prestador também ficam inativos e deixam de aparecer nas pesquisas; ao reativar a conta (login ou administrador), eles voltam.
 - **Pagamentos:** a plataforma não processa pagamentos nem guarda dados de cartão ou conta bancária; registra o valor informado em cada serviço.
 - **Denúncias:** o campo `denunciado` é um texto livre (nome do prestador, do contratante ou do serviço); a denúncia não fica vinculada a uma conta específica.

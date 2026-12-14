@@ -35,6 +35,8 @@ async function carregar() {
 
     // A API devolve também prestadores ainda não verificados; o perfil indica a situação
     const verificado = prestadorService.estaVerificado(p);
+    // Só prestadores rejeitados ficam impedidos de receber solicitações
+    const aceitaSolicitacao = p.statusVerificacao !== "rejeitado";
 
     html($("#p-verificacao"), verificado
         ? '<span class="etiqueta verde"><i data-icone="escudo" data-tamanho="14"></i> Verificado</span>'
@@ -90,7 +92,7 @@ async function carregar() {
                     <span><strong>${preco(s.precificacao)}</strong></span>
                 </div>
             </div>
-            ${verificado ? `<div class="item-acoes"><a class="btn btn-p btn-primario" href="${comLogin(`pages/contratante/solicitar.html?prestador=${p._id}&servico=${s._id}`)}">Solicitar</a></div>` : ""}
+            ${aceitaSolicitacao ? `<div class="item-acoes"><a class="btn btn-p btn-primario" href="${comLogin(`pages/contratante/solicitar.html?prestador=${p._id}&servico=${s._id}`)}">Solicitar</a></div>` : ""}
         </article>`).join("") || '<p class="texto-pequeno">Este prestador ainda não publicou serviços. Você pode descrever o que precisa em "Solicitar contratação".</p>');
 
     // Comentários: avaliações dos serviços concluídos (GET /prestadores/:id/avaliacoes)
@@ -103,12 +105,16 @@ async function carregar() {
             <span class="texto-pequeno">Categoria: ${esc(a.categoria)}</span>
         </div>`).join("") || '<p class="texto-pequeno">Este prestador ainda não recebeu comentários.</p>');
 
-    // Botão para solicitar contratação (exige login como contratante e prestador verificado)
-    if (verificado) {
+    // Botão para solicitar contratação (exige login como contratante; só prestadores rejeitados ficam de fora)
+    if (aceitaSolicitacao) {
         $("#p-solicitar").href = comLogin(`pages/contratante/solicitar.html?prestador=${p._id}`);
+
+        if (!verificado) {
+            $("#p-solicitar-texto").textContent = "Este prestador ainda não foi verificado pela plataforma. Contrate com atenção.";
+        }
     } else {
         $("#p-solicitar").classList.add("oculto");
-        $("#p-solicitar-texto").textContent = "Este prestador ainda não foi verificado pela plataforma e, por isso, não pode receber solicitações.";
+        $("#p-solicitar-texto").textContent = "Este prestador não está disponível para receber solicitações.";
     }
 
     // Registro de denúncia (POST /denuncias), disponível para usuários logados

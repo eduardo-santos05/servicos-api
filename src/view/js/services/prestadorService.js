@@ -73,9 +73,14 @@ export function estaVerificado(prestador) {
     return prestador?.statusVerificacao === "verificado";
 }
 
-// Somente prestadores verificados podem receber solicitações
+// Prestadores com o selo "Verificado" (usado em destaques e indicadores; não define quem recebe solicitações)
 export function verificados(prestadores) {
     return prestadores.filter(estaVerificado);
+}
+
+// Prestadores que podem receber solicitações: verificados ou ainda não verificados, exceto rejeitados
+export function aceitamSolicitacoes(prestadores) {
+    return prestadores.filter(p => p?.statusVerificacao !== "rejeitado");
 }
 
 // Verificados aparecem primeiro, mantendo a ordem original dentro de cada grupo

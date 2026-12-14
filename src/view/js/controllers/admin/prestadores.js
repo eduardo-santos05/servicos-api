@@ -64,7 +64,7 @@ tabela.aoAgir(async (acao, prestador) => {
             conteudo: `
                 <p class="texto-suave">${esc(prestador.nomeExibicao)}</p>
                 <div class="campo mt"><label for="m-status">Novo status</label><select id="m-status" required>${opcoes("statusVerificacao", "verificado")}</select></div>
-                <p class="texto-pequeno mt">Status atual: ${rotulo("statusVerificacao", prestador.statusVerificacao)}. Prestadores fora do status "Verificado" aparecem como não verificados e não podem receber solicitações nem publicar serviços.</p>`,
+                <p class="texto-pequeno mt">Status atual: ${rotulo("statusVerificacao", prestador.statusVerificacao)}. Prestadores fora do status "Verificado" aparecem como não verificados, mas podem publicar serviços e receber solicitações. Só os rejeitados ficam impedidos.</p>`,
             acoes: [
                 { texto: "Cancelar" },
                 { texto: "Atualizar", classe: "btn-primario", aoClicar: (modal) => atualizarVerificacao(prestador._id, modal.querySelector("#m-status").value) }

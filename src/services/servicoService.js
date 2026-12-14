@@ -151,8 +151,8 @@ export async function criarServico(dados, usuarioId) {
         throw new Error("Prestador inativo não pode oferecer serviços");
     }
 
-    if (prestador.statusVerificacao !== "verificado") {
-        throw new Error("Prestador ainda não foi verificado");
+    if (prestador.statusVerificacao === "rejeitado") {
+        throw new Error("Prestador não está disponível para receber solicitações");
     }
 
     return await salvar(await normalizarClassificacao(copiarCamposEditaveis(dados, {
@@ -331,8 +331,8 @@ export async function atualizarPublicacaoServico(id, statusPublicacao) {
 
     const prestador = await buscarPrestadorPorId(servico.prestadorId);
 
-    if (!prestador || !prestador.ativo || prestador.statusVerificacao !== "verificado") {
-        throw new Error("Somente prestadores ativos e verificados podem publicar serviços");
+    if (!prestador || !prestador.ativo || prestador.statusVerificacao === "rejeitado") {
+        throw new Error("Somente prestadores ativos e não rejeitados podem publicar serviços");
     }
 
     return await atualizarPorId(id, { $set: { statusPublicacao } });
